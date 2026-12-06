@@ -1,0 +1,53 @@
+.hud-ar .ar-context {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 18px 24px;
+  border-top: 1px solid #314259;
+  border-bottom: 1px solid #314259;
+  background: #172536;
+}
+.hud-ar .ar-context > div {
+  min-width: 0;
+}
+.hud-ar .ar-context span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #a0c7e3;
+}
+.hud-ar .ar-context strong {
+  display: block;
+  margin: 6px 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.hud-ar .ar-context small {
+  color: #94a8bf;
+  font-size: 10px;
+  line-height: 1.6;
+  display: block;
+}
+.hud-ar .ar-selected-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 16px 0;
+}
+.hud-ar .ar-selected-card strong {
+  font-size: 17px;
+  font-weight: 500;
+  color: #d2ebfd;
+}
+.hud-ar .ar-selected-card span {
+  color: #96aac2;
+  font-size: 11px;
+}
+@container hud (max-width: 520px) {
+  .hud-ar .ar-context {
+    grid-template-columns: 1fr;
+    padding: 15px;
+    gap: 13px;
+  }
+}

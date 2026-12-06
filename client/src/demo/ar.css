@@ -1,0 +1,326 @@
+.ar-player {
+  --ar-blue: var(--hud-blue, #a9d4f1);
+  --ar-text: var(--hud-text, #edf6ff);
+  --ar-muted: var(--hud-muted, #9dafc1);
+  --ar-amber: var(--hud-amber, #f5ca88);
+  width: 100%;
+  min-width: 0;
+  color: var(--ar-text);
+  background: #101c2a;
+  font-family: inherit;
+}
+
+.ar-player *,
+.ar-player *::before,
+.ar-player *::after {
+  box-sizing: border-box;
+}
+
+.ar-player .ar-scene.hud-scene {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 960 / 424;
+  overflow: hidden;
+  background: #050b12;
+}
+
+.ar-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: #050b12;
+  /* There are no car-side controls or interaction targets inside the view. */
+  pointer-events: none;
+}
+
+.ar-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ar-corners,
+.ar-leader {
+  fill: none;
+  stroke: #83b7ca;
+  stroke-width: 1.2;
+  stroke-opacity: 0.67;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.ar-corners-small {
+  stroke-width: 0.85;
+  stroke-opacity: 0.57;
+}
+
+.ar-leader {
+  stroke-width: 0.85;
+  stroke-opacity: 0.52;
+}
+
+.ar-marker-label rect {
+  fill: #122433;
+  fill-opacity: 0.73;
+  stroke: #8dbdd1;
+  stroke-opacity: 0.34;
+  stroke-width: 0.7;
+}
+
+.ar-marker-label text {
+  font-family: inherit;
+  letter-spacing: 0;
+}
+
+.ar-marker-alias {
+  fill: #d6e9f4;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ar-marker-presence {
+  fill: #b2cdda;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.ar-control-panel {
+  padding: 18px clamp(16px, 3.5cqw, 36px) 19px;
+  border-top: 1px solid #304355;
+  background: linear-gradient(140deg, #172637, #101c2a 76%);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.ar-player .ar-control-panel p {
+  margin: 0;
+}
+
+.ar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  margin-bottom: 8px;
+}
+
+.ar-heading > strong {
+  color: var(--ar-blue);
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: 0.06em;
+}
+
+.ar-state-separation {
+  padding: 3px 7px;
+  border: 1px solid #3f5164;
+  border-radius: 4px;
+  color: #b9cddd;
+  font-size: 11px;
+}
+
+.ar-permanent-note {
+  color: #b9cddd;
+  font-size: 11px;
+}
+
+.ar-player .ar-warning {
+  margin-top: 9px;
+  padding: 6px 10px;
+  border-left: 2px solid #b79969;
+  border-radius: 3px;
+  color: #f5d7a8;
+  background: #292c30;
+}
+
+.ar-player .ar-media-status {
+  margin-top: 9px;
+  color: var(--ar-muted);
+  font-size: 11px;
+}
+
+.ar-player .ar-media-error,
+.ar-player .ar-playback-notice {
+  color: var(--ar-amber);
+}
+
+.ar-player .ar-playback-notice {
+  margin-top: 6px;
+  font-size: 11px;
+}
+
+.ar-transport {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.ar-player button {
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 1px solid #3d5368;
+  border-radius: 6px;
+  color: #c7dce9;
+  background: #1a2b3c;
+  font: inherit;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.ar-player button:not(:disabled):hover {
+  border-color: #88a9c6;
+  background: #263e52;
+}
+
+.ar-player .ar-play-button {
+  min-width: 65px;
+  text-align: center;
+  border-color: #80a4c3;
+  color: #dfedf7;
+  background: #263e54;
+}
+
+.ar-player button:disabled {
+  color: #758a9c;
+  border-color: #304152;
+  background: #162431;
+  cursor: not-allowed;
+}
+
+.ar-player button:focus-visible,
+.ar-player input:focus-visible {
+  outline: 2px solid var(--ar-amber);
+  outline-offset: 3px;
+}
+
+.ar-time {
+  margin-left: auto;
+  color: #b9cddd;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ar-timeline-label {
+  display: block;
+  margin-top: 11px;
+  color: #a7bccf;
+  font-size: 11px;
+}
+
+.ar-timeline {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  accent-color: #9fc7e3;
+  cursor: pointer;
+}
+
+.ar-timeline:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.ar-segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.ar-segments button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+
+.ar-segments button > span {
+  display: inline-block;
+  margin-right: 8px;
+  color: #8facbf;
+  font-variant-numeric: tabular-nums;
+}
+
+.ar-track-pending {
+  color: var(--ar-muted);
+  font-size: 11px;
+}
+
+.ar-binding-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px 12px;
+  margin-top: 13px;
+}
+
+.ar-player .ar-binding-toggle {
+  flex-shrink: 0;
+  font-size: 11px;
+  background: transparent;
+}
+
+.ar-player .ar-binding-toggle[aria-pressed="true"] {
+  border-color: #89a9bf;
+  color: #dcebf5;
+  background: #23394c;
+}
+
+.ar-active-status {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #9fb9cb;
+  font-size: 11px;
+}
+
+.ar-player .ar-method-note {
+  margin-top: 13px;
+  padding-top: 10px;
+  border-top: 1px solid #2b3d4f;
+  color: #8fa6ba;
+  font-size: 10px;
+  line-height: 1.8;
+}
+
+@container hud (max-width: 520px) {
+  .ar-player .ar-scene.hud-scene {
+    min-height: 210px;
+  }
+  .ar-control-panel {
+    padding: 15px 16px 17px;
+  }
+}
+
+@media (max-width: 520px) {
+  .ar-player .ar-scene.hud-scene {
+    min-height: 210px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-player button {
+    transition: none;
+  }
+}

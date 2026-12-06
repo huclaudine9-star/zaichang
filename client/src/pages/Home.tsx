@@ -116,7 +116,7 @@ export default function Home() {
               [
                 ["phone", "手机 App", Smartphone],
                 ["cockpit", "中控屏", Monitor],
-                ["hud", "HUD", ScanLine],
+                ["hud", "AR-HUD", ScanLine],
                 ["both", "三屏对照", LayoutPanelLeft],
               ] as const
             ).map(([v, t, I]) => (
@@ -176,7 +176,7 @@ export default function Home() {
                   : view === "cockpit"
                     ? "中控 · 本车状态与请求处理"
                     : view === "hud"
-                      ? "HUD · 现实优先的分层概念"
+                      ? "AR-HUD · 实景视频与对象锚点"
                       : "同一附近 · 三种交互密度"}
               </span>
             </div>
@@ -189,7 +189,7 @@ export default function Home() {
                   </div>
                   <HUD key={sessionKey} {...props} />
                   <span className="device-footnote">
-                    CONCEPT HUD · 非真实配准或车端
+                    VIDEO AR-HUD · 虚构车卡，非原车身份或光学标定
                   </span>
                 </div>
               )}

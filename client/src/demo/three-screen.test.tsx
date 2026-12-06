@@ -5,6 +5,7 @@ import HUD from "./HUD";
 import CockpitCenter from "./CockpitCenter";
 import Cockpit from "./Cockpit";
 import Home from "../pages/Home";
+import { getARMarkers } from "./ar";
 const callbacks = {
   dispatch: () => {},
   notify: () => {},
@@ -40,7 +41,8 @@ describe("三屏现实优先", () => {
     );
     const html = hud(s);
     expect(html).toContain("hud-layer-2");
-    expect(html).toContain("不赶路号");
+    expect(html).toContain("正在载入实景视频");
+    expect(getARMarkers(s, 2, 2)[0].alias).toBe("不赶路号");
     expect(html).not.toContain("车卡话题 ·");
   });
   it("未知接管和驻车待恢复都撤下附近身份线索", () => {
