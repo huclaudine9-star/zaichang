@@ -1477,3 +1477,29 @@
     transition: none;
   }
 }
+
+.cockpit-car-topics {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 8px 0 3px;
+}
+.cockpit-car-topics span {
+  font-size: 9px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  background: #315acb35;
+  color: #c6d3f2;
+}
+.cockpit-car-preview > div {
+  margin: 0;
+  border-radius: 9px;
+}
+.cockpit-car-preview img {
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.cockpit .cds-artwork-caption {
+  color: #a4b7c9;
+}

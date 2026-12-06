@@ -7,6 +7,7 @@ export type Page =
   | "detail"
   | "together"
   | "cards"
+  | "cardview"
   | "connections"
   | "credits"
   | "tools"
@@ -182,6 +183,20 @@ export type DemoState = {
   skin: string;
   profileVisibility: string;
   carVisibility: string;
+  hobbies: string[];
+  conversationHooks: string[];
+  carConversationHooks: string[];
+  connectionPace: string;
+  carAlias: string;
+  vehicleForm: string;
+  carFeatures: string[];
+  carNote: string;
+  selectedCard: string;
+  cardKind: "person" | "car";
+  cardAudience: "self" | "nearby" | "members";
+  cardReturn: { page: Exclude<Page, "cardview">; activityId?: string } | null;
+  savedCars: string[];
+  cardRequests: Record<string, string>;
 };
 export function initialState(): DemoState {
   return {
@@ -215,9 +230,31 @@ export function initialState(): DemoState {
     qr: "idle",
     nickname: "小屿",
     bio: "喜欢慢一点的旅行，也喜欢偶然遇见。",
-    skin: "海岸线",
+    skin: "Chiikawa软萌出走",
     profileVisibility: "仅自己",
     carVisibility: "仅自己",
+    hobbies: ["轻露营", "音乐", "贴纸小物"],
+    conversationHooks: [
+      "你会带哪首歌出门？",
+      "喜欢哪款角色贴纸？",
+      "后备厢怎么分区更顺手？",
+    ],
+    carConversationHooks: [
+      "喜欢哪款角色贴纸？",
+      "后备厢怎么分区更顺手？",
+      "野餐桌椅怎么收纳？",
+    ],
+    connectionPace: "先一起做点小事，安静参加也很好",
+    carAlias: "不赶路号",
+    vehicleForm: "车型暂不公开",
+    carFeatures: ["折叠桌椅收纳", "后备厢整理中", "轻露营出行"],
+    carNote: "想遇见喜欢草地、音乐和贴纸小物的同好。车辆与装备信息为自述。",
+    selectedCard: "self",
+    cardKind: "car",
+    cardAudience: "self",
+    cardReturn: null,
+    savedCars: [],
+    cardRequests: {},
   };
 }
 export type Action =
@@ -248,6 +285,20 @@ export function canJoin(s: DemoState, id: string, party = 1): boolean {
       count >= 1 &&
       count <= activity.capacity - activity.members
   );
+}
+export function getCardReturnTarget(
+  s: DemoState
+): NonNullable<DemoState["cardReturn"]> {
+  const origin = s.cardReturn ?? { page: "nearby" as const };
+  if (origin.activityId && !activities.some(x => x.id === origin.activityId))
+    return { page: "nearby" };
+  if (
+    origin.page === "together" &&
+    origin.activityId &&
+    !s.registrations.includes(origin.activityId)
+  )
+    return { ...origin, page: "detail" };
+  return origin;
 }
 export function reducer(s: DemoState, a: Action): DemoState {
   if (a.type === "reset") return initialState();

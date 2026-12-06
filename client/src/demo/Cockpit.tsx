@@ -31,7 +31,9 @@ import {
   type DemoProps,
   type Mode,
 } from "./model";
-import { CarVisual, Mark, TopicIcon } from "./Visuals";
+import { Mark, TopicIcon } from "./Visuals";
+import { CarArtwork } from "./CardStudio";
+import { canSee } from "./cards";
 import "./cockpit.css";
 
 type CockpitSection = "nearby" | "intent" | "mine" | "tools" | "help";
@@ -649,7 +651,11 @@ export default function Cockpit({
   }
 
   function renderTools() {
-    const carAuthorized = state.carVisibility !== "仅自己";
+    const carAuthorized = canSee(
+      state.carVisibility,
+      "members",
+      state.registrations.includes(state.selected)
+    );
     const qrLabel = {
       idle: "暂无挪车事务",
       accepted: "系统已受理演示事务",
@@ -673,10 +679,19 @@ export default function Cockpit({
             {carAuthorized ? (
               <>
                 <div className="cockpit-car-preview">
-                  <CarVisual skin={state.skin} />
+                  <CarArtwork skin={state.skin} compact />
                 </div>
-                <h3>{state.skin}</h3>
-                <p>二维装饰预览 · 可见范围：{state.carVisibility}</p>
+                <h3>{state.carAlias}</h3>
+                <p>{state.skin} · 自述，非车辆认证</p>
+                <div className="cockpit-car-topics">
+                  {state.carFeatures.slice(0, 3).map(feature => (
+                    <span key={feature}>{feature}</span>
+                  ))}
+                </div>
+                <p>
+                  {state.carConversationHooks[0] ||
+                    "主题与出行经验，可以慢慢聊。"}
+                </p>
               </>
             ) : (
               <div className="cockpit-car-private">

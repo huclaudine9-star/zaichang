@@ -30,7 +30,7 @@ import "../demo/cockpit.css";
 export default function Home() {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
   const [view, setView] = useState<"phone" | "cockpit" | "both">("phone");
-  const [phonePage, setPhonePageRaw] = useState<Page>("nearby");
+  const [phonePage, setPhonePageRaw] = useState<Page>("cards");
   const setPhonePage = (page: Page) => {
     if (page === "together") {
       const activity = currentRegistration(state);
@@ -53,7 +53,7 @@ export default function Home() {
     ["03", "detail", "核对条件，确认参加"],
     ["04", "together", "做件小事，慢慢熟悉"],
     ["05", "connections", "结束之后，自愿联系"],
-    ["06", "cards", "人卡与二维车卡"],
+    ["06", "cards", "人卡与痛车工作室"],
     ["07", "tools", "挪车工具，不必交友"],
     ["08", "credits", "一点感谢，小小装饰"],
     ["09", "help", "互助与公共资源"],
@@ -205,7 +205,7 @@ export default function Home() {
               )}
               {view === "phone" && (
                 <div className="stage-story">
-                  <div className="story-index">01 — 09</div>
+                  <div className="story-index">01 — 09 / CARD STUDIO</div>
                   <h2>
                     不是寻找
                     <br />
@@ -218,7 +218,7 @@ export default function Home() {
                     </span>
                   </h2>
                   <p>
-                    一首歌、一张野餐垫、
+                    一张痛车卡、一首歌、
                     <br />
                     一段牵绳散步。
                     <br />

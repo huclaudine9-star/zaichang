@@ -38,13 +38,18 @@ import {
   memberCount,
   currentRegistration,
   canJoin,
+  getCardReturnTarget,
   preparation,
   optionalTasks,
   type DemoProps,
   type Page,
   type Activity,
 } from "./model";
-import { Mark, CarVisual, TopicIcon } from "./Visuals";
+import { Mark, TopicIcon } from "./Visuals";
+import CardStudio, { CardGallery, CardViewer } from "./CardStudio";
+import CardLinks from "./CardLinks";
+import { type Audience, type CardKind } from "./cards";
+import "./card-links.css";
 
 const tabs: { page: Page; label: string; icon: typeof Compass }[] = [
   { page: "nearby", label: "附近", icon: Compass },
@@ -70,8 +75,6 @@ export default function Phone({
   const [party, setParty] = useState(1);
   const [text, setText] = useState("");
   const [proposal, setProposal] = useState(false);
-  const [cardTab, setCardTab] = useState<"person" | "car">("car");
-  const [task, setTask] = useState(false);
   const [large, setLarge] = useState(false);
   const [title, setTitle] = useState("一起做一件小事");
   const selected = activities.find(x => x.id === s.selected) || activities[0];
@@ -92,6 +95,41 @@ export default function Phone({
   const open = (act: Activity) => {
     d({ type: "patch", data: { selected: act.id } });
     go("detail");
+  };
+  const openCard = (id: string, kind: CardKind, audience: Audience) => {
+    d({
+      type: "patch",
+      data: {
+        cardReturn:
+          page === "cardview"
+            ? s.cardReturn
+            : {
+                page,
+                ...(["detail", "together"].includes(page)
+                  ? { activityId: a.id }
+                  : {}),
+              },
+        selectedCard: id,
+        cardKind: kind,
+        cardAudience:
+          id !== "self" && audience === "self" ? "nearby" : audience,
+        ...(audience === "members" ? { selected: a.id } : {}),
+      },
+    });
+    go("cardview");
+  };
+  const closeCard = () => {
+    const origin = getCardReturnTarget(s);
+    // Home may synchronously select another registered activity on page entry.
+    // Restore the saved source after that transition, not before it.
+    go(origin.page);
+    d({
+      type: "patch",
+      data: {
+        cardReturn: null,
+        ...(origin.activityId ? { selected: origin.activityId } : {}),
+      },
+    });
   };
   const current = s.registrations
     .map(id => activities.find(x => x.id === id))
@@ -194,6 +232,12 @@ export default function Phone({
             </span>
             <ArrowUpRight size={21} />
           </button>
+          <CardGallery
+            state={s}
+            dispatch={d}
+            notify={notify}
+            onView={openCard}
+          />
           <div className="section-title">
             <h2>
               一些小邀请<span> / SMALL PLANS</span>
@@ -443,6 +487,7 @@ export default function Phone({
               {memberCount(s, a)} / {a.capacity} 人
             </Badge>
           </div>
+          <CardLinks state={s} activityId={a.id} onView={openCard} />
           <div className="detail-info">
             {info(<Clock3 size={19} />, a.time, `${a.duration} · 免费组织`)}
             {info(
@@ -608,6 +653,12 @@ export default function Phone({
                   )}
                 </button>
               </div>
+              <CardLinks
+                state={s}
+                activityId={a.id}
+                members
+                onView={openCard}
+              />
               <div className="section-title">
                 <h2>本场小群</h2>
                 <span>文字示例</span>
@@ -787,117 +838,7 @@ export default function Phone({
               <Settings2 size={18} />
             </button>
           )}
-          <div className="card-tab">
-            {(["person", "car"] as const).map(t => (
-              <button
-                key={t}
-                className={cardTab === t ? "active" : ""}
-                onClick={() => setCardTab(t)}
-              >
-                {t === "person" ? "人卡" : "车卡"}
-              </button>
-            ))}
-          </div>
-          {cardTab === "car" ? (
-            <>
-              <div className="car-pass">
-                <span className="eyebrow">MY LITTLE MOVING SPACE</span>
-                <h2>{s.nickname}的移动客厅</h2>
-                <CarVisual skin={s.skin} />
-                <div>
-                  <span>二维皮肤 / {s.skin}</span>
-                  <Badge>不控制实体车身</Badge>
-                </div>
-              </div>
-              <div className="section-title">
-                <h2>给它一点性格</h2>
-                <span>二维模板</span>
-              </div>
-              <div className="skin-choices">
-                {["海岸线", "落日信号", "青草地"].map((t, i) => (
-                  <button
-                    onClick={() => d({ type: "patch", data: { skin: t } })}
-                    className={s.skin === t ? "active" : ""}
-                    key={t}
-                  >
-                    <span
-                      style={{
-                        background: ["#315ACB", "#D98A65", "#829C66"][i],
-                      }}
-                    />
-                    {t}
-                  </button>
-                ))}
-              </div>
-              <label className="field-label">
-                车卡可见范围
-                <select
-                  value={s.carVisibility}
-                  onChange={e =>
-                    d({
-                      type: "patch",
-                      data: { carVisibility: e.target.value },
-                    })
-                  }
-                >
-                  {["仅自己", "本次活动成员", "授权公开"].map(t => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-              </label>
-            </>
-          ) : (
-            <>
-              <div className="person-pass">
-                <span className="avatar giant">屿</span>
-                <span className="eyebrow">A PERSON, NOT A LABEL</span>
-                <h1>{s.nickname}</h1>
-                <p>{s.bio}</p>
-                <div>
-                  <Badge>旅行</Badge>
-                  <Badge>音乐</Badge>
-                  <Badge>慢慢来</Badge>
-                </div>
-              </div>
-              <label className="field-label">
-                昵称
-                <input
-                  value={s.nickname}
-                  maxLength={12}
-                  onChange={e =>
-                    d({ type: "patch", data: { nickname: e.target.value } })
-                  }
-                />
-              </label>
-              <label className="field-label">
-                自述
-                <textarea
-                  value={s.bio}
-                  maxLength={100}
-                  onChange={e =>
-                    d({ type: "patch", data: { bio: e.target.value } })
-                  }
-                />
-              </label>
-              <label className="field-label">
-                人卡可见范围
-                <select
-                  value={s.profileVisibility}
-                  onChange={e =>
-                    d({
-                      type: "patch",
-                      data: { profileVisibility: e.target.value },
-                    })
-                  }
-                >
-                  {["仅自己", "本次活动成员", "授权公开"].map(t => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-              </label>
-            </>
-          )}
-          <p className="privacy-note">人卡与车卡分别授权，不公开车牌或在场。</p>
+          <CardStudio state={s} dispatch={d} notify={notify} />
           <div className="settings-links">
             <button onClick={() => go("credits")}>
               <Heart size={18} />
@@ -921,6 +862,15 @@ export default function Phone({
             </button>
           </div>
         </>
+      );
+    if (page === "cardview")
+      return (
+        <CardViewer
+          state={s}
+          dispatch={d}
+          notify={notify}
+          onClose={closeCard}
+        />
       );
     if (page === "credits")
       return (
@@ -1138,7 +1088,8 @@ export default function Phone({
               onClick={() => go(p)}
               className={
                 page === p ||
-                (p === "cards" && ["credits", "tools", "help"].includes(page))
+                (p === "cards" &&
+                  ["credits", "tools", "help", "cardview"].includes(page))
                   ? "active"
                   : ""
               }
