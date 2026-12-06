@@ -1,0 +1,951 @@
+import { useEffect, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  Clock3,
+  Compass,
+  Fan,
+  HandHeart,
+  LockKeyhole,
+  MapPin,
+  Navigation,
+  ParkingCircle,
+  Radio,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Ticket,
+  Waves,
+} from "lucide-react";
+import {
+  activities,
+  locked,
+  memberCount,
+  currentRegistration,
+  canJoin,
+  preparation,
+  type Activity,
+  type DemoProps,
+  type Mode,
+} from "./model";
+import { CarVisual, Mark, TopicIcon } from "./Visuals";
+import "./cockpit.css";
+
+type CockpitSection = "nearby" | "intent" | "mine" | "tools" | "help";
+const sections = [
+  { id: "nearby", label: "附近", icon: Compass },
+  { id: "intent", label: "本次意图", icon: Sparkles },
+  { id: "mine", label: "我的活动", icon: Ticket },
+  { id: "tools", label: "车卡工具", icon: Radio },
+  { id: "help", label: "互助", icon: HandHeart },
+] as const;
+
+export default function Cockpit({
+  state,
+  dispatch,
+  notify,
+  setPhonePage,
+}: DemoProps) {
+  const [section, setSection] = useState<CockpitSection>("nearby");
+  const [detail, setDetail] = useState(false);
+  const [agreed, setAgreed] = useState(false);
+  const [batch, setBatch] = useState(0);
+  const [reply, setReply] = useState("");
+  const isLocked = locked(state, "cockpit");
+  const selected =
+    activities.find(activity => activity.id === state.selected) ??
+    activities[0];
+  const registrations = activities.filter(activity =>
+    state.registrations.includes(activity.id)
+  );
+  const mine = currentRegistration(state);
+  const nearby = activities.filter(activity =>
+    activity.place.startsWith(state.place)
+  );
+  const shown = nearby.length
+    ? [
+        nearby[batch % nearby.length],
+        ...(nearby.length > 1 ? [nearby[(batch + 1) % nearby.length]] : []),
+      ]
+    : [];
+
+  useEffect(() => {
+    if (isLocked) {
+      setDetail(false);
+      setAgreed(false);
+      setReply("");
+    }
+  }, [isLocked]);
+
+  useEffect(() => {
+    setAgreed(false);
+    setReply("");
+    if (activities.find(activity => activity.id === state.selected)?.complex)
+      setDetail(false);
+  }, [state.selected]);
+
+  function openActivity(activity: Activity) {
+    if (isLocked) return;
+    dispatch({ type: "patch", data: { selected: activity.id } });
+    setAgreed(false);
+    if (activity.complex) {
+      setDetail(false);
+      dispatch({
+        type: "patch",
+        data: {
+          handoff: {
+            to: "phone",
+            page: "detail",
+            activityId: activity.id,
+            label: activity.title,
+          },
+        },
+      });
+      setPhonePage("detail");
+      notify("已将活动详情接续到手机，请在手机确认参与条件。");
+      return;
+    }
+    setDetail(true);
+  }
+
+  function handoff(page: "cards" | "tools" | "help", label: string) {
+    if (isLocked) return;
+    dispatch({
+      type: "patch",
+      data: { handoff: { to: "phone", page, label } },
+    });
+    setPhonePage(page);
+    notify("已接续到手机，仅为本地演示。");
+  }
+
+  function join() {
+    if (isLocked || !agreed || selected.complex || !canJoin(state, selected.id))
+      return;
+    dispatch({ type: "join", id: selected.id });
+    notify("演示报名已确认，没有发送真实通知。");
+    setSection("mine");
+    setDetail(false);
+    setAgreed(false);
+  }
+
+  function renderNavigationSummary({ activity }: { activity: Activity }) {
+    const currentNavigation =
+      state.selected === activity.id ? state.navigation : "idle";
+    return (
+      <div className="cockpit-navigation-summary">
+        <div className="cockpit-navigation-label">
+          <Navigation size={17} />
+          <span>公共集合点 · 模拟导航</span>
+        </div>
+        <strong>{activity.place}</strong>
+        {currentNavigation === "idle" && (
+          <button
+            className="cockpit-button cockpit-button-blue"
+            onClick={() => {
+              if (isLocked) return;
+              dispatch({
+                type: "patch",
+                data: { selected: activity.id, navigation: "submitted" },
+              });
+              notify("仅模拟提交公共目的地，尚未接受，未启动导航。");
+            }}
+          >
+            模拟提交目的地
+            <ArrowRight size={17} />
+          </button>
+        )}
+        {currentNavigation === "submitted" && (
+          <>
+            <span className="cockpit-status-text">已提交 · 等待模拟回执</span>
+            <button
+              className="cockpit-button cockpit-button-blue"
+              onClick={() => {
+                if (isLocked) return;
+                dispatch({
+                  type: "patch",
+                  data: { selected: activity.id, navigation: "accepted" },
+                });
+                notify("你已模拟接受回执，没有启动实际导航。");
+              }}
+            >
+              模拟接受回执
+              <Check size={17} />
+            </button>
+          </>
+        )}
+        {currentNavigation === "accepted" && (
+          <div className="cockpit-receipt">
+            <CheckCircle2 size={18} />
+            <span>
+              模拟回执已接受
+              <br />
+              <small>未启动实际路线</small>
+            </span>
+          </div>
+        )}
+        {state.selected !== activity.id && state.navigation !== "idle" && (
+          <p className="cockpit-caption">
+            共享演示：其他提交
+            {state.navigation === "submitted" ? "正在等待回执" : "已接受回执"}
+            ，不代表此集合点已提交。
+          </p>
+        )}
+        <p className="cockpit-caption">仅公共目的地，不含个人位置。</p>
+      </div>
+    );
+  }
+
+  function renderActivityTicket({ activity }: { activity: Activity }) {
+    return (
+      <button
+        key={activity.id}
+        className="cockpit-ticket"
+        onClick={() => openActivity(activity)}
+        aria-label={`${activity.title}，${activity.complex ? "接续手机详情" : "查看详情"}`}
+      >
+        <div className="cockpit-ticket-photo">
+          <img src={activity.image} alt="" />
+          <span className="cockpit-ticket-category">
+            <TopicIcon name={activity.icon} size={14} />
+            {activity.topic}
+          </span>
+        </div>
+        <div className="cockpit-ticket-info">
+          <span className="cockpit-ticket-eyebrow">
+            {activity.subtitle}
+            {state.registrations.includes(activity.id) ? " · 已报名" : ""}
+          </span>
+          <h3>{activity.title}</h3>
+          <div className="cockpit-ticket-meta">
+            <span>
+              <Clock3 size={14} />
+              {activity.time}
+            </span>
+            <span>
+              {memberCount(state, activity)}/{activity.capacity} 人
+            </span>
+            <span>{activity.duration}</span>
+          </div>
+        </div>
+        <span className="cockpit-ticket-action">
+          {activity.complex ? (
+            <Smartphone size={21} />
+          ) : (
+            <ArrowRight size={23} />
+          )}
+          <small>{activity.complex ? "手机详情" : "看详情"}</small>
+        </span>
+      </button>
+    );
+  }
+
+  function renderNearby() {
+    return (
+      <div className="cockpit-nearby">
+        <div className="cockpit-hero">
+          <div>
+            <span className="cockpit-eyebrow">A LITTLE TIME, TOGETHER</span>
+            <h1>
+              下午好，{state.nickname}。<span>不赶路，先在场。</span>
+            </h1>
+            <p>
+              <MapPin size={15} />
+              {state.place} · 公共场所示例
+              <span className="cockpit-dot" />
+              浏览不会公开你的在场
+            </p>
+          </div>
+          <span className="cockpit-hero-art" aria-hidden="true">
+            <Waves size={45} />
+            <span>
+              慢一点
+              <br />
+              也很好
+            </span>
+          </span>
+        </div>
+        {state.handoff?.to === "cockpit" && (
+          <button
+            className="cockpit-intent-strip"
+            onClick={() => {
+              const target = activities.find(
+                x => x.id === state.handoff?.activityId
+              );
+              if (target) openActivity(target);
+            }}
+          >
+            <span>
+              <Smartphone size={17} />
+              手机待办
+            </span>
+            <strong>{state.handoff.label}</strong>
+            <ChevronRight size={18} />
+          </button>
+        )}
+        <button
+          className="cockpit-intent-strip"
+          onClick={() => setSection("intent")}
+        >
+          <span>
+            <Sparkles size={17} />
+            本次意图
+          </span>
+          <strong>
+            {state.intentTopic} · {state.duration} · {state.mode}
+          </strong>
+          <ChevronRight size={18} />
+        </button>
+        <div className="cockpit-section-row">
+          <h2>留一点时间给附近</h2>
+          <button
+            className="cockpit-text-button"
+            onClick={() => setBatch(value => value + 1)}
+          >
+            换一组
+            <ArrowRight size={15} />
+          </button>
+        </div>
+        <div className="cockpit-tickets">
+          {shown.map(activity => renderActivityTicket({ activity }))}
+        </div>
+      </div>
+    );
+  }
+
+  function renderIntent() {
+    const modes: Mode[] = ["看看就好", "安静参加", "愿意聊聊"];
+    return (
+      <div className="cockpit-intent-page">
+        <div className="cockpit-page-heading">
+          <span className="cockpit-eyebrow">YOUR OWN PACE</span>
+          <h1>这一会儿，想怎么过？</h1>
+          <p>选择只更新本次意图，不会自动公开位置或邀请他人。</p>
+        </div>
+        <div className="cockpit-intent-fields">
+          <div className="cockpit-field">
+            <h2>我想留出</h2>
+            <div className="cockpit-options">
+              {["30 分钟", "45 分钟", "60 分钟"].map(duration => (
+                <button
+                  key={duration}
+                  className={`cockpit-choice ${state.duration === duration ? "cockpit-choice-active" : ""}`}
+                  aria-pressed={state.duration === duration}
+                  onClick={() =>
+                    dispatch({ type: "patch", data: { duration } })
+                  }
+                >
+                  <Clock3 size={17} />
+                  {duration}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="cockpit-field">
+            <h2>此刻感兴趣</h2>
+            <div className="cockpit-options cockpit-topics">
+              {activities.map(activity => (
+                <button
+                  key={activity.id}
+                  className={`cockpit-choice ${state.intentTopic === activity.topic ? "cockpit-choice-active" : ""}`}
+                  aria-pressed={state.intentTopic === activity.topic}
+                  onClick={() =>
+                    dispatch({
+                      type: "patch",
+                      data: { intentTopic: activity.topic },
+                    })
+                  }
+                >
+                  <TopicIcon name={activity.icon} />
+                  {activity.topic}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="cockpit-field">
+            <h2>我的参与节奏</h2>
+            <div className="cockpit-options">
+              {modes.map(mode => (
+                <button
+                  key={mode}
+                  className={`cockpit-choice ${state.mode === mode ? "cockpit-choice-active" : ""}`}
+                  aria-pressed={state.mode === mode}
+                  onClick={() => dispatch({ type: "patch", data: { mode } })}
+                >
+                  {mode}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="cockpit-intent-bottom">
+          <p>
+            <ShieldCheck size={17} />
+            可以安静参加，也可以随时改变想法。
+          </p>
+          <button
+            className="cockpit-button cockpit-button-yellow"
+            onClick={() => {
+              const index = activities.findIndex(
+                activity => activity.topic === state.intentTopic
+              );
+              const chosen = activities[index];
+              if (chosen) {
+                dispatch({
+                  type: "patch",
+                  data: { place: chosen.place.split(" · ")[0] },
+                });
+                setBatch(
+                  activities
+                    .filter(activity =>
+                      activity.place.startsWith(chosen.place.split(" · ")[0])
+                    )
+                    .findIndex(activity => activity.id === chosen.id)
+                );
+              }
+              setSection("nearby");
+            }}
+          >
+            看看附近活动
+            <ArrowRight size={18} />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  function renderDetail() {
+    const registered = state.registrations.includes(selected.id);
+    return (
+      <div className="cockpit-detail-page">
+        <button
+          className="cockpit-back"
+          onClick={() => {
+            setDetail(false);
+            setAgreed(false);
+          }}
+        >
+          <ArrowLeft size={17} />
+          返回{section === "mine" ? "我的活动" : "附近"}
+        </button>
+        <div className="cockpit-detail-grid">
+          <div className="cockpit-detail-primary">
+            <div className="cockpit-detail-cover">
+              <img src={selected.image} alt="城市野餐活动场景示意" />
+              <span>
+                <TopicIcon name={selected.icon} size={16} />
+                {selected.subtitle}
+              </span>
+            </div>
+            <h1>{selected.title}</h1>
+            <div className="cockpit-detail-meta">
+              <span>
+                <Clock3 size={16} />
+                {selected.time} · {selected.duration}
+              </span>
+              <span>
+                {memberCount(state, selected)}/{selected.capacity} 人
+              </span>
+            </div>
+            <div className="cockpit-condition">
+              <ShieldCheck size={18} />
+              <div>
+                <strong>参与条件</strong>
+                <p>{selected.condition}</p>
+              </div>
+            </div>
+            {!registered ? (
+              <>
+                <label className="cockpit-consent">
+                  <input
+                    type="checkbox"
+                    checked={agreed}
+                    onChange={event => setAgreed(event.target.checked)}
+                  />
+                  <span>我已读并同意以上参与条件</span>
+                </label>
+                <button
+                  className="cockpit-button cockpit-button-yellow cockpit-join"
+                  disabled={!agreed}
+                  onClick={join}
+                >
+                  确认报名 · 本地演示
+                  <ArrowRight size={18} />
+                </button>
+              </>
+            ) : (
+              <div className="cockpit-registered-row">
+                <span>
+                  <CheckCircle2 size={19} />
+                  你已报名
+                </span>
+                <button
+                  className="cockpit-button cockpit-button-yellow"
+                  onClick={() => {
+                    setSection("mine");
+                    setDetail(false);
+                  }}
+                >
+                  查看本人准备
+                  <ArrowRight size={17} />
+                </button>
+              </div>
+            )}
+          </div>
+          {renderNavigationSummary({ activity: selected })}
+        </div>
+      </div>
+    );
+  }
+
+  function renderMine() {
+    if (!mine)
+      return (
+        <div className="cockpit-empty">
+          <span className="cockpit-empty-icon">
+            <Ticket size={42} />
+          </span>
+          <span className="cockpit-eyebrow">A PLAN, AT YOUR PACE</span>
+          <h1>还没有报名的活动</h1>
+          <p>先看看附近。遇到感兴趣的，再决定加入。</p>
+          <button
+            className="cockpit-button cockpit-button-yellow"
+            onClick={() => setSection("nearby")}
+          >
+            去附近看看
+            <ArrowRight size={18} />
+          </button>
+        </div>
+      );
+    const ended = state.ended.includes(mine.id);
+    return (
+      <div className="cockpit-mine-page">
+        <div className="cockpit-page-heading cockpit-heading-compact">
+          <span className="cockpit-eyebrow">READY WHEN YOU ARE</span>
+          <h1>
+            我的活动{" "}
+            <span>{registrations.length.toString().padStart(2, "0")}</span>
+          </h1>
+        </div>
+        <div className="cockpit-registration-tabs" aria-label="选择已报名活动">
+          {registrations.map(activity => (
+            <button
+              key={activity.id}
+              className={`cockpit-registration-tab ${activity.id === mine.id ? "cockpit-registration-active" : ""}`}
+              aria-pressed={activity.id === mine.id}
+              onClick={() =>
+                dispatch({ type: "patch", data: { selected: activity.id } })
+              }
+            >
+              <TopicIcon name={activity.icon} size={16} />
+              {activity.topic}
+              <span>
+                {state.ended.includes(activity.id) ? "已结束" : "已报名"}
+              </span>
+            </button>
+          ))}
+        </div>
+        <div className="cockpit-mine-grid">
+          <div className="cockpit-mine-main">
+            <h2>{mine.title}</h2>
+            <p className="cockpit-mine-time">
+              <Clock3 size={16} />
+              {mine.time} · {mine.duration}
+            </p>
+            <div className="cockpit-preparation">
+              <span className="cockpit-eyebrow">
+                {ended ? "活动已结束" : "本人准备 · 点一下确认"}
+              </span>
+              {preparation.map(item => {
+                const checked = state.prepared.includes(
+                  `${mine.id}:${item.key}`
+                );
+                return (
+                  <button
+                    key={item.key}
+                    className={`cockpit-prep-item ${checked ? "cockpit-prep-checked" : ""}`}
+                    aria-pressed={checked}
+                    disabled={ended}
+                    onClick={() =>
+                      dispatch({
+                        type: "prepare",
+                        key: `${mine.id}:${item.key}`,
+                      })
+                    }
+                  >
+                    <span className="cockpit-prep-check">
+                      {checked && <Check size={15} />}
+                    </span>
+                    {item.label}
+                    <small>{checked ? "已准备" : "待准备"}</small>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="cockpit-transaction">
+              <span>必要事务摘要</span>
+              <p>按公共集合点到场；参与条件以手机详情为准。</p>
+              <div className="cockpit-preset-replies">
+                {["收到集合信息", "我会自带饮水"].map(text => (
+                  <button
+                    key={text}
+                    disabled={ended}
+                    aria-pressed={reply === text}
+                    onClick={() => {
+                      if (isLocked) return;
+                      setReply(text);
+                      dispatch({
+                        type: "patch",
+                        data: {
+                          messages: [
+                            ...state.messages,
+                            {
+                              activityId: mine.id,
+                              author: `${state.nickname} · 预设回复`,
+                              text,
+                            },
+                          ],
+                        },
+                      });
+                      notify("预设回复仅记录在演示中，未发送真实消息。");
+                    }}
+                  >
+                    {reply === text && <Check size={14} />}
+                    {text}
+                  </button>
+                ))}
+              </div>
+              {reply && (
+                <small className="cockpit-local-reply" role="status">
+                  已记录：{reply} · 未真实发送
+                </small>
+              )}
+            </div>
+            <div className="cockpit-mine-actions">
+              <button
+                className="cockpit-text-button"
+                onClick={() => openActivity(mine)}
+              >
+                {mine.complex ? "手机查看条件" : "查看参与条件"}
+                <ChevronRight size={15} />
+              </button>
+              <button
+                className="cockpit-text-button cockpit-muted-button"
+                onClick={() => {
+                  dispatch({ type: "leave", id: mine.id });
+                  notify("已取消本地演示报名。");
+                }}
+              >
+                取消报名
+              </button>
+            </div>
+          </div>
+          {renderNavigationSummary({ activity: mine })}
+        </div>
+      </div>
+    );
+  }
+
+  function renderTools() {
+    const carAuthorized = state.carVisibility !== "仅自己";
+    const qrLabel = {
+      idle: "暂无挪车事务",
+      accepted: "系统已受理演示事务",
+      acknowledged: "本人已确认收到",
+      handled: "本人已声明处理",
+      closed: "演示事务已关闭",
+    }[state.qr];
+    return (
+      <div className="cockpit-tools-page">
+        <div className="cockpit-page-heading cockpit-heading-compact">
+          <span className="cockpit-eyebrow">ONLY WHAT YOU ALLOW</span>
+          <h1>车卡与事务工具</h1>
+          <p>只展示你的授权范围，不展示其他人的车卡。</p>
+        </div>
+        <div className="cockpit-tools-grid">
+          <div className="cockpit-car-card">
+            <div className="cockpit-card-heading">
+              <h2>我的简版车卡</h2>
+              <span>{carAuthorized ? state.carVisibility : "私人"}</span>
+            </div>
+            {carAuthorized ? (
+              <>
+                <div className="cockpit-car-preview">
+                  <CarVisual skin={state.skin} />
+                </div>
+                <h3>{state.skin}</h3>
+                <p>二维装饰预览 · 可见范围：{state.carVisibility}</p>
+              </>
+            ) : (
+              <div className="cockpit-car-private">
+                <LockKeyhole size={37} />
+                <h3>这张车卡，先留给自己。</h3>
+                <p>
+                  当前范围为「仅自己」
+                  <br />
+                  中控不显示车卡内容。
+                </p>
+              </div>
+            )}
+            <button
+              className="cockpit-button cockpit-button-outline"
+              onClick={() => handoff("cards", "车卡授权")}
+            >
+              在手机管理授权
+              <Smartphone size={17} />
+            </button>
+          </div>
+          <div className="cockpit-qr-card">
+            <div className="cockpit-card-heading">
+              <h2>挪车事务</h2>
+              <span>本地演示</span>
+            </div>
+            <div className="cockpit-qr-symbol">
+              <Radio size={30} />
+            </div>
+            <h3>{qrLabel}</h3>
+            <p>
+              只呈现事务状态，不公开号码。
+              <br />
+              没有真实二维码或消息通知。
+            </p>
+            {state.qr !== "idle" && (
+              <div className="cockpit-qr-steps">
+                <span className="cockpit-qr-step-done">1 受理</span>
+                <ChevronRight size={12} />
+                <span
+                  className={
+                    ["acknowledged", "handled", "closed"].includes(state.qr)
+                      ? "cockpit-qr-step-done"
+                      : ""
+                  }
+                >
+                  2 本人确认
+                </span>
+                <ChevronRight size={12} />
+                <span
+                  className={
+                    ["handled", "closed"].includes(state.qr)
+                      ? "cockpit-qr-step-done"
+                      : ""
+                  }
+                >
+                  3 声明处理
+                </span>
+              </div>
+            )}
+            {state.qr === "accepted" && (
+              <button
+                className="cockpit-button cockpit-button-yellow"
+                onClick={() =>
+                  dispatch({ type: "patch", data: { qr: "acknowledged" } })
+                }
+              >
+                本人确认收到
+                <Check size={17} />
+              </button>
+            )}
+            {state.qr === "acknowledged" && (
+              <button
+                className="cockpit-button cockpit-button-yellow"
+                onClick={() =>
+                  dispatch({ type: "patch", data: { qr: "handled" } })
+                }
+              >
+                声明已处理
+                <CheckCircle2 size={17} />
+              </button>
+            )}
+            {state.qr === "idle" && (
+              <button
+                className="cockpit-button cockpit-button-outline"
+                onClick={() => handoff("tools", "挪车事务")}
+              >
+                手机查看演练入口
+                <Smartphone size={17} />
+              </button>
+            )}
+            {["handled", "closed"].includes(state.qr) && (
+              <span className="cockpit-status-text">
+                演示已完成，不代表真实车辆已移动。
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  function renderHelp() {
+    return (
+      <div className="cockpit-help-page">
+        <div className="cockpit-page-heading">
+          <span className="cockpit-eyebrow">CARE, IN THE PUBLIC SPACE</span>
+          <h1>需要时，知道去哪里。</h1>
+          <p>公共资源摘要 · 全部为演练数据，不用于真实急救。</p>
+        </div>
+        <div className="cockpit-resource-banner">
+          <ShieldCheck size={27} />
+          <div>
+            <h2>这是资源信息演练</h2>
+            <p>没有实时定位、设备状态核验或呼叫功能。</p>
+          </div>
+          <span>演练</span>
+        </div>
+        <div className="cockpit-resource-grid">
+          <div className="cockpit-resource">
+            <span className="cockpit-resource-icon">AED</span>
+            <div>
+              <h3>公共 AED 信息样式</h3>
+              <p>
+                示例：公园服务站
+                <br />
+                点位与可用性均未核验
+              </p>
+            </div>
+            <span className="cockpit-demo-tag">演练数据</span>
+          </div>
+          <div className="cockpit-resource">
+            <span className="cockpit-resource-icon">
+              <HandHeart size={25} />
+            </span>
+            <div>
+              <h3>公共服务站摘要</h3>
+              <p>
+                示例：饮水与问询信息
+                <br />
+                不是实时服务承诺
+              </p>
+            </div>
+            <span className="cockpit-demo-tag">演练数据</span>
+          </div>
+        </div>
+        <button
+          className="cockpit-button cockpit-button-yellow cockpit-help-action"
+          onClick={() => handoff("help", "公共资源演练")}
+        >
+          在手机查看演练信息
+          <Smartphone size={18} />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <section
+      className={`cockpit ${isLocked ? "cockpit-locked" : ""}`}
+      aria-label="在场中控 · 本地模拟环境"
+    >
+      <header className="cockpit-header">
+        <Mark small />
+        <div className="cockpit-header-status">
+          <span className="cockpit-demo-pill">模拟环境</span>
+          <span className="cockpit-vehicle-status">
+            <ParkingCircle size={16} />
+            {state.vehicle === "parked"
+              ? "驻车模拟"
+              : state.vehicle === "driving"
+                ? "驾驶模拟"
+                : state.vehicle === "takeover"
+                  ? "接管模拟"
+                  : "状态未知"}
+          </span>
+          <time className="cockpit-time" aria-label="演示时间十五点四十二分">
+            15:42
+          </time>
+        </div>
+      </header>
+      {isLocked ? (
+        <div className="cockpit-lock-screen">
+          <span className="cockpit-lock-orbit">
+            <ShieldCheck size={42} />
+          </span>
+          <span className="cockpit-eyebrow">PAUSE, FOR THE ROAD</span>
+          <h1>
+            {state.vehicle === "parked"
+              ? "已驻车，等你继续。"
+              : "先专注于路上。"}
+          </h1>
+          <p>
+            {state.vehicle === "parked"
+              ? "活动页面仍保持收起，主动继续后再显示。"
+              : "在场已收起人物与活动信息，驻车后可手动接续。"}
+          </p>
+          {state.vehicle === "parked" ? (
+            <button
+              className="cockpit-button cockpit-button-yellow"
+              onClick={() => dispatch({ type: "resume" })}
+            >
+              继续驻车体验
+              <ArrowRight size={18} />
+            </button>
+          ) : (
+            <span className="cockpit-lock-wait">
+              <LockKeyhole size={16} />
+              等待驻车确认
+            </span>
+          )}
+        </div>
+      ) : (
+        <div className="cockpit-body">
+          <nav className="cockpit-nav" aria-label="中控页面">
+            {sections.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                className={`cockpit-nav-item ${section === id ? "cockpit-nav-active" : ""}`}
+                aria-current={section === id ? "page" : undefined}
+                onClick={() => {
+                  if (id === "mine" && mine)
+                    dispatch({ type: "patch", data: { selected: mine.id } });
+                  setSection(id);
+                  setDetail(false);
+                  setAgreed(false);
+                }}
+              >
+                <Icon size={22} strokeWidth={1.7} />
+                <span>{label}</span>
+              </button>
+            ))}
+            <span className="cockpit-nav-tail" aria-hidden="true">
+              在此
+              <br />
+              相遇
+            </span>
+          </nav>
+          <main className="cockpit-main">
+            {detail && !selected.complex
+              ? renderDetail()
+              : section === "nearby"
+                ? renderNearby()
+                : section === "intent"
+                  ? renderIntent()
+                  : section === "mine"
+                    ? renderMine()
+                    : section === "tools"
+                      ? renderTools()
+                      : renderHelp()}
+          </main>
+        </div>
+      )}
+      <footer className="cockpit-climate" aria-label="静态氛围装饰，非车辆控制">
+        <div>
+          <span className="cockpit-climate-number">
+            22<span>°</span>
+          </span>
+          <span className="cockpit-climate-line" />
+          <Fan size={17} />
+          <span className="cockpit-climate-dashes">▰ ▰ ▱ ▱</span>
+        </div>
+        <p>静态氛围装饰 · 非车辆控制</p>
+        <div>
+          <Waves size={19} />
+          <span className="cockpit-climate-number">
+            22<span>°</span>
+          </span>
+        </div>
+      </footer>
+    </section>
+  );
+}
