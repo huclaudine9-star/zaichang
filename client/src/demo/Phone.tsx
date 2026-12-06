@@ -59,6 +59,9 @@ import CultureExplore from "./CultureExplore";
 import MoveScanner from "./MoveScanner";
 import GroupComposer from "./GroupComposer";
 import EncounterDemo from "./EncounterDemo";
+import WrapShop, { ActivityServicePanel } from "./WrapShop";
+import GratitudeDemo from "./GratitudeDemo";
+import ContributionSummary from "./ContributionSummary";
 import { getSpot } from "./nearby";
 import CardLinks from "./CardLinks";
 import { type Audience, type CardKind } from "./cards";
@@ -69,6 +72,11 @@ const tabs: { page: Page; label: string; icon: typeof Compass }[] = [
   { page: "together", label: "一起出去玩", icon: Users },
   { page: "culture", label: "装扮爱车", icon: Sparkles },
 ];
+const contributionActorByHost: Record<string, string | undefined> = {
+  阿岚: "camp-host",
+  林林: "family-host",
+  小北: "dog-host",
+};
 function Badge({ children }: { children: ReactNode }) {
   return <span className="tag">{children}</span>;
 }
@@ -259,6 +267,20 @@ export default function Phone({
           onView={openCard}
         />
       );
+    if (page === "shop")
+      return (
+        <>
+          {header("把喜欢的车衣带走")}
+          <WrapShop state={s} dispatch={d} notify={notify} setPhonePage={go} />
+        </>
+      );
+    if (page === "gratitude")
+      return (
+        <>
+          {header("一次帮忙，一句谢谢")}
+          <GratitudeDemo state={s} dispatch={d} notify={notify} setPhonePage={go} />
+        </>
+      );
     if (page === "scan")
       return (
         <MoveScanner state={s} dispatch={d} notify={notify} setPhonePage={go} />
@@ -437,9 +459,17 @@ export default function Phone({
               {memberCount(s, a)} / {a.capacity} 人
             </Badge>
           </div>
+          {contributionActorByHost[a.host] && (
+            <ContributionSummary
+              state={s}
+              actor={contributionActorByHost[a.host]!}
+              audience="nearby"
+              compact
+            />
+          )}
           <CardLinks state={s} activityId={a.id} onView={openCard} />
           <div className="detail-info">
-            {info(<Clock3 size={19} />, a.time, `${a.duration} · 免费组织`)}
+            {info(<Clock3 size={19} />, a.time, `${a.duration} · 服务与场地条件见详情`)}
             {info(
               <MapPin size={19} />,
               a.place,
@@ -451,6 +481,12 @@ export default function Phone({
               a.condition
             )}
           </div>
+          <ActivityServicePanel state={s} dispatch={d} notify={notify} activity={a} />
+          {a.id === "thanksgiving" && (
+            <button className="secondary wide" onClick={() => go("gratitude")}>
+              <Heart size={17} /> 把谢谢写给帮过你的人
+            </button>
+          )}
           <div className="yellow-note">
             <Leaf size={19} />
             <p>
@@ -800,7 +836,15 @@ export default function Phone({
               <Settings2 size={18} />
             </button>
           )}
-          <CardStudio state={s} dispatch={d} notify={notify} />
+          <CardStudio
+            state={s}
+            dispatch={d}
+            notify={notify}
+            onShop={themeId => {
+              d({ type: "commerce-select", themeId });
+              go("shop");
+            }}
+          />
           <div className="settings-links">
             <button onClick={() => go("credits")}>
               <Heart size={18} />
@@ -869,13 +913,13 @@ export default function Phone({
             </button>
           </div>
           <div className="section-title">
-            <h2>示例流水</h2>
+            <h2>赠礼与兑换流水</h2>
           </div>
           <div className="ledger-row">
             <Heart size={18} />
             <div>
-              <b>一起做过小事的感谢</b>
-              <small>示例历史记录 · 不是实时结算</small>
+              <b>演示启动额度</b>
+              <small>不是助人所得，也不是历史贡献记录</small>
             </div>
             <b>+ 8</b>
           </div>
@@ -906,8 +950,12 @@ export default function Phone({
             <p>
               本轮演示规则：可直接向授权车卡赠送1
               credit，每张卡本次最多一次；从本人余额扣除并记给接收人。点赞不生成积分，不购买回应、联系方式或资源优先级。
+              消费订单和贡献经历另行记录，赠礼或兑换不改变助人履历。
             </p>
           </div>
+          <button className="secondary wide" onClick={() => go("gratitude")}>
+            <Heart size={17} /> 演一次互助后的感谢
+          </button>
         </>
       );
     if (page === "tools")

@@ -642,7 +642,7 @@ export default function EncounterDemo({
           </div>
           {phase === "card" && (
             <>
-              <UnifiedCard card={spot.card} audience="nearby" />
+              <UnifiedCard card={spot.card} audience="nearby" state={state} />
               <p className="ed-muted">
                 合卡只使用该样例现有的公开范围，不借用“本人”视角，不读取你的私有资料。
               </p>

@@ -44,7 +44,9 @@ import "./cards.css";
 // Existing homepage and cockpit imports keep working without a migration.
 export { CarArtwork, UnifiedCard, getUnifiedCardVisibility };
 export type { UnifiedCardProps } from "./UnifiedCard";
-export type CardEditorProps = Pick<DemoProps, "state" | "dispatch" | "notify">;
+export type CardEditorProps = Pick<DemoProps, "state" | "dispatch" | "notify"> & {
+  onShop?: (themeId: string) => void;
+};
 const scopes = ["仅自己", "本次活动成员", "授权公开"];
 const lenses: { id: Audience; label: string; icon: typeof Eye }[] = [
   { id: "self", label: "自己", icon: UserRound },
@@ -155,7 +157,7 @@ function ChipEditor({
 }
 
 /** Content editing never changes public, discovery, chat, tool or resource permissions. */
-export function CardEditor({ state, dispatch, notify }: CardEditorProps) {
+export function CardEditor({ state, dispatch, notify, onShop }: CardEditorProps) {
   const patch = (data: Partial<DemoState>) => dispatch({ type: "patch", data });
   const [stickerCategory, setStickerCategory] = useState<StickerCategory>(
     stickerCategories[0]
@@ -171,7 +173,7 @@ export function CardEditor({ state, dispatch, notify }: CardEditorProps) {
           </h3>
           <span>车辆主题</span>
         </div>
-        <WrapGallery state={state} dispatch={dispatch} notify={notify} />
+        <WrapGallery state={state} dispatch={dispatch} notify={notify} onShop={onShop} />
         <Field
           label="车型 / 出行类别"
           note="写短一点就好，例如 SUV、MPV、小车；属于自述。"
@@ -368,6 +370,7 @@ export default function CardStudio({
   state,
   dispatch,
   notify,
+  onShop,
 }: CardEditorProps) {
   const [lens, setLens] = useState<Audience>("self");
   const patch = (data: Partial<DemoState>) => dispatch({ type: "patch", data });
@@ -389,9 +392,9 @@ export default function CardStudio({
         <div className="cds-section-heading">
           <h3>我的爱车，今天这样。</h3>
         </div>
-        <UnifiedCard card={own} audience="self" hasMembership={member} />
+        <UnifiedCard card={own} audience="self" hasMembership={member} state={state} />
       </section>
-      <CardEditor state={state} dispatch={dispatch} notify={notify} />
+      <CardEditor state={state} dispatch={dispatch} notify={notify} onShop={onShop} />
       <details
         className="cds-glass cds-settings"
         aria-label="高级查看者权限测试"
@@ -428,7 +431,7 @@ export default function CardStudio({
               : "尚未报名本次活动，成员范围的内容仍会遮挡。"}
           </p>
         )}
-        <UnifiedCard card={own} audience={lens} hasMembership={member} />
+        <UnifiedCard card={own} audience={lens} hasMembership={member} state={state} />
       </details>
       <details
         className="cds-glass cds-privacy cds-settings"
@@ -604,7 +607,7 @@ export function CardGallery({
                 <span>{card.id === "self" ? "我的公开卡" : "合成示例"}</span>
                 <span>车辆授权公开</span>
               </div>
-              <UnifiedCard card={card} audience="nearby" compact />
+              <UnifiedCard card={card} audience="nearby" compact state={state} />
               <button
                 type="button"
                 className="secondary cds-gallery-view"
@@ -709,6 +712,7 @@ export function CardViewer({
         card={card}
         audience={visibility.audience}
         hasMembership={member}
+        state={state}
       />
       {visibility.carVisible && (
         <>

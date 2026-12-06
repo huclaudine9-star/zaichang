@@ -1,6 +1,18 @@
 import type { Dispatch } from "react";
 import { scopeContains } from "./geo";
 import {
+  initialCommerceState,
+  reduceCommerceAction,
+  type CommerceAction,
+  type CommerceState,
+} from "./commerce";
+import {
+  initialCommunityState,
+  reduceCommunityAction,
+  type CommunityAction,
+  type CommunityState,
+} from "./community";
+import {
   reduceNearAction,
   type NearAction,
   type NearRequest,
@@ -24,7 +36,9 @@ export type Page =
   | "culture"
   | "scan"
   | "create"
-  | "encounter";
+  | "encounter"
+  | "shop"
+  | "gratitude";
 export type Mode = "看看就好" | "安静参加" | "愿意聊聊";
 export type Activity = {
   id: string;
@@ -349,6 +363,8 @@ export type DemoState = {
   nearRequests: NearRequest[];
   hudLayer: 1 | 2 | 3;
   helpTab: "resources" | "aed";
+  commerce: CommerceState;
+  community: CommunityState;
 };
 export function initialState(): DemoState {
   return {
@@ -423,10 +439,14 @@ export function initialState(): DemoState {
     nearRequests: [],
     hudLayer: 2,
     helpTab: "resources",
+    commerce: initialCommerceState(),
+    community: initialCommunityState(),
   };
 }
 export type Action =
   | NearAction
+  | CommerceAction
+  | CommunityAction
   | { type: "patch"; data: Partial<DemoState> }
   | { type: "vehicle"; value: VehicleState }
   | { type: "resume" }
@@ -491,7 +511,7 @@ export function primaryPage(
 ): "nearby" | "together" | "culture" {
   const source =
     page === "cardview" ? (state.cardReturn?.page ?? "nearby") : page;
-  if (["culture", "cards", "credits"].includes(source)) return "culture";
+  if (["culture", "cards", "credits", "shop"].includes(source)) return "culture";
   if (
     ["together", "detail", "intent", "connections", "create"].includes(source)
   )
@@ -508,6 +528,10 @@ export function secondaryBackPage(
     : primaryPage(page, state);
 }
 export function reducer(s: DemoState, a: Action): DemoState {
+  if (a.type.startsWith("commerce-"))
+    return reduceCommerceAction(s, a as CommerceAction);
+  if (a.type.startsWith("community-"))
+    return reduceCommunityAction(s, a as CommunityAction);
   if (a.type === "driver" || a.type.startsWith("near-"))
     return reduceNearAction(s, a as NearAction);
   if (a.type === "reset") return initialState();

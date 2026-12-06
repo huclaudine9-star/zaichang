@@ -3,10 +3,22 @@ import { Check, ChevronDown, LockKeyhole, Palette } from "lucide-react";
 import { skins, wrapCategories } from "./cards";
 import { locked, type DemoProps, type DemoState } from "./model";
 import { CarArtwork } from "./UnifiedCard";
+import {
+  canApplyTheme,
+  commerceLocked,
+  hasDigitalRight,
+  isPaidTheme,
+} from "./commerce";
+import { DigitalThemePanel, OfflineThemePanel } from "./WrapShop";
 import "./cards.css";
 import "./wrap-gallery.css";
 
-export type WrapGalleryProps = Pick<DemoProps, "state" | "dispatch" | "notify">;
+export type WrapGalleryProps = Pick<
+  DemoProps,
+  "state" | "dispatch" | "notify"
+> & {
+  onShop?: (themeId: string) => void;
+};
 type WrapCategory = (typeof wrapCategories)[number];
 
 /** The only shared-state mutation from this gallery is an explicit skin patch. */
@@ -14,7 +26,7 @@ export function createSkinApplication(state: DemoState, skin: string) {
   if (
     locked(state, "phone") ||
     skin === state.skin ||
-    !skins.some(theme => theme.id === skin)
+    !canApplyTheme(state, skin)
   )
     return null;
   return { type: "patch" as const, data: { skin } };
@@ -24,16 +36,20 @@ export default function WrapGallery({
   state,
   dispatch,
   notify,
+  onShop,
 }: WrapGalleryProps) {
   const id = useId();
   const [draft, setDraft] = useState(state.skin);
+  const [inlineShop, setInlineShop] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Set<WrapCategory>>(
     () => new Set(wrapCategories.slice(0, 2))
   );
-  const disabled = locked(state, "phone");
+  const disabled = locked(state, "phone") || commerceLocked(state);
   const preview = skins.find(theme => theme.id === draft);
   const applied = skins.find(theme => theme.id === state.skin);
   const isApplied = draft === state.skin;
+  const needsPurchase =
+    isPaidTheme(draft) && !hasDigitalRight(state, draft, "wrap");
 
   // Another screen may apply a wrap; it replaces an uncommitted local preview.
   useEffect(() => setDraft(state.skin), [state.skin]);
@@ -100,16 +116,71 @@ export default function WrapGallery({
         <button
           type="button"
           className="wrap-gallery-apply"
-          disabled={disabled || isApplied || !preview}
+          disabled={disabled || isApplied || !preview || needsPurchase}
           onClick={apply}
         >
           {isApplied && <Check size={14} aria-hidden="true" />}
           应用这款车衣
         </button>
+        {isPaidTheme(draft) ? (
+          <>
+            <p className="wrap-gallery-commerce-note">
+              {needsPurchase
+                ? "免费试穿不收费；应用此款须先获得数字车衣演练权益。"
+                : "已有本次车衣权益；应用仍需明确点击。"}{" "}
+              定价与商业授权待核实，不真实付款。
+            </p>
+            <button
+              type="button"
+              className="wrap-gallery-shop"
+              disabled={disabled}
+              onClick={() => {
+                if (commerceLocked(state)) return;
+                if (onShop) onShop(draft);
+                else
+                  setInlineShop(previous =>
+                    previous === draft ? null : draft
+                  );
+              }}
+            >
+              {onShop
+                ? "查看数字商品与同款线下方案"
+                : inlineShop === draft
+                  ? "收起商品与线下方案"
+                  : "展开数字商品与同款线下方案"}
+            </button>
+          </>
+        ) : (
+          <p className="wrap-gallery-commerce-note">
+            {["海岸线", "落日信号", "青草地"].includes(draft)
+              ? "免费基础主题，继续直接体验。"
+              : "免费概念体验；角色／素材商业授权未经核实，不售卖、不承接线下制作。"}
+          </p>
+        )}
         <p className="wrap-gallery-note">
           只更新本次车衣，不改昵称、车名、装备或公开权限；数字车贴保持原样。
         </p>
       </section>
+
+      {!onShop && inlineShop === draft && isPaidTheme(draft) && (
+        <div className="wrap-gallery-inline-shop" aria-label="图库内商品接续">
+          <DigitalThemePanel
+            key={draft}
+            state={state}
+            dispatch={dispatch}
+            notify={notify}
+            themeId={draft}
+            previewed
+          />
+          <OfflineThemePanel
+            key={`offline-${draft}`}
+            state={state}
+            dispatch={dispatch}
+            notify={notify}
+            themeId={draft}
+          />
+        </div>
+      )}
 
       {disabled && (
         <p className="wrap-gallery-warning" role="status">
@@ -178,7 +249,8 @@ export default function WrapGallery({
                       aria-pressed={selected}
                       disabled={disabled}
                       onClick={() => {
-                        if (!locked(state, "phone")) setDraft(theme.id);
+                        if (!locked(state, "phone") && !commerceLocked(state))
+                          setDraft(theme.id);
                       }}
                     >
                       <CarArtwork skin={theme.id} compact />
@@ -188,6 +260,17 @@ export default function WrapGallery({
                           {theme.description}
                         </span>
                         <span className="wrap-gallery-theme-status">
+                          <span className="wrap-gallery-rights-badge">
+                            {isPaidTheme(theme.id)
+                              ? hasDigitalRight(state, theme.id, "wrap")
+                                ? "已有演练车衣权益"
+                                : "免费试穿 · 权益另购"
+                              : ["海岸线", "落日信号", "青草地"].includes(
+                                    theme.id
+                                  )
+                                ? "免费基础"
+                                : "概念体验 · 不售卖"}
+                          </span>
                           {current && (
                             <span className="wrap-gallery-applied-badge">
                               <Check size={11} aria-hidden="true" /> 当前应用

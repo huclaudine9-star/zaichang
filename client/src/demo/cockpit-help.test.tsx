@@ -12,6 +12,7 @@ import WrapGallery, { createSkinApplication } from "./WrapGallery";
 import { initialState, reducer, type Action, type DemoState } from "./model";
 import { getResourceAvailability } from "./nearby";
 import { getVisibleResources, resourceCatalog } from "./resource-catalog";
+import { commerceCatalog } from "./commerce";
 
 // Hook slots only for direct finite component-event tests, without a browser/DOM dependency.
 const hooks = vi.hoisted(() => ({
@@ -379,7 +380,16 @@ describe("中控共享表单与原接收端的真实事件闭环", () => {
     ]);
   });
   it("爱车的主要装扮按钮在中控展开同一图库，明确应用仅改skin且保留车贴与权限", () => {
-    const state = initialState();
+    let state = initialState();
+    const skin = "蓝焰竞速";
+    expect(createSkinApplication(state, skin)).toBeNull();
+    const product = commerceCatalog.find(item => item.themeId === skin && item.kind === "wrap")!;
+    state = reducer(state, {
+      type: "commerce-purchase",
+      productId: product.id,
+      priceCents: product.priceCents,
+      consent: true,
+    });
     const actions: Action[] = [];
     const render = mount(() =>
       CockpitCenter({
@@ -398,7 +408,6 @@ describe("中控共享表单与原接收端的真实事件闭环", () => {
     const gallery = nodes(render()).find(node => node.type === WrapGallery)!;
     expect(gallery).toBeDefined();
     expect(gallery.props.state).toBe(state);
-    const skin = skins.find(theme => theme.id !== state.skin)!.id;
     const application = createSkinApplication(state, skin)!;
     expect(application).not.toBeNull();
     (gallery.props.dispatch as (action: Action) => void)(application);

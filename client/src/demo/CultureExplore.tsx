@@ -117,6 +117,11 @@ export default function CultureExplore({
     dispatch({ type: "patch", data: { drivingSticker: sticker.text } });
     notify("已更新我的车贴内容，公开权限未改变；可在「看看我的车」核对。");
   };
+  const openShop = (themeId: string) => {
+    if (disabled) return;
+    dispatch({ type: "commerce-select", themeId });
+    setPhonePage("shop");
+  };
 
   return (
     <div className="sexplore sexplore-culture">
@@ -180,8 +185,20 @@ export default function CultureExplore({
         </div>
       </section>
 
+      <section className="sexplore-my-together" aria-label="数字装扮与线下贴膜演示入口">
+        <button className="sexplore-joined-row" disabled={disabled} onClick={() => openShop("蓝焰竞速")}>
+          <Palette size={22} aria-hidden="true" />
+          <span>
+            <b>试穿喜欢的车衣，再把它带走</b>
+            <small>数字车衣、车贴与组合包 · 示例价 ¥9.9 / ¥29 / ¥59</small>
+            <em>也能看同款线下方案 · 不真实付款</em>
+          </span>
+          <ArrowRight size={17} aria-hidden="true" />
+        </button>
+      </section>
+
       <section className="sexplore-section" aria-label="为我的车预览与应用车衣">
-        <WrapGallery state={state} dispatch={dispatch} notify={notify} />
+        <WrapGallery state={state} dispatch={dispatch} notify={notify} onShop={openShop} />
       </section>
 
       <section className="sexplore-section" aria-labelledby={`${id}-gallery`}>

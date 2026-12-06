@@ -5,6 +5,7 @@ import { CardEditor } from "./CardStudio";
 import CultureExplore from "./CultureExplore";
 import { skins, wrapCategories } from "./cards";
 import { initialState, reducer, type DemoState } from "./model";
+import { commerceCatalog, isPaidTheme } from "./commerce";
 
 const callbacks = {
   dispatch: vi.fn(),
@@ -86,11 +87,24 @@ describe("多分类车衣图库", () => {
     };
     const before = structuredClone(state);
     for (const theme of skins.filter(theme => theme.id !== state.skin)) {
-      const action = createSkinApplication(state, theme.id);
+      const product = commerceCatalog.find(
+        item => item.themeId === theme.id && item.kind === "wrap"
+      );
+      const entitled = product
+        ? reducer(state, {
+            type: "commerce-purchase",
+            productId: product.id,
+            priceCents: product.priceCents,
+            consent: true,
+          })
+        : state;
+      if (isPaidTheme(theme.id))
+        expect(createSkinApplication(state, theme.id)).toBeNull();
+      const action = createSkinApplication(entitled, theme.id);
       expect(action).toEqual({ type: "patch", data: { skin: theme.id } });
-      const next = reducer(state, action!);
+      const next = reducer(entitled, action!);
       expect(next.skin).toBe(theme.id);
-      expect({ ...next, skin: state.skin }).toEqual(state);
+      expect({ ...next, skin: entitled.skin }).toEqual(entitled);
     }
     expect(state).toEqual(before);
     expect(createSkinApplication(state, state.skin)).toBeNull();

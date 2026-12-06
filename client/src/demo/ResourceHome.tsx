@@ -403,6 +403,14 @@ export default function ResourceHome({
         演一次完整相遇
         <ArrowRight size={13} aria-hidden="true" />
       </button>
+      <button
+        type="button"
+        className="rh-more-button"
+        onClick={() => setPhonePage("gratitude")}
+      >
+        演一次互助感谢 · 完成后再说谢谢
+        <ArrowRight size={13} aria-hidden="true" />
+      </button>
 
       <section
         className="rh-resources"

@@ -330,3 +330,31 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+.wrap-gallery-commerce-note {
+  margin-top: 9px !important;
+  font-size: 10px;
+  color: #536b9b;
+}
+.wrap-gallery .wrap-gallery-shop {
+  width: 100%;
+  min-height: 40px;
+  margin-top: 9px;
+  padding: 8px;
+  border: 1px solid var(--wg-blue);
+  border-radius: 10px;
+  color: var(--wg-blue);
+  background: #eef3ff;
+  font-weight: 600;
+}
+.wrap-gallery-rights-badge {
+  padding: 1px 4px;
+  border: 1px solid #d9e3f7;
+  border-radius: 4px;
+  color: #4e689a;
+  background: #f4f7ff;
+  font-size: 8px;
+}
+.wrap-gallery-inline-shop {
+  margin-top: 10px;
+}

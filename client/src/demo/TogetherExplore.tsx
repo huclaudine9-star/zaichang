@@ -21,6 +21,7 @@ import {
   type DemoProps,
 } from "./model";
 import { TopicIcon } from "./Visuals";
+import ContributionSummary from "./ContributionSummary";
 import "./cards.css";
 import "./social-explore.css";
 
@@ -431,6 +432,12 @@ export default function TogetherExplore({
                     <b>条件：</b>
                     {activity.condition}
                   </p>
+                  {activity.id === "thanksgiving" && (
+                    <p className="sexplore-category-note">免费邻里感谢 · 不要求赠credits</p>
+                  )}
+                  {activity.id === "christmas" && (
+                    <p className="sexplore-category-note">材料与组织服务 · 示例费用见详情</p>
+                  )}
                   <div className="sexplore-registration-line">
                     <span>
                       <Users size={12} aria-hidden="true" />
@@ -457,6 +464,9 @@ export default function TogetherExplore({
                       {host.nickname} · 公开主办资料
                       <ArrowRight size={12} aria-hidden="true" />
                     </button>
+                  )}
+                  {host && (
+                    <ContributionSummary state={state} actor={host.id} audience="nearby" compact />
                   )}
                 </div>
                 <div className="sexplore-action-pair">

@@ -1,0 +1,298 @@
+.commerce-shop,
+.commerce-theme,
+.commerce-offline,
+.commerce-activity {
+  --commerce-blue: #315acb;
+  --commerce-ink: #253858;
+  --commerce-muted: #66768f;
+  --commerce-line: #dce4f3;
+  min-width: 0;
+  color: var(--commerce-ink);
+  font-size: 11px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.commerce-shop *,
+.commerce-theme *,
+.commerce-offline *,
+.commerce-activity * {
+  box-sizing: border-box;
+}
+.commerce-shop h2,
+.commerce-shop h3,
+.commerce-shop h4,
+.commerce-theme h4,
+.commerce-offline h3,
+.commerce-offline h4,
+.commerce-activity h3 {
+  margin: 0 0 7px;
+  line-height: 1.5;
+}
+.commerce-shop p,
+.commerce-theme p,
+.commerce-offline p,
+.commerce-activity p {
+  margin: 7px 0;
+}
+.commerce-heading {
+  padding: 6px 0 12px;
+}
+.commerce-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+}
+.commerce-heading h2 svg {
+  color: var(--commerce-blue);
+}
+.commerce-kicker {
+  display: block;
+  color: var(--commerce-blue);
+  letter-spacing: 1px;
+  font-size: 9px;
+  font-weight: 600;
+}
+.commerce-shop button,
+.commerce-theme button,
+.commerce-offline button,
+.commerce-activity button {
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.commerce-shop button:disabled,
+.commerce-theme button:disabled,
+.commerce-offline button:disabled,
+.commerce-activity button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.commerce-shop button:focus-visible,
+.commerce-theme button:focus-visible,
+.commerce-offline button:focus-visible,
+.commerce-activity button:focus-visible,
+.commerce-shop select:focus-visible,
+.commerce-offline select:focus-visible,
+.commerce-consent input:focus-visible {
+  outline: 2px solid #315acb;
+  outline-offset: 3px;
+}
+.commerce-primary,
+.commerce-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 42px;
+  margin-top: 9px;
+  padding: 9px 11px;
+  border: 1px solid var(--commerce-blue);
+  border-radius: 10px;
+  text-align: center;
+}
+.commerce-primary {
+  background: var(--commerce-blue);
+  color: white !important;
+  font-weight: 600 !important;
+}
+.commerce-secondary {
+  background: #fff;
+  color: var(--commerce-blue) !important;
+}
+.commerce-theme {
+  padding: 13px;
+  margin-top: 12px;
+  border: 1px solid var(--commerce-line);
+  border-radius: 15px;
+  background: linear-gradient(150deg, #fff, #f1f5ff);
+}
+.commerce-preview {
+  margin: 10px 0;
+}
+.commerce-preview .cds-artwork {
+  width: 100%;
+  margin: 0;
+}
+.commerce-preview .cds-artwork-scene {
+  aspect-ratio: 3 / 2;
+  display: flex;
+  align-items: center;
+  background: #edf2fa;
+}
+.commerce-preview .cds-artwork-scene > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.commerce-details {
+  padding-top: 15px;
+}
+.commerce-details > h4 {
+  font-size: 14px;
+}
+.commerce-note {
+  font-size: 10px;
+  color: var(--commerce-muted);
+}
+.commerce-warning {
+  padding: 9px 11px;
+  background: #f0f4ff;
+  border: 1px solid #d6e0fa;
+  border-radius: 9px;
+  color: #435d98;
+  font-size: 10px;
+}
+.commerce-warning svg {
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: 5px;
+}
+.commerce-theme-switch,
+.commerce-plan-options,
+.commerce-product-options {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 11px 0;
+}
+.commerce-theme-switch button,
+.commerce-plan-options button,
+.commerce-product-options button {
+  flex: 1 1 90px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 7px 8px;
+  background: #fff;
+  border: 1px solid var(--commerce-line);
+  border-radius: 9px;
+  color: var(--commerce-ink);
+  font-size: 10px;
+}
+.commerce-theme-switch button[aria-pressed="true"],
+.commerce-plan-options button[aria-pressed="true"],
+.commerce-product-options button[aria-pressed="true"] {
+  border-color: var(--commerce-blue);
+  background: #eaf0ff;
+  color: var(--commerce-blue);
+  box-shadow: inset 0 0 0 1px var(--commerce-blue);
+}
+.commerce-product-options button > span,
+.commerce-product-options button > b {
+  display: block;
+}
+.commerce-product-options button > b {
+  font-size: 17px;
+}
+.commerce-facts {
+  margin: 12px 0;
+  padding: 0;
+  border-top: 1px solid var(--commerce-line);
+}
+.commerce-facts > div {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--commerce-line);
+}
+.commerce-facts dt {
+  margin-bottom: 2px;
+  font-weight: 600;
+  font-size: 10px;
+  color: var(--commerce-blue);
+}
+.commerce-facts dd {
+  margin: 0;
+  font-size: 10px;
+}
+.commerce-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 0;
+  font-size: 10px;
+  cursor: pointer;
+}
+.commerce-consent input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  accent-color: #315acb;
+}
+.commerce-owned {
+  padding: 12px;
+  margin-top: 13px;
+  border: 1px solid #cddbf7;
+  border-radius: 10px;
+  background: #fff;
+}
+.commerce-owned > h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--commerce-blue);
+}
+.commerce-owned > p,
+.commerce-records p,
+.commerce-service-record p {
+  font-size: 10px;
+}
+.commerce-offline,
+.commerce-activity {
+  padding: 13px;
+  margin: 15px 0;
+  border: 1px solid var(--commerce-line);
+  border-radius: 14px;
+  background: #f8faff;
+}
+.commerce-offline h3,
+.commerce-activity h3 {
+  font-size: 15px;
+}
+.commerce-field {
+  display: block;
+  margin: 11px 0;
+  color: var(--commerce-ink);
+  font-size: 10px;
+  font-weight: 600;
+}
+.commerce-field select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 5px;
+  min-height: 40px;
+  padding: 8px;
+  border: 1px solid var(--commerce-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--commerce-ink);
+  font: inherit;
+}
+.commerce-records {
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--commerce-line);
+}
+.commerce-records article,
+.commerce-service-record {
+  padding: 10px;
+  margin-top: 9px;
+  border: 1px solid var(--commerce-line);
+  border-radius: 9px;
+  background: #fff;
+}
+.commerce-records article > b {
+  font-size: 11px;
+}
+.commerce-all-orders {
+  margin: 15px 0;
+  padding: 10px;
+  border: 1px solid var(--commerce-line);
+  border-radius: 9px;
+  font-size: 10px;
+}
+.commerce-all-orders summary {
+  cursor: pointer;
+  color: var(--commerce-blue);
+}

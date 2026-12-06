@@ -291,6 +291,25 @@ export default function Home() {
                   </button>
                   <button
                     className="story-secondary"
+                    onClick={() => {
+                      setView("phone");
+                      dispatch({ type: "commerce-select", themeId: "蓝焰竞速" });
+                      setPhonePageRaw("shop");
+                    }}
+                  >
+                    演一次装扮购买与线下报价 <ArrowUpRight size={15} />
+                  </button>
+                  <button
+                    className="story-secondary"
+                    onClick={() => {
+                      setView("phone");
+                      setPhonePageRaw("gratitude");
+                    }}
+                  >
+                    演一次互助后的感谢 <ArrowUpRight size={15} />
+                  </button>
+                  <button
+                    className="story-secondary"
                     onClick={() => setView("both")}
                   >
                     看看三屏如何分工 <ArrowUpRight size={15} />
@@ -343,7 +362,7 @@ export default function Home() {
             在场 ZAI CHANG <i> / </i> 让真实相遇，发生在附近。
           </span>
           <span>
-            人物、活动、通知、导航与资源均为演示；未接 OEM、实时 AI 或急救服务。
+            人物、订单、门店与活动均为演示；未接支付、真实商家、OEM或急救服务。
           </span>
         </footer>
       </main>
@@ -371,6 +390,12 @@ export default function Home() {
           </p>
           <p>
             中控默认我的爱车，驻车可换车衣和车贴；一起出去玩接手机里的报名与行程草稿；寻求帮助按电瓶、轮胎、工具等问题找同一批公开提供者。不是三份互不相干的数据。
+          </p>
+          <p>
+            装扮商店可免费试穿、勾选后模拟购买数字权益，再明确应用或申请同款线下报价。金额、门店和订单均为演练，购买不扣credits、不自动公开，也不承诺真实车型兼容或角色商用授权。
+          </p>
+          <p>
+            互助感谢从已确认的普通工具交接开始，归还和问题解决分别记录。可只写谢谢，也可自愿赠1 credit；公开贡献须对应演练角色同意，消费、赠礼和贡献经历不会混成一个等级。
           </p>
           <p>
             手机提交挪车或物资请求后，中控请求处理选择对应演练接收人回应。已登记、接收请求和实际交付是不同状态；提供物资不表示具有医疗执行资格。

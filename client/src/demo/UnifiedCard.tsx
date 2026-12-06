@@ -10,12 +10,15 @@ import {
 import { canSee, skins, type Audience, type CardIdentity } from "./cards";
 import { getDigitalSticker } from "./stickers";
 import { CarVisual } from "./Visuals";
+import type { DemoState } from "./model";
+import ContributionSummary from "./ContributionSummary";
 
 export type UnifiedCardProps = {
   card: CardIdentity;
   audience: Audience;
   hasMembership?: boolean;
   compact?: boolean;
+  state?: DemoState;
 };
 
 /** The self lens belongs only to the actual self card, never to a sample. */
@@ -194,6 +197,7 @@ export default function UnifiedCard({
   audience,
   hasMembership = false,
   compact = false,
+  state,
 }: UnifiedCardProps) {
   const visibility = getUnifiedCardVisibility({
     card,
@@ -261,7 +265,12 @@ export default function UnifiedCard({
         </section>
       )}
       {visibility.personVisible ? (
-        <OwnerProfile card={card} compact={compact} />
+        <>
+          <OwnerProfile card={card} compact={compact} />
+          {state && (
+            <ContributionSummary state={state} actor={card.id} audience={visibility.audience} compact={compact} />
+          )}
+        </>
       ) : (
         <p className="cds-owner-private" role="status">
           <LockKeyhole size={13} aria-hidden="true" />
