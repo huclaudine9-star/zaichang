@@ -84,8 +84,8 @@ export function AEDPanel({ state, dispatch, notify }: ResourceProps) {
         <span className="nbr-stamp">未核验</span>
       </div>
       {[
-        { title: "湖畔公园 · 公共服务站", place: "示例公共入口区域" },
-        { title: "城市驿站 · 服务台", place: "示例公共露台区域" },
+        { title: "漕河泾公园 · 公共服务站", place: "示例公共入口区域" },
+        { title: "上海市 · 服务台", place: "示例公共露台区域" },
       ].map(station => (
         <article className="nbr-aed-station" key={station.title}>
           <div className="nbr-station-heading">
@@ -141,7 +141,7 @@ export function AEDPanel({ state, dispatch, notify }: ResourceProps) {
             </div>
           </div>
           <p className="nbr-small">
-            城市驿站 · 公共露台侧区位示意。资源持有人独立于车主和当前驾驶者。
+            上海市 · 公共露台侧区位示意。资源持有人独立于车主和当前驾驶者。
           </p>
           <dl className="nbr-aed-facts">
             <div>

@@ -1,4 +1,14 @@
-import { ArrowUpRight, Music2, Dog, Map, Leaf, Tent } from "lucide-react";
+import {
+  ArrowUpRight,
+  Music2,
+  Dog,
+  Map,
+  Leaf,
+  Tent,
+  Gift,
+  Trophy,
+  Gamepad2,
+} from "lucide-react";
 export function Mark({ small = false }: { small?: boolean }) {
   return (
     <span className={`brandmark ${small ? "small" : ""}`} aria-label="在场">
@@ -20,15 +30,21 @@ export function TopicIcon({
   size?: number;
 }) {
   const C =
-    name === "music"
-      ? Music2
-      : name === "dog"
-        ? Dog
-        : name === "map"
-          ? Map
-          : name === "tent"
-            ? Tent
-            : Leaf;
+    name === "gift"
+      ? Gift
+      : name === "sport"
+        ? Trophy
+        : name === "game"
+          ? Gamepad2
+          : name === "music"
+            ? Music2
+            : name === "dog"
+              ? Dog
+              : name === "map"
+                ? Map
+                : name === "tent"
+                  ? Tent
+                  : Leaf;
   return <C size={size} />;
 }
 export function CarVisual({ skin = "海岸线" }: { skin?: string }) {

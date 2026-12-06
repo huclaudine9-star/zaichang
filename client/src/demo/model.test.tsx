@@ -65,7 +65,7 @@ describe("本地报名与共享活动状态", () => {
     const state = reducer(initialState(), { type: "join", id: "music" });
     const html = render(state, "together");
     expect(html).toContain("不用自我介绍");
-    expect(html).not.toContain("欢迎来湖畔公园 · 公共步道");
+    expect(html).not.toContain("欢迎来漕河泾公园 · 公共步道");
   });
   it("未报名或已结束不能修改准备项", () => {
     const initial = initialState();

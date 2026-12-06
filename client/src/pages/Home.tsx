@@ -56,7 +56,7 @@ export default function Home() {
   const props = { state, dispatch, notify, phonePage, setPhonePage };
   const scenarios: [string, Page, string][] = [
     ["01", "nearby", "实际帮助 · 附近资源"],
-    ["02", "together", "结伴做事 · 一起出发"],
+    ["02", "together", "一起出去玩 · 一起出发"],
     ["03", "culture", "文化表达 · 车贴与兴趣"],
   ];
   const states: [VehicleState, string][] = [
@@ -104,7 +104,7 @@ export default function Home() {
           <div>
             <span className="eyebrow">LESS PRESSURE. MORE NEARBY.</span>
             <h1>回到附近，让相遇有个开始。</h1>
-            <p>附近能帮什么，打开就看见。实际帮助、结伴做事、文化表达。</p>
+            <p>附近能帮什么，打开就看见。实际帮助、一起出去玩、文化表达。</p>
           </div>
           <div className="view-switch" aria-label="显示模式">
             {(
@@ -318,7 +318,7 @@ export default function Home() {
           </button>
           <h3>这个 Demo 怎么看？</h3>
           <p>
-            手机底部有实际帮助、结伴做事、文化表达三个主入口。帮助首页直接看资源并联系提供者或挪车，车卡只做来源；结伴和文化页默认就有丰富样例，不需要先报名或公开自己的卡。
+            手机底部有实际帮助、一起出去玩、文化表达三个主入口。帮助首页直接看资源并联系提供者或挪车，车卡只做来源；结伴和文化页默认就有丰富样例，不需要先报名或公开自己的卡。
           </p>
           <p>
             手机提交挪车或物资请求后，中控请求处理选择对应演练接收人回应。已登记、接收请求和实际交付是不同状态；提供物资不表示具有医疗执行资格。

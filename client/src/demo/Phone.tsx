@@ -34,6 +34,8 @@ import {
 } from "lucide-react";
 import {
   activities,
+  allActivities,
+  getOptionalTask,
   locked,
   memberCount,
   currentRegistration,
@@ -54,6 +56,8 @@ import NearbyHelp from "./NearbyHelp";
 import ResourceHome from "./ResourceHome";
 import TogetherExplore from "./TogetherExplore";
 import CultureExplore from "./CultureExplore";
+import MoveScanner from "./MoveScanner";
+import GroupComposer from "./GroupComposer";
 import { getSpot } from "./nearby";
 import CardLinks from "./CardLinks";
 import { type Audience, type CardKind } from "./cards";
@@ -61,7 +65,7 @@ import "./card-links.css";
 
 const tabs: { page: Page; label: string; icon: typeof Compass }[] = [
   { page: "nearby", label: "实际帮助", icon: HandHeart },
-  { page: "together", label: "结伴做事", icon: Users },
+  { page: "together", label: "一起出去玩", icon: Users },
   { page: "culture", label: "文化表达", icon: Sparkles },
 ];
 function Badge({ children }: { children: ReactNode }) {
@@ -95,7 +99,8 @@ export default function Phone({
   const [large, setLarge] = useState(false);
   const [showMyTogether, setShowMyTogether] = useState(true);
   const [title, setTitle] = useState("一起做一件小事");
-  const selected = activities.find(x => x.id === s.selected) || activities[0];
+  const catalog = allActivities(s);
+  const selected = catalog.find(x => x.id === s.selected) || catalog[0];
   const a = page === "together" ? currentRegistration(s) || selected : selected;
   const joined = s.registrations.includes(a.id);
   const ended = s.ended.includes(a.id);
@@ -152,13 +157,13 @@ export default function Phone({
     });
   };
   const current = s.registrations
-    .map(id => activities.find(x => x.id === id))
+    .map(id => catalog.find(x => x.id === id))
     .filter(Boolean) as Activity[];
   const header = (title: string, extra?: ReactNode) => {
     const back = secondaryBackPage(page, s, returnSources.current[page]);
     const label = {
       nearby: "实际帮助",
-      together: "结伴做事",
+      together: "一起出去玩",
       culture: "文化表达",
     }[primaryPage(back, s)];
     return (
@@ -239,6 +244,24 @@ export default function Phone({
           notify={notify}
           setPhonePage={go}
           onView={openCard}
+        />
+      );
+    if (page === "scan")
+      return (
+        <MoveScanner state={s} dispatch={d} notify={notify} setPhonePage={go} />
+      );
+    if (page === "create")
+      return (
+        <GroupComposer
+          state={s}
+          dispatch={d}
+          notify={notify}
+          setPhonePage={go}
+          onCreated={activity => {
+            setShowMyTogether(true);
+            d({ type: "patch", data: { selected: activity.id } });
+            go("detail");
+          }}
         />
       );
     if (page === "intent")
@@ -328,14 +351,14 @@ export default function Phone({
           {proposal && (
             <div className="proposal-card">
               <span className="eyebrow">规则示例 · 非实时 AI</span>
-              <h3>{activities.find(x => x.topic === s.intentTopic)?.title}</h3>
+              <h3>{catalog.find(x => x.topic === s.intentTopic)?.title}</h3>
               <p>
                 共同主题是{s.intentTopic}，可以按「{s.mode}
                 」参与。条件与名额仍需在详情核对。
               </p>
               <p>
                 示例场所：
-                {activities.find(x => x.topic === s.intentTopic)?.place}
+                {catalog.find(x => x.topic === s.intentTopic)?.place}
                 ，不根据实际定位推荐。
               </p>
               {s.intentTopic === "旅行" && (
@@ -344,7 +367,7 @@ export default function Phone({
               <button
                 className="text-button"
                 onClick={() =>
-                  open(activities.find(x => x.topic === s.intentTopic) || a)
+                  open(catalog.find(x => x.topic === s.intentTopic) || a)
                 }
               >
                 核对详情 <ArrowRight size={16} />
@@ -367,8 +390,18 @@ export default function Phone({
             </button>
           )}
           <div className="detail-photo">
-            <img src={a.image} alt="活动摄影示意" />
-            <span className="photo-label">示意照片 · 非真实场所</span>
+            {a.image ? (
+              <img src={a.image} alt="活动摄影示意" />
+            ) : (
+              <div
+                className="community-detail-cover"
+                style={{ background: a.color }}
+              >
+                <TopicIcon name={a.icon} size={72} />
+                <span>{a.subtitle}</span>
+              </div>
+            )}
+            <span className="photo-label">活动示例 · 场地与名额待确认</span>
             <span className="detail-stamp">
               <TopicIcon name={a.icon} size={23} />
               <b>{a.topic}</b>
@@ -380,7 +413,7 @@ export default function Phone({
             <p>做点共同的小事，让相遇自然发生。</p>
           </div>
           <div className="host-row">
-            <span className="avatar">岚</span>
+            <span className="avatar">{Array.from(a.host)[0]}</span>
             <div>
               <b>
                 {a.host} <small>· 主办示例</small>
@@ -470,7 +503,7 @@ export default function Phone({
               className="together-mine-link"
               onClick={() => setShowMyTogether(true)}
             >
-              我的结伴 · {current.length} <ArrowRight size={14} />
+              我的活动 · {current.length} <ArrowRight size={14} />
             </button>
           )}
           <TogetherExplore
@@ -480,6 +513,11 @@ export default function Phone({
             setPhonePage={go}
             onActivity={open}
             onView={openCard}
+            onMyActivities={() => {
+              if (current.length) setShowMyTogether(true);
+              else
+                notify("还没有报名。先在下方找个喜欢的局，或点「我要组局」。");
+            }}
           />
         </>
       );
@@ -487,7 +525,7 @@ export default function Phone({
       return (
         <>
           {header(
-            "我的结伴",
+            "我的活动",
             <button
               className="text-btn"
               onClick={() => setShowMyTogether(false)}
@@ -554,10 +592,10 @@ export default function Phone({
             <div>
               <b>
                 {s.prepared.includes(`${a.id}:optional`)
-                  ? optionalTasks[a.id].done
-                  : optionalTasks[a.id].title}
+                  ? getOptionalTask(a.id).done
+                  : getOptionalTask(a.id).title}
               </b>
-              <p>{optionalTasks[a.id].note}</p>
+              <p>{getOptionalTask(a.id).note}</p>
             </div>
             <button
               aria-label="切换可跳过的示例共同任务"
@@ -757,9 +795,9 @@ export default function Phone({
               <b>{s.credits}</b>
               <ArrowRight size={15} />
             </button>
-            <button onClick={() => go("tools")}>
+            <button onClick={() => go("scan")}>
               <QrCode size={18} />
-              <span>挪车二维码</span>
+              <span>扫码联系挪车</span>
               <ArrowRight size={15} />
             </button>
             <button
@@ -1056,7 +1094,7 @@ export default function Phone({
               <>
                 <span className="eyebrow">PICK A PLACE</span>
                 <h2>你想看看哪里？</h2>
-                {["湖畔公园", "城市驿站"].map(p => (
+                {["漕河泾公园", "上海市"].map(p => (
                   <button
                     className="place-option"
                     key={p}

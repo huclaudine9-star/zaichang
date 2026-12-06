@@ -2449,3 +2449,18 @@ button:active:not(:disabled) {
   font-size: 12px;
   font-weight: 600;
 }
+
+.community-detail-cover {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  color: #254783;
+}
+.community-detail-cover > span {
+  font-size: 13px;
+  font-weight: 700;
+}

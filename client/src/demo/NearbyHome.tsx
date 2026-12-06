@@ -32,7 +32,7 @@ type NearbyHomeProps = Pick<
   onView: (id: string, kind: CardKind, audience: Audience) => void;
   onActivity: (activity: Activity) => void;
 };
-const places = ["湖畔公园", "城市驿站"];
+const places = ["漕河泾公园", "上海市"];
 const filters = ["全部", "兴趣相关", "资源登记"] as const;
 type Filter = (typeof filters)[number];
 

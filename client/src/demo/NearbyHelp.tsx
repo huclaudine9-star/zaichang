@@ -1,3 +1,4 @@
+import { scopeContains } from "./geo";
 import { useEffect, useState } from "react";
 import {
   ArrowLeft,
@@ -11,7 +12,7 @@ import {
   Check,
 } from "lucide-react";
 import type { DemoProps } from "./model";
-import { getSpot, requestAllowed, requestStatus } from "./nearby";
+import { getSpot, requestAllowed, requestStatusLabel } from "./nearby";
 import { AEDPanel } from "./NearbyParking";
 import CarActions from "./CarActions";
 import "./nearby-help.css";
@@ -26,7 +27,7 @@ const resources = [
   {
     id: "dressing",
     target: "camp-host",
-    place: "湖畔公园",
+    place: "漕河泾公园",
     title: "敷料与医用手套",
     icon: Bandage,
     kind: "物资取送",
@@ -40,7 +41,7 @@ const resources = [
   {
     id: "pump",
     target: "snow-host",
-    place: "城市驿站",
+    place: "上海市",
     title: "充气泵与测压工具",
     icon: Wrench,
     kind: "工具 / 到场协助",
@@ -54,7 +55,7 @@ const resources = [
   {
     id: "v2l",
     target: "snow-host",
-    place: "城市驿站",
+    place: "上海市",
     title: "车辆对外供电",
     icon: PlugZap,
     kind: "条件候选",
@@ -80,7 +81,9 @@ export default function NearbyHelp({
   useEffect(() => {
     dispatch({ type: "patch", data: { helpTab: "resources" } });
   }, [dispatch]);
-  const shown = resources.filter(item => item.place === state.place);
+  const shown = resources.filter(item =>
+    scopeContains(item.place, state.place)
+  );
   const chosen = shown.find(item => item.id === selected);
   const outgoing = state.nearRequests.filter(
     item => item.sender === "self" && item.kind !== "chat"
@@ -136,7 +139,7 @@ export default function NearbyHelp({
               <article key={request.id}>
                 <span>{request.kind === "move" ? "挪车" : "资源取送"}</span>
                 <b>{request.topic}</b>
-                <p>{requestStatus[request.status]}</p>
+                <p>{requestStatusLabel(request)}</p>
                 <button onClick={() => onView(request.target, "car", "nearby")}>
                   查看事项与回应 <ArrowRight size={14} />
                 </button>

@@ -25,6 +25,8 @@ import {
 } from "./stickers";
 import {
   actorName,
+  assistanceLabels,
+  getResourceAvailability,
   receiverFor,
   receiverOptions,
   requestStatus,
@@ -673,13 +675,45 @@ export default function CockpitCenter({
               <article className="ctr-request" key={r.id}>
                 <div className="ctr-label">
                   <b>{kindLabels[r.kind]}</b>
-                  <span>{requestStatus[r.status]}</span>
+                  <span>
+                    {r.kind === "resource" && r.status === "resolved"
+                      ? "请求者已确认收到资源"
+                      : requestStatus[r.status]}
+                  </span>
                 </div>
                 <h3>{r.topic}</h3>
                 <p>
                   发送者：{actorName(s, r.sender)} · 接收者：
                   {actorName(s, receiverFor(s, r))}
                 </p>
+                {r.resourceId && (
+                  <div className="ctr-session-summary">
+                    <span>供给行动</span>
+                    <b>
+                      {r.assistance === "borrow" && !r.returnable
+                        ? "领取物资"
+                        : r.assistance
+                          ? assistanceLabels[r.assistance]
+                          : "资源交接"}
+                    </b>
+                    <span>请求数量 / 当前可用</span>
+                    <b>
+                      {r.resourceUnits ?? 1} /{" "}
+                      {getResourceAvailability(
+                        s,
+                        r.resourceId,
+                        r.resourceStock ?? 0,
+                        r.returnable ?? true
+                      )}
+                    </b>
+                    {r.returnable && (
+                      <>
+                        <span>归还约定</span>
+                        <b>{r.returnPlan}</b>
+                      </>
+                    )}
+                  </div>
+                )}
                 {r.status === "submitted" && (
                   <div className="ctr-actions">
                     <button
@@ -714,17 +748,25 @@ export default function CockpitCenter({
                     className="ctr-button ctr-primary"
                     onClick={() => progress(r, "ready")}
                   >
-                    模拟核对：设备可取
+                    {r.assistance === "assist"
+                      ? "核对资源与到场安排"
+                      : r.assistance === "deliver"
+                        ? "核对资源与送达安排"
+                        : "核对：资源可取"}
                   </button>
                 )}
-                {r.status === "ready" && r.kind === "resource" && (
-                  <button
-                    className="ctr-button"
-                    onClick={() => progress(r, "delivering")}
-                  >
-                    持有人确认运送 · 模拟
-                  </button>
-                )}
+                {r.status === "ready" &&
+                  r.kind === "resource" &&
+                  (!r.resourceId || r.assistance !== "borrow") && (
+                    <button
+                      className="ctr-button"
+                      onClick={() => progress(r, "delivering")}
+                    >
+                      {r.assistance === "assist"
+                        ? "声明前往协助"
+                        : "持有人确认运送"}
+                    </button>
+                  )}
                 {r.status === "accepted" && r.kind === "chat" && (
                   <>
                     <p className="ctr-foot">
@@ -754,9 +796,66 @@ export default function CockpitCenter({
                 ))}
                 {r.status === "delivering" && (
                   <p className="ctr-foot">
-                    持有人已声明运送，仍需手机请求者核实收到后关闭事项。
+                    {r.assistance === "assist"
+                      ? "已声明前往协助"
+                      : "持有人已声明运送"}
+                    ，仍需请求者确认资源交付，不代表车辆问题已解决。
                   </p>
                 )}
+                {r.kind === "resource" &&
+                  r.resourceId &&
+                  r.status === "resolved" && (
+                    <div>
+                      <p>
+                        <b>
+                          {r.returnable
+                            ? r.loanState === "returned"
+                              ? "工具已归还"
+                              : "工具借出"
+                            : "消耗品已交付，无需归还"}
+                        </b>
+                        {" · "}接收人：{actorName(s, r.sender)} · 数量{" "}
+                        {r.resourceUnits ?? 1}
+                      </p>
+                      {r.returnable && <p>归还计划：{r.returnPlan}</p>}
+                      {r.returnable && r.loanState === "return-declared" && (
+                        <button
+                          className="ctr-button ctr-primary"
+                          disabled={isLocked || receiverFor(s, r) !== s.inboxAs}
+                          onClick={() => {
+                            if (!isLocked && receiverFor(s, r) === s.inboxAs)
+                              d({
+                                type: "near-return",
+                                id: r.id,
+                                actor: s.inboxAs,
+                                stage: "returned",
+                              });
+                          }}
+                        >
+                          确认已归还
+                        </button>
+                      )}
+                      {r.loanState === "out" && (
+                        <p className="ctr-foot">
+                          等待请求者发起归还；借出数量尚未恢复。
+                        </p>
+                      )}
+                      {r.loanState === "returned" && (
+                        <p className="ctr-foot">
+                          归还交接已确认，可用数量已恢复。
+                        </p>
+                      )}
+                      <p className="ctr-foot">
+                        车辆 / 需求结果：
+                        {r.problemResult === "resolved"
+                          ? "请求者记录已解决"
+                          : r.problemResult === "unresolved"
+                            ? "仍未解决"
+                            : "暂未判断"}
+                        。不影响交付或归还。
+                      </p>
+                    </div>
+                  )}
                 <small className="ctr-foot">
                   全部本地模拟，无真实通知、召唤或急救配送。
                 </small>
@@ -793,7 +892,8 @@ export default function CockpitCenter({
           <div>
             <h3>请求必须由对应接收人处理</h3>
             <p>
-              “请求处理”可切换演练身份，示例接收端不代表本人拥有真实处理权。挪车与资源请求需手机请求者核实解决后闭环，接收人的声明不会直接关闭事项。
+              “请求处理”可切换演练身份，示例接收端不代表本人拥有真实处理权。挪车由请求者核实通路恢复；资源由请求者确认收到。借工具、带到车旁与到场协助分别选择，不需要
+              credits。工具归还须请求者发起、对应持有人确认；物资交付不等于车辆或需求已解决。
             </p>
           </div>
           <div>

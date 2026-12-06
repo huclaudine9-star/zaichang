@@ -14,9 +14,14 @@ import {
 import { canSee } from "./cards";
 import { locked, type DemoProps } from "./model";
 import {
+  actorName,
+  assistanceLabels,
+  getResourceAvailability,
   getSpot,
+  receiverFor,
   requestAllowed,
   requestStatus,
+  type Assistance,
   type NearRequest,
 } from "./nearby";
 import "./parking.css";
@@ -27,6 +32,10 @@ export type CarActionsProps = Pick<
 > & {
   cardId: string;
   resourceName?: string;
+  resourceId?: string;
+  resourceQuantity?: number;
+  returnable?: boolean;
+  assistanceOptions?: Assistance[];
   initialKind?: NearRequest["kind"];
   compact?: boolean;
 };
@@ -43,11 +52,26 @@ export default function CarActions({
   notify,
   cardId,
   resourceName,
+  resourceId,
+  resourceQuantity,
+  returnable,
+  assistanceOptions,
   initialKind,
   compact = false,
 }: CarActionsProps) {
+  const resourceMode = resourceId !== undefined;
+  const loanReturnable = returnable ?? true;
+  const options = [...new Set(assistanceOptions ?? [])].filter(option =>
+    ["borrow", "deliver", "assist"].includes(option)
+  );
+  const optionsKey = options.join(",");
+  const [assistance, setAssistance] = useState<Assistance>(
+    options[0] ?? "borrow"
+  );
+  const [units, setUnits] = useState("1");
+  const [returnPlan, setReturnPlan] = useState("");
   const [panel, setPanel] = useState<NearRequest["kind"] | "gift" | null>(
-    initialKind ?? (resourceName ? "resource" : null)
+    initialKind ?? (resourceName || resourceMode ? "resource" : null)
   );
   const [topic, setTopic] = useState(
     resourceName ? `请核对${resourceName}的当前状况、数量与取送方式` : ""
@@ -57,16 +81,23 @@ export default function CarActions({
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const id = useId();
   useEffect(() => {
-    setPanel(initialKind ?? (resourceName ? "resource" : null));
+    setPanel(initialKind ?? (resourceName || resourceMode ? "resource" : null));
     setTopic(
       resourceName ? `请核对${resourceName}的当前状况、数量与取送方式` : ""
     );
     setReason("");
     setConsent(false);
     setDrafts({});
+    setAssistance(options[0] ?? "borrow");
+    setUnits("1");
+    setReturnPlan("");
   }, [
     cardId,
     resourceName,
+    resourceId,
+    resourceQuantity,
+    returnable,
+    optionsKey,
     initialKind,
     state.vehicle,
     state.bound,
@@ -81,16 +112,44 @@ export default function CarActions({
     return null;
   if (own) return null;
 
-  const disabled = locked(state, "phone");
+  const disabled =
+    locked(state, "phone") || (resourceMode && locked(state, "cockpit"));
+  const availability = resourceMode
+    ? getResourceAvailability(
+        state,
+        resourceId ?? "",
+        resourceQuantity ?? 0,
+        loanReturnable
+      )
+    : 0;
+  const requestedUnits = Number(units);
+  const resourceValid =
+    !resourceMode ||
+    (Boolean(resourceId?.startsWith(`${cardId}-`)) &&
+      options.includes(assistance) &&
+      Number.isSafeInteger(requestedUnits) &&
+      requestedUnits > 0 &&
+      requestedUnits <= availability &&
+      (!loanReturnable || Boolean(returnPlan.trim())));
   const liked = state.likedCars.includes(cardId);
   const gift = state.creditGifts.find(item => item.target === cardId);
   const requests = state.nearRequests.filter(
-    item => item.target === cardId && item.sender === "self"
+    item =>
+      item.target === cardId &&
+      item.sender === "self" &&
+      (!resourceMode || item.resourceId === resourceId)
   );
   const active = (kind: NearRequest["kind"]) =>
-    requests.some(
+    state.nearRequests.some(
       item =>
-        item.kind === kind && !["resolved", "declined"].includes(item.status)
+        item.target === cardId &&
+        item.sender === "self" &&
+        item.kind === kind &&
+        (!resourceMode ||
+          kind !== "resource" ||
+          !item.resourceId ||
+          item.resourceId === resourceId) &&
+        !["resolved", "declined"].includes(item.status)
     );
   const targetLabel = spot.card.carAlias || "这张车卡";
   const togglePanel = (next: typeof panel) => {
@@ -106,11 +165,28 @@ export default function CarActions({
       notify("请填写具体事项并确认接收对象；这只是本地演练。");
       return;
     }
+    if (kind === "resource" && !resourceValid) {
+      notify("请选择供给方式、可用数量，并填写归还约定。");
+      return;
+    }
     dispatch({
       type: "near-request",
       target: cardId,
       kind,
-      topic: topic.trim(),
+      topic:
+        kind === "resource" && resourceMode
+          ? `${assistance === "borrow" && !loanReturnable ? "领取物资" : assistanceLabels[assistance]} · ${resourceName ?? "资源"} · ${topic.trim()}`
+          : topic.trim(),
+      ...(kind === "resource" && resourceMode
+        ? {
+            resourceId,
+            resourceStock: resourceQuantity,
+            resourceUnits: requestedUnits,
+            returnable: loanReturnable,
+            assistance,
+            returnPlan: loanReturnable ? returnPlan.trim() : undefined,
+          }
+        : {}),
     });
     setPanel(null);
     setTopic("");
@@ -280,6 +356,38 @@ export default function CarActions({
           联系、挪车与资源各自授权；不愿聊天不等于拒绝工具事项。
         </p>
       )}
+      {compact && resourceMode && panel !== "resource" && (
+        <div className="nbr-action-row">
+          <span className="nbr-small">
+            当前可用 {availability} / {resourceQuantity ?? 0}
+          </span>
+          <button
+            type="button"
+            className="nbr-btn nbr-btn-blue"
+            disabled={
+              disabled ||
+              active("resource") ||
+              availability === 0 ||
+              !requestAllowed(state, cardId, "resource")
+            }
+            onClick={() => {
+              setPanel("resource");
+              setTopic(
+                resourceName ? `请核对${resourceName}的当前状况与交接安排` : ""
+              );
+              setConsent(false);
+              setUnits("1");
+              setReturnPlan("");
+            }}
+          >
+            {active("resource")
+              ? "等待本次交接"
+              : availability === 0
+                ? "暂无余量"
+                : "发起资源请求"}
+          </button>
+        </div>
+      )}
       {panel &&
         panel !== "gift" &&
         requestAllowed(state, cardId, panel) &&
@@ -325,6 +433,76 @@ export default function CarActions({
                 ))}
               </div>
             )}
+            {panel === "resource" && resourceMode && (
+              <>
+                <div
+                  className="nbr-field"
+                  role="group"
+                  aria-label="选择供给方式"
+                >
+                  <b>你希望对方怎样提供？</b>
+                  <div className="nbr-chips">
+                    {options.map(option => (
+                      <button
+                        key={option}
+                        type="button"
+                        className={`nbr-chip ${assistance === option ? "nbr-chosen" : ""}`}
+                        aria-pressed={assistance === option}
+                        disabled={disabled}
+                        onClick={() => setAssistance(option)}
+                      >
+                        {option === "borrow" && !loanReturnable
+                          ? "领取物资"
+                          : assistanceLabels[option]}
+                      </button>
+                    ))}
+                  </div>
+                  {!options.length && (
+                    <p className="nbr-warning">尚未开放供给方式。</p>
+                  )}
+                </div>
+                <label className="nbr-field" htmlFor={`${id}-units`}>
+                  数量 · 当前可用 {availability} / 登记 {resourceQuantity ?? 0}
+                  <input
+                    id={`${id}-units`}
+                    type="number"
+                    min={1}
+                    max={availability}
+                    step={1}
+                    required
+                    value={units}
+                    disabled={disabled || availability === 0}
+                    onChange={event => setUnits(event.target.value)}
+                  />
+                </label>
+                {availability === 0 && (
+                  <p className="nbr-warning">
+                    {loanReturnable
+                      ? "暂无余量，工具需持有人确认归还后才可再借。"
+                      : "物资暂无余量。"}
+                  </p>
+                )}
+                {loanReturnable ? (
+                  <label className="nbr-field" htmlFor={`${id}-return-plan`}>
+                    归还约定（必填）
+                    <input
+                      id={`${id}-return-plan`}
+                      required
+                      maxLength={160}
+                      value={returnPlan}
+                      disabled={disabled}
+                      placeholder="例如：用完后 30 分钟内，在原交接点归还"
+                      onChange={event => setReturnPlan(event.target.value)}
+                    />
+                  </label>
+                ) : (
+                  <p className="nbr-note">消耗品收到后扣除数量，无需归还。</p>
+                )}
+                <p className="nbr-note">
+                  不需要 credits。资源交付与车辆 / 需求是否解决分别记录。
+                </p>
+              </>
+            )}
             <label className="nbr-field" htmlFor={`${id}-topic`}>
               {panel === "chat"
                 ? "想聊的话题"
@@ -364,7 +542,12 @@ export default function CarActions({
             </label>
             <button
               className="nbr-btn nbr-btn-blue nbr-wide"
-              disabled={disabled || !topic.trim() || !consent}
+              disabled={
+                disabled ||
+                !topic.trim() ||
+                !consent ||
+                (panel === "resource" && !resourceValid)
+              }
             >
               <Send size={15} />
               确认提交{kindLabel[panel]}
@@ -373,7 +556,7 @@ export default function CarActions({
         )}
       {disabled && (
         <p className="nbr-warning" role="status">
-          绑定驾驶状态受限，请安全驻车并主动恢复后再互动。
+          驾驶或待恢复时暂停操作，请安全驻车并主动恢复后再互动。
         </p>
       )}
       <div className="nbr-transactions" aria-live="polite">
@@ -382,10 +565,24 @@ export default function CarActions({
             <div className="nbr-section-heading">
               <b>{kindLabel[request.kind]}</b>
               <span className="nbr-status">
-                {requestStatus[request.status]}
+                {request.kind === "resource" && request.status === "resolved"
+                  ? "请求者已确认收到资源"
+                  : requestStatus[request.status]}
               </span>
             </div>
             <p className="nbr-small">{request.topic}</p>
+            {request.resourceId && (
+              <p className="nbr-small">
+                供给：
+                {request.assistance === "borrow" && !request.returnable
+                  ? "领取物资"
+                  : request.assistance
+                    ? assistanceLabels[request.assistance]
+                    : "资源交接"}
+                {" · "}数量 {request.resourceUnits ?? 1}
+                {request.returnable && ` · 归还约定：${request.returnPlan}`}
+              </p>
+            )}
             {request.status === "submitted" && (
               <p className="nbr-note">
                 等待接收人在中控演练明确回应；提交不是接受，更不代表车辆移动或设备到达。
@@ -473,12 +670,16 @@ export default function CarActions({
             )}
             {request.kind === "resource" && request.status === "accepted" && (
               <p className="nbr-note">
-                持有人只确认收到；设备是否可取仍待核对。
+                持有人只确认接收请求；资源与交接安排仍待核对。
               </p>
             )}
             {((request.kind === "move" && request.status === "handling") ||
               (request.kind === "resource" &&
-                ["ready", "delivering"].includes(request.status))) && (
+                (request.resourceId &&
+                request.assistance &&
+                request.assistance !== "borrow"
+                  ? request.status === "delivering"
+                  : ["ready", "delivering"].includes(request.status)))) && (
               <div className="nbr-resolve">
                 <p className="nbr-note">
                   {request.kind === "move"
@@ -501,14 +702,93 @@ export default function CarActions({
                   <Check size={15} />
                   {request.kind === "move"
                     ? "我已核实通路恢复（演练）"
-                    : "我已核实取到资源（演练）"}
+                    : request.assistance === "assist"
+                      ? "确认到场并收到资源"
+                      : "确认已收到资源"}
                 </button>
               </div>
             )}
             {request.status === "resolved" && (
               <p className="nbr-note">
-                请求者已核实解决 · 仅本地演练记录，不是实车操作或急救证据。
+                {request.kind === "resource"
+                  ? "已确认资源交付，不代表车辆或需求已解决。"
+                  : "请求者已核实通路恢复。"}
               </p>
+            )}
+            {request.resourceId && request.status === "resolved" && (
+              <div className="nbr-ledger">
+                <Package size={15} aria-hidden="true" />
+                <div>
+                  <b>
+                    {request.returnable
+                      ? request.loanState === "returned"
+                        ? "工具已归还"
+                        : "工具借出"
+                      : "物资已交付 · 无需归还"}
+                  </b>
+                  <p>
+                    接收人：{actorName(state, request.sender)} · 数量{" "}
+                    {request.resourceUnits ?? 1}
+                  </p>
+                  <p>
+                    资源持有人：{actorName(state, receiverFor(state, request))}
+                  </p>
+                  {request.returnable && <p>归还计划：{request.returnPlan}</p>}
+                  {request.returnable && request.loanState === "out" && (
+                    <button
+                      type="button"
+                      className="nbr-btn"
+                      disabled={disabled || locked(state, "cockpit")}
+                      onClick={() =>
+                        dispatch({
+                          type: "near-return",
+                          id: request.id,
+                          actor: "self",
+                          stage: "return-declared",
+                        })
+                      }
+                    >
+                      发起归还
+                    </button>
+                  )}
+                  {request.loanState === "return-declared" && (
+                    <p className="nbr-note">
+                      已发起归还，等待持有人核实；可用数量尚未恢复。
+                    </p>
+                  )}
+                  {request.loanState === "returned" && (
+                    <p className="nbr-note">
+                      持有人已确认归还，可用数量已恢复。
+                    </p>
+                  )}
+                  <label
+                    className="nbr-field"
+                    htmlFor={`${id}-${request.id}-outcome`}
+                  >
+                    车辆 / 需求是否解决（可选）
+                    <select
+                      id={`${id}-${request.id}-outcome`}
+                      value={request.problemResult ?? "unknown"}
+                      disabled={disabled || locked(state, "cockpit")}
+                      onChange={event =>
+                        dispatch({
+                          type: "near-outcome",
+                          id: request.id,
+                          actor: "self",
+                          result: event.target.value as NonNullable<
+                            NearRequest["problemResult"]
+                          >,
+                        })
+                      }
+                    >
+                      <option value="unknown">暂未判断</option>
+                      <option value="unresolved">仍未解决</option>
+                      <option value="resolved">已解决</option>
+                    </select>
+                  </label>
+                  <p className="nbr-note">这个结果不影响物资交付或工具归还。</p>
+                </div>
+              </div>
             )}
           </article>
         ))}

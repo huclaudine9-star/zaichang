@@ -63,7 +63,7 @@ describe("三屏现实优先", () => {
       "未设置公共目标"
     );
     expect(hud({ ...initialState(), navigation: "accepted" })).toContain(
-      "湖畔公园 · 公共草坪"
+      "漕河泾公园 · 公共草坪"
     );
   });
   it("中控默认直接展示自己的私有车草稿与帮助装备", () => {

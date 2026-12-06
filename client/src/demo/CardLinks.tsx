@@ -1,5 +1,5 @@
 import { Car, ArrowUpRight, ShieldCheck } from "lucide-react";
-import { activities, type DemoState } from "./model";
+import { getActivity, type DemoState } from "./model";
 import { getHostCard, type Audience, type CardKind } from "./cards";
 
 type Props = {
@@ -14,9 +14,10 @@ export default function CardLinks({
   members = false,
   onView,
 }: Props) {
-  const activity = activities.find(a => a.id === activityId);
+  const activity = getActivity(state, activityId);
   if (!activity || (members && !state.registrations.includes(activityId)))
     return null;
+  if (activityId.startsWith("local-")) return null;
   const host = getHostCard(activityId);
   const audience: Audience = state.registrations.includes(activityId)
     ? "members"

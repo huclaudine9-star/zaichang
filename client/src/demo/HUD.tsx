@@ -9,7 +9,7 @@ import {
   Smartphone,
   Waves,
 } from "lucide-react";
-import { activities, type DemoProps, type DemoState } from "./model";
+import { getActivity, type DemoProps, type DemoState } from "./model";
 import { canSee } from "./cards";
 import { getSpot, type Presence } from "./nearby";
 import ARScene from "./ARScene";
@@ -70,7 +70,7 @@ export default function HUD({
     showNearby && state.stickerPublic && state.driverId === "self";
   const destination =
     state.navigation === "accepted"
-      ? activities.find(activity => activity.id === state.selected)
+      ? getActivity(state, state.selected)
       : undefined;
   const canContinue = safelyParked && showNearby && Boolean(selectedSpot);
   const warning =

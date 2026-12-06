@@ -1,0 +1,358 @@
+.ms {
+  --ms-blue: #315acb;
+  --ms-ink: #18243b;
+  --ms-muted: #697487;
+  --ms-line: #dfe5ef;
+  min-width: 0;
+  padding: 19px 18px 28px;
+  color: var(--ms-ink);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.ms *,
+.ms *::before,
+.ms *::after {
+  box-sizing: border-box;
+}
+.ms h2,
+.ms h3,
+.ms p,
+.ms figure,
+.ms dl,
+.ms dd {
+  margin: 0;
+}
+.ms button,
+.ms input,
+.ms select {
+  font: inherit;
+}
+.ms button {
+  cursor: pointer;
+}
+.ms button:disabled,
+.ms input:disabled,
+.ms select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ms button:focus-visible,
+.ms input:focus-visible,
+.ms select:focus-visible {
+  outline: 3px solid #809df0;
+  outline-offset: 3px;
+}
+.ms svg {
+  flex-shrink: 0;
+}
+.ms-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ms-header > div {
+  flex: 1;
+  min-width: 0;
+}
+.ms-header h2 {
+  font-size: 21px;
+  line-height: 1.35;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.ms-header p {
+  margin-top: 3px;
+  color: var(--ms-muted);
+  font-size: 10px;
+}
+.ms-icon-button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--ms-line);
+  border-radius: 11px;
+  background: #fff;
+  color: var(--ms-ink);
+}
+.ms-badge {
+  flex-shrink: 0;
+  padding: 4px 7px;
+  border: 1px solid #dbe3f4;
+  border-radius: 7px;
+  background: #f2f5fb;
+  color: #6b7da3;
+  font-size: 9px;
+}
+.ms-demo-note,
+.ms-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px;
+  margin-top: 15px;
+  border-radius: 12px;
+  background: #edf2fd;
+  color: #546a9f;
+  font-size: 10px;
+}
+.ms-warning {
+  background: #fff2db;
+  color: #8b6530;
+}
+.ms-viewfinder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  padding: 23px 12px 20px;
+  margin: 15px 0;
+  border: 1px solid var(--ms-line);
+  border-radius: 20px;
+  background: #f5f8fe;
+  text-align: center;
+}
+.ms-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  width: 190px;
+  height: 174px;
+  max-width: 100%;
+  border-radius: 18px;
+  background: #e8eefc;
+  color: var(--ms-blue);
+}
+.ms-frame > span {
+  font-size: 9px;
+  color: #7689b3;
+}
+.ms-corner {
+  position: absolute;
+  width: 27px;
+  height: 27px;
+  border: 3px solid var(--ms-blue);
+}
+.ms-corner-tl {
+  top: 0;
+  left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: 15px 0 0 0;
+}
+.ms-corner-tr {
+  top: 0;
+  right: 0;
+  border-left: 0;
+  border-bottom: 0;
+  border-radius: 0 15px 0 0;
+}
+.ms-corner-bl {
+  bottom: 0;
+  left: 0;
+  border-right: 0;
+  border-top: 0;
+  border-radius: 0 0 0 15px;
+}
+.ms-corner-br {
+  bottom: 0;
+  right: 0;
+  border-left: 0;
+  border-top: 0;
+  border-radius: 0 0 15px 0;
+}
+.ms-viewfinder figcaption b,
+.ms-viewfinder figcaption span {
+  display: block;
+}
+.ms-viewfinder figcaption b {
+  font-size: 12px;
+}
+.ms-viewfinder figcaption span {
+  margin-top: 5px;
+  color: var(--ms-muted);
+  font-size: 10px;
+}
+.ms-sample-card,
+.ms-code-form,
+.ms-result {
+  padding: 15px;
+  margin-top: 14px;
+  border: 1px solid var(--ms-line);
+  border-radius: 16px;
+  background: #fff;
+}
+.ms-sample-card > label,
+.ms-code-form > label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ms select,
+.ms-code-form > input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 9px 10px;
+  border: 1px solid #d8e0f0;
+  border-radius: 10px;
+  background: #f8faff;
+  color: var(--ms-ink);
+  font-size: 11px;
+}
+.ms-code-form > input::placeholder {
+  color: #8a95aa;
+}
+.ms-payload {
+  display: block;
+  margin: 9px 0 12px;
+  overflow-wrap: anywhere;
+  color: #7684a0;
+  font-size: 10px;
+}
+.ms-sample-card > p,
+.ms-code-form > p {
+  margin-top: 8px;
+  color: var(--ms-muted);
+  font-size: 10px;
+}
+.ms-code-form > .ms-button {
+  margin-top: 12px;
+}
+.ms-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-size: 11px;
+  font-weight: 650;
+}
+.ms-primary {
+  background: var(--ms-blue);
+  color: #fff;
+}
+.ms-secondary {
+  border-color: #d8e2f6;
+  background: #edf2fd;
+  color: var(--ms-blue);
+}
+.ms-wide {
+  width: 100%;
+}
+.ms-error {
+  margin-top: 12px !important;
+  padding: 11px 12px;
+  border: 1px solid #edcfbb;
+  border-radius: 11px;
+  background: #fff5ed;
+  color: #955e3b;
+  font-size: 11px;
+}
+.ms-result {
+  border-color: #c5d4f6;
+}
+.ms-result-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ms-result-heading > div {
+  min-width: 0;
+}
+.ms-result-icon {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: #edf2fd;
+  color: var(--ms-blue);
+}
+.ms-result-heading small {
+  color: #7284a9;
+  font-size: 9px;
+}
+.ms-result-heading h3 {
+  font-size: 18px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.ms .ms-details {
+  margin-top: 16px;
+}
+.ms-details > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 11px;
+}
+.ms-details dt {
+  min-width: 67px;
+  color: var(--ms-muted);
+}
+.ms-details dd {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: #43577e;
+  overflow-wrap: anywhere;
+}
+.ms .ms-recipient-note {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid #e6ecf7;
+  color: var(--ms-muted);
+  font-size: 10px;
+}
+.ms-result .nbr-actions {
+  padding-left: 0;
+  padding-right: 0;
+}
+.ms-flow-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 20px;
+  color: var(--ms-blue);
+}
+.ms-flow-note p {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ms-flow-note b {
+  font-size: 12px;
+}
+.ms-flow-note span {
+  font-size: 10px;
+  color: var(--ms-muted);
+}
+.ms-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.ms-footer-actions > button {
+  flex: 1;
+  white-space: nowrap;
+}
+.ms .ms-footnote {
+  margin-top: 12px;
+  color: #8490a7;
+  font-size: 9px;
+}
+.large-text .ms {
+  font-size: larger;
+}

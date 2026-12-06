@@ -578,7 +578,9 @@ export function CardGallery({
 }) {
   const own = getOwnCard(state);
   const cards = sampleCards.filter(
-    card => getUnifiedCardVisibility({ card, audience: "nearby" }).carVisible
+    card =>
+      !card.resourceOnly &&
+      getUnifiedCardVisibility({ card, audience: "nearby" }).carVisible
   );
   const shown = isOwnDiscoverable(state)
     ? [own, ...cards.filter(card => card.id !== own.id)]

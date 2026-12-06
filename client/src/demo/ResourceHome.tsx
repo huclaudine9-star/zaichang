@@ -2,32 +2,38 @@ import { useEffect, useId, useState } from "react";
 import {
   Activity,
   ArrowRight,
+  BatteryCharging,
   BriefcaseMedical,
   Car,
   Cylinder,
   Droplets,
   Flame,
+  Gauge,
   HeartPulse,
   LifeBuoy,
   MapPin,
   MessageCircle,
   Package,
   PlugZap,
-  Truck,
+  ScanLine,
+  Wrench,
   X,
   type LucideIcon,
 } from "lucide-react";
 import { canSee } from "./cards";
 import CarActions from "./CarActions";
+import { nearbyScopes, scopeCaption, scopeContains } from "./geo";
 import type { DemoProps } from "./model";
 import {
+  getResourceAvailability,
   getSpot,
   requestAllowed,
-  requestStatus,
+  requestStatusLabel,
   type NearRequest,
 } from "./nearby";
 import {
   getVisibleResources,
+  ordinaryToolCategories,
   resourceCategories,
   resourceProviderIds,
   type ResourceCategory,
@@ -44,12 +50,18 @@ export type ResourceHomeProps = Pick<
 
 type InlineSelection = {
   place: string;
-  source: "picker" | "card" | "request";
+  source: "card" | "request";
   target: string;
   kind: NearRequest["kind"];
   resourceId?: string;
   requestId?: string;
 };
+type ResourceFilter = ResourceCategory | "all" | "tools" | "tire";
+const problemFilters: { label: string; filter: ResourceFilter }[] = [
+  { label: "电瓶亏电", filter: "jumpstarter" },
+  { label: "轮胎问题", filter: "tire" },
+  { label: "缺一件工具", filter: "tools" },
+];
 const categoryIcons: Record<ResourceCategory, LucideIcon> = {
   aed: HeartPulse,
   oximeter: Droplets,
@@ -59,8 +71,10 @@ const categoryIcons: Record<ResourceCategory, LucideIcon> = {
   power: PlugZap,
   oxygen: Cylinder,
   "fire-rescue": Flame,
+  jumpstarter: BatteryCharging,
+  pump: Gauge,
+  jack: Wrench,
 };
-const places = ["湖畔公园", "城市驿站"] as const;
 const requestLabels: Record<NearRequest["kind"], string> = {
   chat: "联系事项",
   move: "挪车事项",
@@ -72,28 +86,32 @@ export default function ResourceHome({
   dispatch,
   notify,
   setPhonePage,
-  onView,
 }: ResourceHomeProps) {
   const id = useId();
-  const [category, setCategory] = useState<ResourceCategory | "all">("all");
-  const [picker, setPicker] = useState<"resource" | "move" | null>(null);
+  const [category, setCategory] = useState<ResourceFilter>("all");
+  const [listOpen, setListOpen] = useState(false);
+  const [visibleLimit, setVisibleLimit] = useState(6);
   const [selection, setSelection] = useState<InlineSelection | null>(null);
   const resources = getVisibleResources(state);
-  const shown = resources.filter(
-    item => category === "all" || item.category === category
-  );
+  const shown = resources.filter(item => {
+    if (category === "tools")
+      return ordinaryToolCategories.includes(item.category);
+    if (category === "tire")
+      return item.category === "jack" || item.category === "pump";
+    return category === "all" || item.category === category;
+  });
+  const displayed = shown.slice(0, visibleLimit);
   // Only known public sample cards; never inspect the private owner card/profile.
   const publicSpots = resourceProviderIds.flatMap(target => {
     const spot = getSpot(state, target);
     return spot &&
       canSee(spot.card.carVisibility, "nearby", false) &&
-      spot.place === state.place
+      spot.locationPublic &&
+      scopeContains(spot.place, state.place)
       ? [spot]
       : [];
   });
-  const providers = publicSpots.filter(spot =>
-    resources.some(item => item.target === spot.card.id)
-  );
+  const providerCount = new Set(resources.map(item => item.target)).size;
   const outgoing = state.nearRequests.filter(
     request =>
       request.sender === "self" &&
@@ -105,45 +123,47 @@ export default function ResourceHome({
 
   useEffect(() => {
     setCategory("all");
-    setPicker(null);
+    setListOpen(false);
+    setVisibleLimit(6);
     setSelection(null);
   }, [state.place]);
 
   const location = (target: string) => {
     const spot = publicSpots.find(item => item.card.id === target);
     return spot?.locationPublic
-      ? `${spot.zone} · ${spot.slot}`
+      ? `${spot.place} · ${spot.zone}`
       : "区位未公开，请当次核对";
   };
   const providerName = (target: string) =>
     publicSpots.find(item => item.card.id === target)?.card.carAlias ||
     "公开物资提供者";
-
-  const openResource = (
-    resource: ResourceEntry,
-    source: InlineSelection["source"]
-  ) => {
-    setSelection({
-      place: state.place,
-      source,
-      target: resource.target,
-      kind: "resource",
-      resourceId: resource.id,
-    });
-    if (source !== "picker") setPicker(null);
+  const availability = (resource: ResourceEntry) =>
+    getResourceAvailability(
+      state,
+      resource.id,
+      resource.quantity,
+      resource.returnable
+    );
+  const openResource = (resource: ResourceEntry) => {
+    if (availability(resource) <= 0) return;
+    setSelection(current =>
+      current?.source === "card" && current.resourceId === resource.id
+        ? null
+        : {
+            place: state.place,
+            source: "card",
+            target: resource.target,
+            kind: "resource",
+            resourceId: resource.id,
+          }
+    );
   };
-  const openMove = (target: string, source: InlineSelection["source"]) => {
-    setSelection({ place: state.place, source, target, kind: "move" });
-    if (source !== "picker") setPicker(null);
-  };
-  const togglePicker = (kind: "resource" | "move") => {
+  const toggleCategory = (next: ResourceFilter) => {
+    const closing = listOpen && category === next;
+    setCategory(closing ? "all" : next);
+    setListOpen(!closing);
+    setVisibleLimit(3);
     setSelection(null);
-    setPicker(current => (current === kind ? null : kind));
-  };
-  const toggleCategory = (next: ResourceCategory) => {
-    setCategory(current => (current === next ? "all" : next));
-    setSelection(null);
-    setPicker(null);
   };
 
   const renderInline = (current: InlineSelection) => {
@@ -156,7 +176,7 @@ export default function ResourceHome({
     const resource = current.resourceId
       ? resources.find(item => item.id === current.resourceId)
       : undefined;
-    // Recheck current permission/registration rather than retaining stale selected data.
+    // Recheck current permissions/equipment rather than retaining stale selection.
     if (current.resourceId && !resource) return null;
     const allowed = requestAllowed(state, current.target, current.kind);
     return (
@@ -164,11 +184,9 @@ export default function ResourceHome({
         <div className="rh-inline-heading">
           <span>
             <b>
-              {current.kind === "move"
-                ? "联系挪车"
-                : current.kind === "resource"
-                  ? "联系提供者 · 核对资源"
-                  : "联系事项"}
+              {current.source === "request"
+                ? `查看${requestLabels[current.kind]}`
+                : "联系提供者 · 核对资源"}
             </b>
             <small>
               {providerName(current.target)} · {location(current.target)}
@@ -183,43 +201,14 @@ export default function ResourceHome({
             <X size={17} aria-hidden="true" />
           </button>
         </div>
-        {current.source === "picker" &&
-          current.kind === "resource" &&
-          resource && (
-            <label
-              className="rh-resource-select"
-              htmlFor={`${id}-resource-select`}
-            >
-              要核对哪件资源？
-              <select
-                id={`${id}-resource-select`}
-                value={resource.id}
-                onChange={event => {
-                  const next = resources.find(
-                    item => item.id === event.target.value
-                  );
-                  if (next) openResource(next, "picker");
-                }}
-              >
-                {resources
-                  .filter(item => item.target === current.target)
-                  .map(item => (
-                    <option key={item.id} value={item.id}>
-                      {item.title}
-                    </option>
-                  ))}
-              </select>
-            </label>
-          )}
-        {resource && current.kind === "resource" && (
+        {resource && (
           <p className="rh-inline-note">
-            {resource.mode === "verify"
-              ? "仅联系核对，适配尚未验证。"
-              : "可以联系核对，不代表当次已可取。"}
+            样例登记 {resource.quantity} {resource.unit}，不是现场可取数量。
+            {resource.mode === "verify" ? "适配尚未验证。" : "请当次核对。"}
             {resource.safety}
           </p>
         )}
-        {allowed ? (
+        {allowed || current.source === "request" ? (
           <CarActions
             key={`${current.source}-${current.target}-${current.kind}-${current.resourceId ?? current.requestId ?? "contact"}`}
             state={state}
@@ -228,9 +217,13 @@ export default function ResourceHome({
             cardId={current.target}
             compact
             initialKind={current.kind}
+            resourceId={resource?.id}
+            resourceQuantity={resource?.quantity}
+            returnable={resource?.returnable}
+            assistanceOptions={resource?.assistanceOptions}
             resourceName={
-              resource && current.kind === "resource"
-                ? `${resource.title}（${resource.requestScope}）`
+              resource
+                ? `${resource.title}，样例登记 ${resource.quantity}${resource.unit}（${resource.requestScope}）`
                 : undefined
             }
           />
@@ -258,8 +251,8 @@ export default function ResourceHome({
         </span>
       </header>
 
-      <div className="rh-places" role="group" aria-label="切换附近场所">
-        {places.map(place => (
+      <div className="rh-places" role="group" aria-label="切换资源查询范围">
+        {nearbyScopes.map(place => (
           <button
             type="button"
             key={place}
@@ -267,7 +260,7 @@ export default function ResourceHome({
             onClick={() => {
               if (state.place === place) return;
               setSelection(null);
-              setPicker(null);
+              setListOpen(false);
               setCategory("all");
               dispatch({ type: "patch", data: { place } });
             }}
@@ -277,32 +270,36 @@ export default function ResourceHome({
           </button>
         ))}
       </div>
+      <p className="rh-scope-caption">{scopeCaption(state.place)}</p>
 
       <div className="rh-primary-actions">
         <button
           type="button"
           className="rh-contact"
-          aria-expanded={picker === "resource"}
-          aria-controls={`${id}-provider-picker`}
-          onClick={() => togglePicker("resource")}
+          aria-expanded={listOpen}
+          aria-controls={`${id}-resource-list`}
+          onClick={() => {
+            setListOpen(current => !current);
+            setCategory("all");
+            setVisibleLimit(6);
+            setSelection(null);
+          }}
         >
           <MessageCircle size={21} aria-hidden="true" />
           <span>
             <b>联系提供者</b>
-            <small>选物资 · 当次核对</small>
+            <small>选资源 · 当次核对</small>
           </span>
         </button>
         <button
           type="button"
           className="rh-move"
-          aria-expanded={picker === "move"}
-          aria-controls={`${id}-provider-picker`}
-          onClick={() => togglePicker("move")}
+          onClick={() => setPhonePage("scan")}
         >
-          <Truck size={21} aria-hidden="true" />
+          <ScanLine size={21} aria-hidden="true" />
           <span>
             <b>联系挪车</b>
-            <small>选接收人 · 说明事项</small>
+            <small>扫码车贴 · 确认接收对象</small>
           </span>
         </button>
       </div>
@@ -332,243 +329,221 @@ export default function ResourceHome({
             AED 快速查询 <ArrowRight size={12} aria-hidden="true" />
           </button>
         </div>
+        <div className="rh-problem-heading">
+          <b>遇到什么情况？</b>
+          <span>不用先懂设备名称</span>
+        </div>
+        <div className="rh-problems" role="group" aria-label="按车辆问题找工具">
+          {problemFilters.map(problem => (
+            <button
+              type="button"
+              key={problem.filter}
+              aria-pressed={listOpen && category === problem.filter}
+              aria-controls={`${id}-resource-list`}
+              onClick={() => toggleCategory(problem.filter)}
+            >
+              {problem.label}
+              <ArrowRight size={11} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
         <div
           className="rh-category-grid"
           role="group"
-          aria-label="筛选资源类别"
+          aria-label="按资源类别查看提供者"
         >
           {resourceCategories.map(item => {
             const Icon = categoryIcons[item.id];
-            const count = resources.filter(
+            const entries = resources.filter(
               resource => resource.category === item.id
-            ).length;
+            );
+            const count = entries.length;
+            const providers = new Set(entries.map(resource => resource.target))
+              .size;
+            const quantity = entries.reduce(
+              (total, resource) => total + resource.quantity,
+              0
+            );
+            const unit = entries[0]?.unit;
+            const expanded = listOpen && category === item.id;
             return (
               <button
                 type="button"
                 key={item.id}
-                aria-pressed={category === item.id}
+                aria-pressed={expanded}
+                aria-expanded={expanded}
+                aria-controls={`${id}-resource-list`}
                 onClick={() => toggleCategory(item.id)}
               >
                 <Icon size={21} aria-hidden="true" />
                 <b>{item.title}</b>
-                <small>{count ? `${count} 项登记` : "暂无登记"}</small>
+                <span className="rh-category-count">{count} 条登记</span>
+                <small>
+                  {providers} 位提供者 · {quantity}
+                  {unit ?? "件"}
+                </small>
+                <span className="rh-category-link">
+                  {expanded ? "收起列表" : "看提供者"}
+                  <ArrowRight size={9} aria-hidden="true" />
+                </span>
               </button>
             );
           })}
         </div>
+        <p className="rh-catalog-caption">
+          {resources.length} 条公开样例登记 · {providerCount} 位提供者。
+          数量按登记汇总，不代表现场可取。
+        </p>
       </section>
-
-      {picker && (
-        <section
-          className="rh-picker"
-          id={`${id}-provider-picker`}
-          aria-label={
-            picker === "resource" ? "选择资源提供者" : "选择挪车接收人"
-          }
-        >
-          <div className="rh-heading">
-            <h3>
-              {picker === "resource"
-                ? "选择提供者，再核对资源"
-                : "选择需要联系的挪车接收人"}
-            </h3>
-            <button
-              type="button"
-              className="rh-icon-button"
-              aria-label="收起提供者选择"
-              onClick={() => {
-                setPicker(null);
-                setSelection(null);
-              }}
-            >
-              <X size={16} aria-hidden="true" />
-            </button>
-          </div>
-          <p>
-            {picker === "resource"
-              ? "资源与聊天分别授权；不愿聊天，也可接受物资核对。"
-              : "只向公开样例的工具接收人提交事项，不自动移动车辆。"}
-          </p>
-          <div className="rh-provider-list">
-            {(picker === "resource" ? providers : publicSpots).map(spot => {
-              const offered = resources.filter(
-                item => item.target === spot.card.id
-              );
-              const allowed = requestAllowed(state, spot.card.id, picker);
-              return (
-                <button
-                  type="button"
-                  key={spot.card.id}
-                  disabled={!allowed}
-                  aria-pressed={
-                    selection?.source === "picker" &&
-                    selection.target === spot.card.id &&
-                    selection.kind === picker
-                  }
-                  onClick={() => {
-                    if (picker === "resource" && offered[0])
-                      openResource(offered[0], "picker");
-                    else if (picker === "move")
-                      openMove(spot.card.id, "picker");
-                  }}
-                >
-                  <span>
-                    <b>{spot.card.carAlias}</b>
-                    <small>{location(spot.card.id)}</small>
-                    <em>
-                      {picker === "resource"
-                        ? offered.map(item => item.title).join(" · ")
-                        : allowed
-                          ? "挪车事项授权开放"
-                          : "挪车事项未开放"}
-                    </em>
-                  </span>
-                  <ArrowRight size={16} aria-hidden="true" />
-                </button>
-              );
-            })}
-          </div>
-          {!(picker === "resource" ? providers : publicSpots).length && (
-            <p className="rh-empty-copy">
-              本场暂无对应公开提供者，可切换场所查看。
-            </p>
-          )}
-          {selection?.source === "picker" && renderInline(selection)}
-        </section>
-      )}
 
       <section
         className="rh-resources"
+        id={`${id}-resource-list`}
         aria-labelledby={`${id}-resource-heading`}
+        hidden={!listOpen}
       >
         <div className="rh-heading rh-list-heading">
           <h3 id={`${id}-resource-heading`}>
             {category === "all"
-              ? "本场公开资源"
-              : resourceCategories.find(item => item.id === category)?.title}
+              ? "范围内的资源提供者"
+              : category === "tire"
+                ? "轮胎问题 · 工具组合"
+                : category === "tools"
+                  ? "缺一件工具 · 普通工具提供者"
+                  : `${resourceCategories.find(item => item.id === category)?.title} · 提供者`}
           </h3>
-          {category === "all" ? (
-            <span>{shown.length} 项登记</span>
-          ) : (
+          <button
+            type="button"
+            className="rh-text-button"
+            onClick={() => {
+              setListOpen(false);
+              setCategory("all");
+              setSelection(null);
+            }}
+          >
+            收起列表
+          </button>
+        </div>
+        <p className="rh-list-caption">
+          {shown.length} 条登记 · {new Set(shown.map(item => item.target)).size}{" "}
+          位提供者
+          {category !== "all" && (
             <button
               type="button"
               className="rh-text-button"
               onClick={() => {
                 setCategory("all");
+                setVisibleLimit(6);
                 setSelection(null);
               }}
             >
               全部资源
             </button>
           )}
-        </div>
-        <div className="rh-resource-list">
-          {shown.map(resource => {
-            const Icon = categoryIcons[resource.category];
-            const active =
-              selection?.source === "card" &&
-              selection.resourceId === resource.id;
-            const moveAllowed = requestAllowed(state, resource.target, "move");
-            return (
-              <article
-                className={`rh-resource ${active ? "rh-selected" : ""}`}
-                key={resource.id}
-              >
-                <div className="rh-resource-heading">
-                  <span className="rh-resource-icon">
-                    <Icon size={23} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h4>{resource.title}</h4>
-                    <p>提供者 · {providerName(resource.target)}</p>
-                  </div>
-                  <span
-                    className={`rh-verification ${resource.mode === "verify" ? "rh-verify-only" : ""}`}
-                  >
-                    {resource.mode === "verify" ? "仅核对" : "可联系核对"}
-                  </span>
-                </div>
-                <p className="rh-location">
-                  <MapPin size={12} aria-hidden="true" />
-                  {location(resource.target)}
-                </p>
-                <p className="rh-amount">{resource.amount}</p>
-                <dl className="rh-facts">
-                  <div>
-                    <dt>方式</dt>
-                    <dd>{resource.offer}</dd>
-                  </div>
-                  <div>
-                    <dt>核对</dt>
-                    <dd>
-                      <b>{resource.verification}</b> · {resource.condition}
-                    </dd>
-                  </div>
-                </dl>
-                <p className="rh-safety">{resource.safety}</p>
-                <div className="rh-card-actions">
-                  <button
-                    type="button"
-                    className="rh-contact-button"
-                    aria-expanded={Boolean(
-                      active && selection?.kind === "resource"
-                    )}
-                    onClick={() => {
-                      if (active && selection?.kind === "resource")
-                        setSelection(null);
-                      else openResource(resource, "card");
-                    }}
-                  >
-                    <MessageCircle size={15} aria-hidden="true" />
-                    {resource.mode === "verify" ? "联系核对供电" : "联系提供者"}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!moveAllowed}
-                    aria-expanded={Boolean(
-                      active && selection?.kind === "move"
-                    )}
-                    onClick={() => {
-                      if (active && selection?.kind === "move")
-                        setSelection(null);
-                      else
-                        setSelection({
-                          place: state.place,
-                          source: "card",
-                          target: resource.target,
-                          kind: "move",
-                          resourceId: resource.id,
-                        });
-                      setPicker(null);
-                    }}
-                  >
-                    <Truck size={15} aria-hidden="true" />
-                    {moveAllowed ? "联系挪车" : "挪车未开放"}
-                  </button>
-                </div>
-                {active && selection && renderInline(selection)}
-                <button
-                  type="button"
-                  className="rh-card-link"
-                  onClick={() => onView(resource.target, "car", "nearby")}
+        </p>
+        {listOpen && (
+          <div className="rh-resource-list">
+            {displayed.map(resource => {
+              const Icon = categoryIcons[resource.category];
+              const active =
+                selection?.source === "card" &&
+                selection.resourceId === resource.id;
+              const remaining = availability(resource);
+              const unavailable = remaining <= 0;
+              const unavailableLabel = resource.returnable
+                ? "借出中"
+                : "暂无余量";
+              return (
+                <article
+                  className={`rh-resource ${active ? "rh-selected" : ""}`}
+                  key={resource.id}
                 >
-                  提供者车卡 <ArrowRight size={11} aria-hidden="true" />
-                </button>
-              </article>
-            );
-          })}
-        </div>
+                  <div className="rh-resource-heading">
+                    <span className="rh-resource-icon">
+                      <Icon size={23} aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h4>{resource.title}</h4>
+                      <p>提供者 · {providerName(resource.target)}</p>
+                    </div>
+                    <span
+                      className={`rh-verification ${resource.mode === "verify" ? "rh-verify-only" : ""}`}
+                    >
+                      {resource.mode === "verify"
+                        ? "仅核对"
+                        : resource.verification}
+                    </span>
+                  </div>
+                  <p className="rh-location">
+                    <MapPin size={12} aria-hidden="true" />
+                    {location(resource.target)}
+                  </p>
+                  <p className="rh-amount">{resource.amount}</p>
+                  <p
+                    className={`rh-availability ${unavailable ? "rh-unavailable" : ""}`}
+                  >
+                    {unavailable
+                      ? `${unavailableLabel} · 保留登记，暂不接受新联系`
+                      : `样例未占用 ${remaining}${resource.unit} · 仍需当次确认`}
+                    <span>
+                      {resource.returnable ? "借后归还" : "耗材不归还"}
+                    </span>
+                  </p>
+                  <details className="rh-details">
+                    <summary>详细核对 · 方式与安全说明</summary>
+                    <dl className="rh-facts">
+                      <div>
+                        <dt>方式</dt>
+                        <dd>{resource.offer}</dd>
+                      </div>
+                      <div>
+                        <dt>核对</dt>
+                        <dd>
+                          <b>{resource.verification}</b> · {resource.condition}
+                        </dd>
+                      </div>
+                    </dl>
+                    <p className="rh-safety">{resource.safety}</p>
+                  </details>
+                  <div className="rh-card-actions">
+                    <button
+                      type="button"
+                      className="rh-contact-button"
+                      aria-expanded={active}
+                      disabled={unavailable}
+                      onClick={() => openResource(resource)}
+                    >
+                      <MessageCircle size={15} aria-hidden="true" />
+                      {unavailable ? unavailableLabel : "联系提供者"}
+                    </button>
+                  </div>
+                  {active && selection && renderInline(selection)}
+                </article>
+              );
+            })}
+          </div>
+        )}
+        {shown.length > displayed.length && (
+          <button
+            type="button"
+            className="rh-more-button"
+            onClick={() => setVisibleLimit(current => current + 6)}
+          >
+            显示更多登记（还有 {shown.length - displayed.length} 条）
+            <ArrowRight size={13} aria-hidden="true" />
+          </button>
+        )}
         {!shown.length && (
           <div className="rh-empty" role="status">
             <Package size={24} aria-hidden="true" />
-            <b>本场暂无这一类别的公开登记</b>
+            <b>此范围暂无这一类别的公开登记</b>
             <p>不表示现场没有物资；紧急情况请立即呼救，不等待 App。</p>
             <button
               type="button"
               className="rh-text-button"
               onClick={() => setCategory("all")}
             >
-              看本场全部资源
+              看此范围全部资源
             </button>
           </div>
         )}
@@ -579,7 +554,7 @@ export default function ResourceHome({
         aria-labelledby={`${id}-request-heading`}
       >
         <div className="rh-heading">
-          <h3 id={`${id}-request-heading`}>我的本场事项</h3>
+          <h3 id={`${id}-request-heading`}>我的范围内事项</h3>
           <span>
             {pendingCount ? `${pendingCount} 项未结束` : "收到 ≠ 已解决"}
           </span>
@@ -593,8 +568,7 @@ export default function ResourceHome({
                   selection?.source === "request" &&
                   selection.requestId === request.id
                 }
-                onClick={() => {
-                  setPicker(null);
+                onClick={() =>
                   setSelection(current =>
                     current?.source === "request" &&
                     current.requestId === request.id
@@ -605,9 +579,14 @@ export default function ResourceHome({
                           target: request.target,
                           kind: request.kind,
                           requestId: request.id,
+                          resourceId:
+                            "resourceId" in request &&
+                            typeof request.resourceId === "string"
+                              ? request.resourceId
+                              : undefined,
                         }
-                  );
-                }}
+                  )
+                }
               >
                 <span>
                   <small>
@@ -615,7 +594,7 @@ export default function ResourceHome({
                     {providerName(request.target)}
                   </small>
                   <b>{request.topic}</b>
-                  <em>{requestStatus[request.status]}</em>
+                  <em>{requestStatusLabel(request)}</em>
                 </span>
                 <ArrowRight size={16} aria-hidden="true" />
               </button>
@@ -626,7 +605,7 @@ export default function ResourceHome({
           ))
         ) : (
           <p className="rh-empty-copy">
-            还没有事项。上方直接选择资源或挪车接收人即可。
+            还没有事项。点资源类别联系提供者；需要挪车请从顶部扫码进入。
           </p>
         )}
       </section>

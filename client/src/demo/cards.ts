@@ -21,6 +21,7 @@ export type CardIdentity = {
   profileVisibility: string;
   carVisibility: string;
   activityIds: string[];
+  resourceOnly?: boolean;
 };
 export const skins = [
   {
@@ -214,6 +215,133 @@ export const sampleCards: CardIdentity[] = [
     activityIds: ["dogs"],
   },
 ];
+const resourceLoadouts: Record<string, string[]> = {
+  "camp-host": [
+    "血氧仪",
+    "救生绳",
+    "救生圈",
+    "急救药箱",
+    "敷料",
+    "医用手套",
+    "干粉灭火器",
+    "应急照明",
+    "220V 电源",
+    "应急启动电源",
+    "充气泵",
+    "千斤顶",
+    "扳手",
+    "止轮器",
+  ],
+  "family-host": [
+    "AED",
+    "心电监护仪",
+    "便携氧气瓶",
+    "急救药箱",
+    "220V 电源",
+    "应急照明",
+    "应急启动电源",
+    "充气泵",
+  ],
+  "snow-host": [
+    "AED",
+    "急救药箱",
+    "救生绳",
+    "救生圈",
+    "血氧仪",
+    "220V 电源",
+    "充气泵",
+    "测压工具",
+    "应急启动电源",
+    "千斤顶",
+    "扳手",
+    "止轮器",
+  ],
+  "park-volunteer": [
+    "AED",
+    "血氧仪",
+    "救生绳",
+    "救生圈",
+    "急救药箱",
+    "干粉灭火器",
+    "应急照明",
+    "应急启动电源",
+    "充气泵",
+    "千斤顶",
+    "扳手",
+    "止轮器",
+  ],
+  "park-medical": ["AED", "血氧仪", "心电监护仪", "便携氧气瓶", "急救药箱"],
+  "park-service": [
+    "救生绳",
+    "救生圈",
+    "干粉灭火器",
+    "应急照明",
+    "220V 电源",
+    "便携氧气瓶",
+    "心电监护仪",
+    "应急启动电源",
+    "充气泵",
+    "千斤顶",
+    "扳手",
+    "止轮器",
+  ],
+  "xuhui-host": [
+    "AED",
+    "心电监护仪",
+    "便携氧气瓶",
+    "急救药箱",
+    "血氧仪",
+    "应急启动电源",
+    "充气泵",
+    "千斤顶",
+    "扳手",
+    "止轮器",
+  ],
+  "pudong-host": [
+    "AED",
+    "干粉灭火器",
+    "应急照明",
+    "救生绳",
+    "救生圈",
+    "急救药箱",
+    "220V 电源",
+    "应急启动电源",
+    "充气泵",
+    "千斤顶",
+    "扳手",
+    "止轮器",
+  ],
+};
+for (const card of sampleCards)
+  if (resourceLoadouts[card.id])
+    card.equipment = [...resourceLoadouts[card.id]];
+for (const [id, alias, activityIds] of [
+  ["park-volunteer", "公园邻里共享车", ["thanksgiving", "pickle"]],
+  ["park-medical", "社区设备共享车", []],
+  ["park-service", "公园周边服务车", ["padel", "gaming"]],
+  ["xuhui-host", "徐汇邻里共享车", []],
+  ["pudong-host", "浦东共享工具车", []],
+] as [string, string, string[]][])
+  sampleCards.push({
+    ...presets[2],
+    id,
+    carAlias: alias,
+    nickname: "本次提供者",
+    bio: "",
+    hobbies: [],
+    hooks: [],
+    carHooks: ["核对物资与取送方式"],
+    vehicleForm: "共享装备服务车",
+    features: ["社区互助", "装备共享"],
+    carNote: "我车里有，而且这次愿意拿出来。",
+    drivingSticker: "附近有需要，可以帮一把",
+    stickerPublic: false,
+    equipment: [...resourceLoadouts[id]],
+    profileVisibility: "仅自己",
+    carVisibility: "授权公开",
+    activityIds,
+    resourceOnly: true,
+  });
 export function getOwnCard(state: DemoState): CardIdentity {
   return {
     id: "self",

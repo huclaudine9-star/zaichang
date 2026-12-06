@@ -82,7 +82,10 @@ export default function CultureExplore({
   const disabled = locked(state, "phone");
   // The vehicle scope passes before reading theme, artwork or sticker fields.
   const publicCards = sampleCards.filter(
-    card => card.id !== "self" && canSee(card.carVisibility, "nearby", false)
+    card =>
+      !card.resourceOnly &&
+      card.id !== "self" &&
+      canSee(card.carVisibility, "nearby", false)
   );
   const shown = publicCards.filter(
     card => filter === "全部" || cultureTheme(card) === filter

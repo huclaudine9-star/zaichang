@@ -27,8 +27,8 @@ describe("清晰首页与帮助、结伴、表达", () => {
     expect(html).toContain("AED");
     expect(html).toContain("血氧仪");
     expect(html).toContain("心电监护仪");
-    expect(html).toContain("Chiikawa 痛车");
-    expect(html).toContain("Hello Kitty 痛车");
+    expect(html).toContain("条公开样例登记");
+    expect(html).toContain("位提供者");
     expect(html).toContain("联系挪车");
     expect(html).not.toContain("nbr-selected-card");
     expect(html).not.toContain("车型分布");
@@ -85,7 +85,7 @@ describe("清晰首页与帮助、结伴、表达", () => {
   it("未确认供电组合不开放取用，也不承诺短充离场", () => {
     const html = renderToStaticMarkup(
       <NearbyHelp
-        state={{ ...initialState(), place: "城市驿站" }}
+        state={{ ...initialState(), place: "上海市" }}
         {...callbacks}
       />
     );

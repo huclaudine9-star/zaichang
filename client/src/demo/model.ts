@@ -1,4 +1,5 @@
 import type { Dispatch } from "react";
+import { scopeContains } from "./geo";
 import {
   reduceNearAction,
   type NearAction,
@@ -20,7 +21,9 @@ export type Page =
   | "credits"
   | "tools"
   | "help"
-  | "culture";
+  | "culture"
+  | "scan"
+  | "create";
 export type Mode = "看看就好" | "安静参加" | "愿意聊聊";
 export type Activity = {
   id: string;
@@ -38,6 +41,8 @@ export type Activity = {
   icon: string;
   condition: string;
   complex?: boolean;
+  area?: string;
+  featured?: boolean;
 };
 export const activities: Activity[] = [
   {
@@ -47,7 +52,7 @@ export const activities: Activity[] = [
     topic: "音乐",
     time: "今天 16:00",
     duration: "45 分钟",
-    place: "湖畔公园 · 公共草坪",
+    place: "漕河泾公园 · 公共草坪",
     members: 3,
     capacity: 6,
     host: "阿岚",
@@ -63,7 +68,7 @@ export const activities: Activity[] = [
     topic: "狗狗",
     time: "今天 16:30",
     duration: "30 分钟",
-    place: "湖畔公园 · 公共步道",
+    place: "漕河泾公园 · 公共步道",
     members: 2,
     capacity: 4,
     host: "小北",
@@ -80,7 +85,7 @@ export const activities: Activity[] = [
     topic: "旅行",
     time: "明天 10:00",
     duration: "60 分钟",
-    place: "城市驿站 · 公共露台",
+    place: "上海市 · 公共露台",
     members: 4,
     capacity: 8,
     host: "木一",
@@ -96,7 +101,7 @@ export const activities: Activity[] = [
     topic: "亲子",
     time: "明天 09:30",
     duration: "40 分钟",
-    place: "湖畔公园 · 自然步道",
+    place: "漕河泾公园 · 自然步道",
     members: 4,
     capacity: 8,
     host: "林林",
@@ -113,7 +118,7 @@ export const activities: Activity[] = [
     topic: "露营",
     time: "周六 15:00",
     duration: "60 分钟",
-    place: "城市驿站 · 公共露台",
+    place: "上海市 · 公共露台",
     members: 2,
     capacity: 6,
     host: "阿岚",
@@ -121,6 +126,119 @@ export const activities: Activity[] = [
     color: "#DCE8CA",
     icon: "tent",
     condition: "示例许可区域，仅轻量休憩，不生火。",
+  },
+  {
+    id: "thanksgiving",
+    title: "把谢谢写给邻居",
+    subtitle: "感恩节余温 · 邻里感谢卡",
+    topic: "节日",
+    time: "今天 16:30",
+    duration: "60 分钟",
+    place: "漕河泾公园周边 · 社区共享空间（示例）",
+    area: "漕河泾公园",
+    members: 5,
+    capacity: 12,
+    host: "邻里组局人",
+    image: "",
+    color: "#F5E6A6",
+    icon: "gift",
+    condition:
+      "日期与场地为组局示例，需确认开放；可只写一张卡，不采集私人联系方式。",
+    featured: true,
+  },
+  {
+    id: "christmas",
+    title: "做一枚圣诞车内小饰品",
+    subtitle: "圣诞手作 · 把节日带进车里",
+    topic: "节日",
+    time: "12.12 14:00",
+    duration: "90 分钟",
+    place: "漕河泾公园周边 · 社区手作桌（示例）",
+    area: "漕河泾公园",
+    members: 6,
+    capacity: 12,
+    host: "邻里组局人",
+    image: "",
+    color: "#DCE8CA",
+    icon: "gift",
+    condition:
+      "材料与场地待确认；饰品不遮挡视线、不占安全气囊区域，完成后驻车摆放。",
+    featured: true,
+  },
+  {
+    id: "cricket",
+    title: "周末板球入门局",
+    subtitle: "板球 · 先学会一起接球",
+    topic: "运动",
+    time: "12.13 10:00",
+    duration: "90 分钟",
+    place: "上海市 · 运动场地（组局示例，待确认）",
+    area: "上海市",
+    members: 5,
+    capacity: 10,
+    host: "运动组局人",
+    image: "",
+    color: "#DCE5FA",
+    icon: "sport",
+    condition:
+      "球场、器材与场地规则待核对；新手友好，不将公园认定为可打板球的场地。",
+    featured: true,
+  },
+  {
+    id: "padel",
+    title: "板式网球，约一场双打",
+    subtitle: "Padel · 新手也能找搭子",
+    topic: "运动",
+    time: "今天 18:30",
+    duration: "90 分钟",
+    place: "漕河泾公园周边 · 球场候选（示例）",
+    area: "漕河泾公园",
+    members: 2,
+    capacity: 4,
+    host: "运动组局人",
+    image: "",
+    color: "#E6DDF6",
+    icon: "sport",
+    condition:
+      "不是场地预约；场地、租拍与费用须发起人另行核对，不承诺附近已有开放球场。",
+    featured: true,
+  },
+  {
+    id: "pickle",
+    title: "皮克球新手友好局",
+    subtitle: "Pickleball · 先来一轮热身",
+    topic: "运动",
+    time: "今天 16:30",
+    duration: "60 分钟",
+    place: "漕河泾公园周边 · 运动空间候选（示例）",
+    area: "漕河泾公园",
+    members: 3,
+    capacity: 8,
+    host: "运动组局人",
+    image: "",
+    color: "#DCE8CA",
+    icon: "sport",
+    condition: "器材、场地与活动许可待确认；新手可先观摩，不要求已有水平。",
+    featured: true,
+  },
+  {
+    id: "gaming",
+    title: "王者荣耀，线下组个五排",
+    subtitle: "同城游戏 · 一起共创小战术",
+    topic: "游戏",
+    time: "今晚 19:30",
+    duration: "90 分钟",
+    place: "漕河泾公园周边 · 社区共享客厅（示例）",
+    area: "漕河泾公园",
+    members: 3,
+    capacity: 5,
+    host: "游戏组局人",
+    image: "",
+    color: "#DCE5FA",
+    icon: "game",
+    condition:
+      "仅成年线下同玩组局示例；公共地点需核对，账号和战绩自愿分享，不默认采集。",
+    featured: true,
   },
 ];
 export const preparation = [
@@ -175,6 +293,7 @@ export type DemoState = {
   intentTopic: string;
   duration: string;
   selected: string;
+  createdActivities: Activity[];
   registrations: string[];
   partySizes: Record<string, number>;
   prepared: string[];
@@ -234,12 +353,13 @@ export function initialState(): DemoState {
     vehicle: "parked",
     bound: false,
     resumeNeeded: false,
-    place: "湖畔公园",
+    place: "漕河泾公园",
     discoverable: false,
     mode: "安静参加",
     intentTopic: "音乐",
     duration: "45 分钟",
     selected: "music",
+    createdActivities: [],
     registrations: [],
     partySizes: {},
     prepared: [],
@@ -308,20 +428,35 @@ export type Action =
   | { type: "vehicle"; value: VehicleState }
   | { type: "resume" }
   | { type: "join"; id: string; party?: number }
+  | { type: "create-activity"; activity: Activity }
   | { type: "leave"; id: string }
   | { type: "prepare"; key: string }
   | { type: "redeem" }
   | { type: "reset" };
+export function allActivities(s: DemoState): Activity[] {
+  return [...s.createdActivities, ...activities];
+}
+export function getActivity(s: DemoState, id: string): Activity | undefined {
+  return allActivities(s).find(activity => activity.id === id);
+}
+export function getOptionalTask(id: string) {
+  return (
+    optionalTasks[id] ?? {
+      title: "确认一件大家愿意一起做的小事",
+      done: "已确认本次共同任务",
+      note: "公共场地与参与条件需核对，任务可跳过。",
+    }
+  );
+}
 export function currentRegistration(s: DemoState): Activity | undefined {
   return (
-    activities.find(
+    allActivities(s).find(
       x => x.id === s.selected && s.registrations.includes(x.id)
-    ) ??
-    s.registrations.map(id => activities.find(x => x.id === id)).find(Boolean)
+    ) ?? s.registrations.map(id => getActivity(s, id)).find(Boolean)
   );
 }
 export function canJoin(s: DemoState, id: string, party = 1): boolean {
-  const activity = activities.find(x => x.id === id);
+  const activity = getActivity(s, id);
   const count = Math.floor(party);
   return Boolean(
     activity &&
@@ -336,7 +471,7 @@ export function getCardReturnTarget(
   s: DemoState
 ): NonNullable<DemoState["cardReturn"]> {
   const origin = s.cardReturn ?? { page: "nearby" as const };
-  if (origin.activityId && !activities.some(x => x.id === origin.activityId))
+  if (origin.activityId && !getActivity(s, origin.activityId))
     return { page: "nearby" };
   if (
     origin.page === "together" &&
@@ -353,7 +488,9 @@ export function primaryPage(
   const source =
     page === "cardview" ? (state.cardReturn?.page ?? "nearby") : page;
   if (["culture", "cards", "credits"].includes(source)) return "culture";
-  if (["together", "detail", "intent", "connections"].includes(source))
+  if (
+    ["together", "detail", "intent", "connections", "create"].includes(source)
+  )
     return "together";
   return "nearby";
 }
@@ -379,6 +516,46 @@ export function reducer(s: DemoState, a: Action): DemoState {
     };
   if (a.type === "resume")
     return s.vehicle === "parked" ? { ...s, resumeNeeded: false } : s;
+  if (a.type === "create-activity") {
+    const activity = a.activity;
+    if (
+      locked(s, "phone") ||
+      !activity.id.startsWith("local-") ||
+      getActivity(s, activity.id) ||
+      !activity.title.trim() ||
+      !activity.time.trim() ||
+      !activity.place.trim() ||
+      !activity.condition.trim() ||
+      !Number.isInteger(activity.capacity) ||
+      activity.capacity < 2 ||
+      activity.capacity > 20 ||
+      !scopeContains(activity.area ?? activity.place, s.place)
+    )
+      return s;
+    const safe = {
+      ...activity,
+      title: activity.title.trim().slice(0, 60),
+      place: activity.place.trim().slice(0, 100),
+      condition: activity.condition.trim().slice(0, 200),
+      host: "本次组局人",
+      members: 0,
+    };
+    return {
+      ...s,
+      createdActivities: [safe, ...s.createdActivities],
+      selected: safe.id,
+      registrations: [...s.registrations, safe.id],
+      partySizes: { ...s.partySizes, [safe.id]: 1 },
+      messages: [
+        ...s.messages,
+        {
+          activityId: safe.id,
+          author: "本次组局人",
+          text: "先核对公共场地与参与条件，再一起出去玩。",
+        },
+      ],
+    };
+  }
   if (a.type === "patch") {
     const changingActivity = a.data.selected && a.data.selected !== s.selected;
     const changingPlace = a.data.place && a.data.place !== s.place;
@@ -398,7 +575,7 @@ export function reducer(s: DemoState, a: Action): DemoState {
             locationPublic: false,
             discoverable: false,
             selectedNearby:
-              a.data.place === "城市驿站" ? "snow-host" : "camp-host",
+              a.data.place === "上海市" ? "snow-host" : "camp-host",
           }
         : {}),
     };

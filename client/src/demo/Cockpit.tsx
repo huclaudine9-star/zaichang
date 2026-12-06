@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import {
   activities,
+  allActivities,
   locked,
   memberCount,
   currentRegistration,
@@ -31,6 +32,7 @@ import {
   type DemoProps,
   type Mode,
 } from "./model";
+import { scopeContains } from "./geo";
 import { Mark, TopicIcon } from "./Visuals";
 import { CarArtwork } from "./CardStudio";
 import { canSee } from "./cards";
@@ -46,6 +48,10 @@ const sections = [
   { id: "help", label: "互助", icon: HandHeart },
 ] as const;
 
+export function createCockpitReply(activityId: string, text: string) {
+  return { activityId, author: "我 · 预设回复", text };
+}
+
 export default function Cockpit({
   state,
   dispatch,
@@ -58,19 +64,19 @@ export default function Cockpit({
   const [batch, setBatch] = useState(0);
   const [reply, setReply] = useState("");
   const isLocked = locked(state, "cockpit");
+  const catalog = allActivities(state);
   const selected =
-    activities.find(activity => activity.id === state.selected) ??
-    activities[0];
+    catalog.find(activity => activity.id === state.selected) ?? activities[0];
   const pendingActivity =
     state.handoff?.to === "cockpit" && state.handoff.page === "detail"
-      ? activities.find(activity => activity.id === state.handoff?.activityId)
+      ? catalog.find(activity => activity.id === state.handoff?.activityId)
       : undefined;
-  const registrations = activities.filter(activity =>
+  const registrations = catalog.filter(activity =>
     state.registrations.includes(activity.id)
   );
   const mine = currentRegistration(state);
-  const nearby = activities.filter(activity =>
-    activity.place.startsWith(state.place)
+  const nearby = catalog.filter(activity =>
+    scopeContains(activity.area ?? activity.place, state.place)
   );
   const shown = nearby.length
     ? [
@@ -90,7 +96,7 @@ export default function Cockpit({
   useEffect(() => {
     setAgreed(false);
     setReply("");
-    if (activities.find(activity => activity.id === state.selected)?.complex)
+    if (catalog.find(activity => activity.id === state.selected)?.complex)
       setDetail(false);
   }, [state.selected]);
 
@@ -214,7 +220,13 @@ export default function Cockpit({
         aria-label={`${activity.title}，${activity.complex ? "接续手机详情" : "查看详情"}`}
       >
         <div className="cockpit-ticket-photo">
-          <img src={activity.image} alt="" />
+          {activity.image ? (
+            <img src={activity.image} alt="" />
+          ) : (
+            <div className="cockpit-topic-art" aria-hidden="true">
+              <TopicIcon name={activity.icon} size={36} />
+            </div>
+          )}
           <span className="cockpit-ticket-category">
             <TopicIcon name={activity.icon} size={14} />
             {activity.topic}
@@ -291,7 +303,7 @@ export default function Cockpit({
           <div className="cockpit-field">
             <h2>此刻感兴趣</h2>
             <div className="cockpit-options cockpit-topics">
-              {activities.map(activity => (
+              {catalog.map(activity => (
                 <button
                   key={activity.id}
                   className={`cockpit-choice ${state.intentTopic === activity.topic ? "cockpit-choice-active" : ""}`}
@@ -333,27 +345,18 @@ export default function Cockpit({
           <button
             className="cockpit-button cockpit-button-yellow"
             onClick={() => {
-              const index = activities.findIndex(
+              const chosen = catalog.find(
                 activity => activity.topic === state.intentTopic
               );
-              const chosen = activities[index];
               if (chosen) {
-                dispatch({
-                  type: "patch",
-                  data: { place: chosen.place.split(" · ")[0] },
-                });
-                setBatch(
-                  activities
-                    .filter(activity =>
-                      activity.place.startsWith(chosen.place.split(" · ")[0])
-                    )
-                    .findIndex(activity => activity.id === chosen.id)
-                );
+                openActivity(chosen);
+              } else {
+                setPhonePage("together");
+                notify("已接续到手机浏览附近活动。");
               }
-              setSection("nearby");
             }}
           >
-            看看附近活动
+            查看这类活动
             <ArrowRight size={18} />
           </button>
         </div>
@@ -377,8 +380,17 @@ export default function Cockpit({
         </button>
         <div className="cockpit-detail-grid">
           <div className="cockpit-detail-primary">
-            <div className="cockpit-detail-cover">
-              <img src={selected.image} alt="城市野餐活动场景示意" />
+            <div
+              className={`cockpit-detail-cover ${selected.image ? "" : "cockpit-topic-art"}`}
+            >
+              {selected.image ? (
+                <img
+                  src={selected.image}
+                  alt={`${selected.topic}活动场景示意`}
+                />
+              ) : (
+                <TopicIcon name={selected.icon} size={46} />
+              )}
               <span>
                 <TopicIcon name={selected.icon} size={16} />
                 {selected.subtitle}
@@ -546,11 +558,7 @@ export default function Cockpit({
                         data: {
                           messages: [
                             ...state.messages,
-                            {
-                              activityId: mine.id,
-                              author: `${state.nickname} · 预设回复`,
-                              text,
-                            },
+                            createCockpitReply(mine.id, text),
                           ],
                         },
                       });

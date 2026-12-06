@@ -16,6 +16,7 @@ import {
 } from "./model";
 import { getVisibleResources } from "./resource-catalog";
 import { requestAllowed } from "./nearby";
+import { scopeContains } from "./geo";
 
 const callbacks = {
   dispatch: () => {},
@@ -28,13 +29,13 @@ const renderPhone = (page: Page, state = initialState()) =>
   renderToStaticMarkup(<Phone state={state} phonePage={page} {...callbacks} />);
 
 describe("资源直达与三个主栏目", () => {
-  it("三个底部按钮分别是实际帮助、结伴做事与文化表达", () => {
+  it("三个底部按钮分别是实际帮助、一起出去玩与文化表达", () => {
     for (const page of ["nearby", "together", "culture"] as const) {
       const html = renderPhone(page);
       const nav =
         html.match(/<nav class="phone-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
       expect(nav.match(/<button/g)).toHaveLength(3);
-      for (const label of ["实际帮助", "结伴做事", "文化表达"])
+      for (const label of ["实际帮助", "一起出去玩", "文化表达"])
         expect(nav).toContain(label);
       expect(nav).toContain('aria-current="page"');
     }
@@ -64,12 +65,12 @@ describe("资源直达与三个主栏目", () => {
     expect(html).toContain("资源核对与取送说明");
   });
   it("资源目录与当前场所、公开车卡和独立联系许可一致", () => {
-    for (const place of ["湖畔公园", "城市驿站"]) {
+    for (const place of ["漕河泾公园", "上海市"]) {
       const state = { ...initialState(), place };
       const resources = getVisibleResources(state);
       expect(resources.length).toBeGreaterThan(0);
       for (const resource of resources) {
-        expect(resource.place).toBe(place);
+        expect(scopeContains(resource.place, place)).toBe(true);
         expect(requestAllowed(state, resource.target, "resource")).toBe(true);
       }
     }
@@ -109,7 +110,10 @@ describe("资源直达与三个主栏目", () => {
     const html = renderToStaticMarkup(
       <TogetherExplore state={state} {...callbacks} />
     );
-    for (const activity of activities) expect(html).toContain(activity.title);
+    for (const activity of activities.filter(item =>
+      scopeContains(item.area ?? item.place, state.place)
+    ))
+      expect(html).toContain(activity.title);
     expect(renderPhone("together")).not.toContain("你的下一次相遇，还没开始");
     expect(state.registrations).toEqual([]);
     expect(state.contact).toBe("none");
@@ -117,7 +121,7 @@ describe("资源直达与三个主栏目", () => {
   it("已有报名仍可浏览更多邀请，而个人事项有次级入口", () => {
     const state = { ...initialState(), registrations: ["music"] };
     const html = renderPhone("together", state);
-    expect(html).toContain("我的结伴");
+    expect(html).toContain("我的活动");
     expect(html).toContain("找搭子");
     expect(html).toContain("我的准备");
   });

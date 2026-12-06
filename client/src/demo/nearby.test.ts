@@ -8,13 +8,25 @@ describe("回到附近的独立互动", () => {
     expect(parkingCards(s).map(x => x.card.id)).toEqual([
       "camp-host",
       "family-host",
+      "park-volunteer",
+      "park-medical",
+      "park-service",
     ]);
     expect(
       parkingCards({ ...s, myCarConfirmed: true }).map(x => x.card.id)
     ).toContain("self");
-    expect(
-      parkingCards({ ...s, place: "城市驿站" }).map(x => x.card.id)
-    ).toEqual(["snow-host"]);
+    expect(parkingCards({ ...s, place: "上海市" }).map(x => x.card.id)).toEqual(
+      [
+        "camp-host",
+        "family-host",
+        "snow-host",
+        "park-volunteer",
+        "park-medical",
+        "park-service",
+        "xuhui-host",
+        "pudong-host",
+      ]
+    );
     expect(requestAllowed(s, "dog-host", "move")).toBe(false);
   });
   it("欣赏不造积分或成为联系人，重复操作幂等", () => {
@@ -329,7 +341,7 @@ describe("回到附近的独立互动", () => {
     };
     const changed = reducer(old, {
       type: "patch",
-      data: { place: "城市驿站" },
+      data: { place: "上海市" },
     });
     expect(changed.myCarConfirmed).toBe(false);
     expect(changed.locationPublic).toBe(false);
