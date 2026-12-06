@@ -129,9 +129,9 @@ describe("驻车收屏边界", () => {
       expect(locked(state, "cockpit")).toBe(true);
       expect(locked(state, "phone")).toBe(true);
       expect(render(state, "nearby", "cockpit")).not.toContain(
-        "留一点时间给附近"
+        "回到附近，先从自己开始。"
       );
-      expect(render(state)).not.toContain("一些小邀请");
+      expect(render(state)).not.toContain("回到附近");
       state = reducer(state, { type: "patch", data: { discoverable: true } });
       expect(state.discoverable).toBe(false);
     });
@@ -150,7 +150,7 @@ describe("驻车收屏边界", () => {
       value: "driving",
     });
     expect(locked(state, "phone")).toBe(false);
-    expect(render(state)).toContain("一些小邀请");
+    expect(render(state)).toContain("回到附近");
   });
   it("重置回到私有、未报名、未导航的展示初态", () => {
     const state = reducer(

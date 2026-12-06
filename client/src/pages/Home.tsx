@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   X,
   CircleHelp,
+  ScanLine,
 } from "lucide-react";
 import {
   initialState,
@@ -24,14 +25,19 @@ import {
 } from "../demo/model";
 import Phone from "../demo/Phone";
 import Cockpit from "../demo/Cockpit";
+import HUD from "../demo/HUD";
+import "../demo/three-screen.css";
 import { Mark } from "../demo/Visuals";
 import "../demo/cockpit.css";
 
 export default function Home() {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
-  const [view, setView] = useState<"phone" | "cockpit" | "both">("phone");
-  const [phonePage, setPhonePageRaw] = useState<Page>("cards");
+  const [view, setView] = useState<"phone" | "cockpit" | "hud" | "both">(
+    "phone"
+  );
+  const [phonePage, setPhonePageRaw] = useState<Page>("nearby");
   const setPhonePage = (page: Page) => {
+    if (view === "hud" || view === "cockpit") setView("both");
     if (page === "together") {
       const activity = currentRegistration(state);
       if (activity)
@@ -48,7 +54,7 @@ export default function Home() {
   };
   const props = { state, dispatch, notify, phonePage, setPhonePage };
   const scenarios: [string, Page, string][] = [
-    ["01", "nearby", "看看附近的小邀请"],
+    ["01", "nearby", "停车场里的授权车卡"],
     ["02", "intent", "找到自己的参加节奏"],
     ["03", "detail", "核对条件，确认参加"],
     ["04", "together", "做件小事，慢慢熟悉"],
@@ -70,7 +76,7 @@ export default function Home() {
         <Mark />
         <span className="studio-divider" />
         <span className="studio-project">
-          双端体验样本 <span>INTERACTIVE PROTOTYPE / 01</span>
+          三屏体验样本 <span>REAL WORLD FIRST / 02</span>
         </span>
         <div className="studio-header-right">
           <span className="demo-badge">
@@ -102,15 +108,16 @@ export default function Home() {
         <div className="studio-heading">
           <div>
             <span className="eyebrow">LESS PRESSURE. MORE NEARBY.</span>
-            <h1>从「附近」，到「一起」。</h1>
-            <p>手机，让关系自然延续。中控，让驻车时的相遇更轻一点。</p>
+            <h1>回到附近，让相遇有个开始。</h1>
+            <p>手机看见附近，中控表达此刻，HUD把数字轻轻放回现实。</p>
           </div>
           <div className="view-switch" aria-label="显示模式">
             {(
               [
                 ["phone", "手机 App", Smartphone],
                 ["cockpit", "中控屏", Monitor],
-                ["both", "双端对照", LayoutPanelLeft],
+                ["hud", "HUD", ScanLine],
+                ["both", "三屏对照", LayoutPanelLeft],
               ] as const
             ).map(([v, t, I]) => (
               <button
@@ -165,18 +172,33 @@ export default function Home() {
               </span>
               <span>
                 {view === "phone"
-                  ? "手机 · 完整个人体验"
+                  ? "手机 · 停车场发现与现场操作"
                   : view === "cockpit"
-                    ? "中控 · 驻车白名单"
-                    : "同一对象 · 两种交互密度"}
+                    ? "中控 · 本车状态与请求处理"
+                    : view === "hud"
+                      ? "HUD · 现实优先的分层概念"
+                      : "同一附近 · 三种交互密度"}
               </span>
             </div>
             <div className="devices-area">
-              {view !== "cockpit" && (
+              {(view === "hud" || view === "both") && (
+                <div className="hud-column">
+                  <div className="phone-caption">
+                    <span>03 / REALITY FIRST</span>
+                    <b>数字轻一点，附近真一点。</b>
+                  </div>
+                  <HUD key={sessionKey} {...props} />
+                  <span className="device-footnote">
+                    CONCEPT HUD · 非真实配准或车端
+                  </span>
+                </div>
+              )}
+
+              {(view === "phone" || view === "both") && (
                 <div className="phone-column">
                   <div className="phone-caption">
                     <span>01 / PERSONAL</span>
-                    <b>把自己的节奏，带到附近。</b>
+                    <b>从眼前的车，到愿意聊的人。</b>
                   </div>
                   <Phone key={sessionKey} {...props} />
                   <span className="device-footnote">
@@ -184,17 +206,17 @@ export default function Home() {
                   </span>
                 </div>
               )}
-              {view !== "phone" && (
+              {(view === "cockpit" || view === "both") && (
                 <div className="cockpit-column">
                   <div className="phone-caption">
                     <span>02 / IN THE CAR</span>
-                    <b>停下来，才打开另一种附近。</b>
+                    <b>先表达自己，再处理一件事。</b>
                   </div>
                   <Cockpit key={sessionKey} {...props} />
                   <div className="cockpit-notes">
                     <span>
                       <ShieldCheck size={15} />
-                      中控不展示完整私信、联系人和积分
+                      不镜像完整人卡；接收人明确切换
                     </span>
                     <span>
                       <Smartphone size={15} />
@@ -205,7 +227,7 @@ export default function Home() {
               )}
               {view === "phone" && (
                 <div className="stage-story">
-                  <div className="story-index">01 — 09 / CARD STUDIO</div>
+                  <div className="story-index">REAL WORLD FIRST / NEARBY</div>
                   <h2>
                     不是寻找
                     <br />
@@ -222,10 +244,10 @@ export default function Home() {
                     <br />
                     一段牵绳散步。
                     <br />
-                    先一起做点什么，再决定聊不聊。
+                    欣赏、交流或帮一件小事，不必先成为好友。
                   </p>
                   <button onClick={() => setView("both")}>
-                    看看中控如何接续 <ArrowUpRight size={19} />
+                    看看三屏如何分工 <ArrowUpRight size={19} />
                   </button>
                   <div className="story-ticket">
                     <span>YOUR PACE, YOUR PLACE</span>
@@ -299,10 +321,10 @@ export default function Home() {
           </button>
           <h3>这个 Demo 怎么看？</h3>
           <p>
-            切换手机、中控或双端对照。点击活动确认报名，再到「一起」勾选准备项；两端共享本地状态。
+            切换手机、中控、HUD或三屏对照。手机从授权车卡开始，活动保留为次级入口；三屏共用本地状态，不共用全部权限。
           </p>
           <p>
-            模拟驾驶时中控收屏；开启「绑定驾驶者手机」后手机也受限。重新驻车后点击主动继续。
+            手机提交请求后，中控「本车中心→请求处理」选择对应示例接收人演练处理。HUD用专注/附近/驻车增强三档；不是BMW原版五档。
           </p>
           <p>
             二维码不发送通知，导航仅模拟回执，AED

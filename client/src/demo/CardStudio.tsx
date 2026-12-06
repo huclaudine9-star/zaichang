@@ -41,6 +41,7 @@ import {
   type CardKind,
 } from "./cards";
 import { CarVisual } from "./Visuals";
+import CarActions from "./CarActions";
 import "./cards.css";
 
 type CardProps = Pick<DemoProps, "state" | "dispatch" | "notify">;
@@ -1042,10 +1043,10 @@ export function CardViewer({
           <ArrowRight size={14} aria-hidden="true" />
         </button>
       )}
-      {requestAllowed && (
-        <RequestPanel
+      {kind === "car" && visible && (
+        <CarActions
           key={card.id}
-          card={card}
+          cardId={card.id}
           state={state}
           dispatch={dispatch}
           notify={notify}

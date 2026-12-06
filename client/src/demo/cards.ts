@@ -253,6 +253,8 @@ export function hasCardMembership(
 export function isOwnDiscoverable(state: DemoState): boolean {
   return (
     state.discoverable &&
+    state.myCarConfirmed &&
+    state.locationPublic &&
     state.carVisibility === "授权公开" &&
     state.vehicle === "parked" &&
     !state.resumeNeeded

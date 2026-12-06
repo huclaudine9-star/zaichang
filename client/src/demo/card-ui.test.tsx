@@ -104,7 +104,15 @@ describe("卡片读者视角与展示入口", () => {
     );
     expect(hidden).not.toContain("OWN_GALLERY_TEST");
     const shown = renderToStaticMarkup(
-      <CardGallery state={{ ...state, discoverable: true }} {...callbacks} />
+      <CardGallery
+        state={{
+          ...state,
+          discoverable: true,
+          myCarConfirmed: true,
+          locationPublic: true,
+        }}
+        {...callbacks}
+      />
     );
     expect(shown).toContain("OWN_GALLERY_TEST");
   });

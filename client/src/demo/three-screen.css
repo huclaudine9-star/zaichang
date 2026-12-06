@@ -1,0 +1,132 @@
+.demo-shell .hud-column {
+  width: 100%;
+  max-width: 1280px;
+  min-width: 0;
+}
+.demo-shell .hud-column > .phone-caption {
+  justify-content: space-between;
+}
+.demo-shell.view-hud .scenario-rail {
+  display: none;
+}
+.demo-shell.view-hud .workspace {
+  grid-template-columns: 1fr;
+}
+.demo-shell.view-hud .devices-area {
+  padding: 28px 32px;
+  align-items: stretch;
+}
+.demo-shell.view-both .devices-area {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  align-items: start;
+  gap: 25px;
+  padding: 25px;
+}
+.demo-shell.view-both .phone-column {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  min-width: 0;
+}
+.demo-shell.view-both .hud-column {
+  grid-column: 2;
+  grid-row: 1;
+}
+.demo-shell.view-both .cockpit-column {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+}
+.demo-shell.view-both .phone-device {
+  width: 100%;
+  max-width: 340px;
+}
+.demo-shell.view-both .cockpit {
+  max-width: none;
+}
+.demo-shell.view-both .cockpit-notes {
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: start;
+}
+.demo-shell .view-switch {
+  flex-wrap: wrap;
+}
+.demo-shell.view-both .phone-caption {
+  font-size: 10px;
+}
+.demo-shell.view-both .phone-caption > b {
+  font-size: 11px;
+}
+@media (max-width: 1100px) {
+  .demo-shell.view-both .devices-area {
+    grid-template-columns: minmax(260px, 310px) minmax(0, 1fr);
+    gap: 20px;
+    padding: 22px;
+  }
+  .demo-shell.view-both .scenario-rail {
+    display: none;
+  }
+  .demo-shell.view-both .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .demo-shell.view-both .devices-area {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 22px 16px;
+    gap: 30px;
+  }
+  .demo-shell.view-both .phone-column {
+    align-self: center;
+    width: min(100%, 344px);
+  }
+  .demo-shell.view-both .phone-device {
+    width: 100%;
+    max-width: 344px;
+  }
+  .demo-shell.view-both .hud-column,
+  .demo-shell.view-both .cockpit-column {
+    width: 100%;
+    min-width: 0;
+  }
+  .demo-shell.view-hud .devices-area {
+    padding: 20px 14px;
+  }
+  .demo-shell .hud-column > .phone-caption {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+}
+@media (max-width: 570px) {
+  .demo-shell .view-switch > button {
+    padding: 10px 9px;
+    font-size: 11px;
+    gap: 6px;
+    min-width: 0;
+  }
+  .demo-shell .view-switch > button > svg {
+    width: 15px;
+    height: 15px;
+  }
+  .demo-shell.view-both .devices-area {
+    padding: 19px 12px;
+  }
+  .demo-shell.view-hud .devices-area {
+    padding: 16px 10px;
+  }
+  .demo-shell .stage-topline {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .demo-shell .hud-column > .phone-caption {
+    font-size: 9px;
+  }
+  .demo-shell .hud-column > .phone-caption > b {
+    font-size: 11px;
+  }
+}

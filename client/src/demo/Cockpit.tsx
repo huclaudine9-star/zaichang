@@ -34,11 +34,12 @@ import {
 import { Mark, TopicIcon } from "./Visuals";
 import { CarArtwork } from "./CardStudio";
 import { canSee } from "./cards";
+import CockpitCenter from "./CockpitCenter";
 import "./cockpit.css";
 
 type CockpitSection = "nearby" | "intent" | "mine" | "tools" | "help";
 const sections = [
-  { id: "nearby", label: "附近", icon: Compass },
+  { id: "nearby", label: "本车中心", icon: Radio },
   { id: "intent", label: "本次意图", icon: Sparkles },
   { id: "mine", label: "我的活动", icon: Ticket },
   { id: "tools", label: "车卡工具", icon: Radio },
@@ -60,6 +61,10 @@ export default function Cockpit({
   const selected =
     activities.find(activity => activity.id === state.selected) ??
     activities[0];
+  const pendingActivity =
+    state.handoff?.to === "cockpit" && state.handoff.page === "detail"
+      ? activities.find(activity => activity.id === state.handoff?.activityId)
+      : undefined;
   const registrations = activities.filter(activity =>
     state.registrations.includes(activity.id)
   );
@@ -246,74 +251,12 @@ export default function Cockpit({
 
   function renderNearby() {
     return (
-      <div className="cockpit-nearby">
-        <div className="cockpit-hero">
-          <div>
-            <span className="cockpit-eyebrow">A LITTLE TIME, TOGETHER</span>
-            <h1>
-              下午好，{state.nickname}。<span>不赶路，先在场。</span>
-            </h1>
-            <p>
-              <MapPin size={15} />
-              {state.place} · 公共场所示例
-              <span className="cockpit-dot" />
-              浏览不会公开你的在场
-            </p>
-          </div>
-          <span className="cockpit-hero-art" aria-hidden="true">
-            <Waves size={45} />
-            <span>
-              慢一点
-              <br />
-              也很好
-            </span>
-          </span>
-        </div>
-        {state.handoff?.to === "cockpit" && (
-          <button
-            className="cockpit-intent-strip"
-            onClick={() => {
-              const target = activities.find(
-                x => x.id === state.handoff?.activityId
-              );
-              if (target) openActivity(target);
-            }}
-          >
-            <span>
-              <Smartphone size={17} />
-              手机待办
-            </span>
-            <strong>{state.handoff.label}</strong>
-            <ChevronRight size={18} />
-          </button>
-        )}
-        <button
-          className="cockpit-intent-strip"
-          onClick={() => setSection("intent")}
-        >
-          <span>
-            <Sparkles size={17} />
-            本次意图
-          </span>
-          <strong>
-            {state.intentTopic} · {state.duration} · {state.mode}
-          </strong>
-          <ChevronRight size={18} />
-        </button>
-        <div className="cockpit-section-row">
-          <h2>留一点时间给附近</h2>
-          <button
-            className="cockpit-text-button"
-            onClick={() => setBatch(value => value + 1)}
-          >
-            换一组
-            <ArrowRight size={15} />
-          </button>
-        </div>
-        <div className="cockpit-tickets">
-          {shown.map(activity => renderActivityTicket({ activity }))}
-        </div>
-      </div>
+      <CockpitCenter
+        state={state}
+        dispatch={dispatch}
+        notify={notify}
+        setPhonePage={setPhonePage}
+      />
     );
   }
 
@@ -885,7 +828,7 @@ export default function Cockpit({
           </h1>
           <p>
             {state.vehicle === "parked"
-              ? "活动页面仍保持收起，主动继续后再显示。"
+              ? "状态与请求页面仍收起，主动继续后再显示。"
               : "在场已收起人物与活动信息，驻车后可手动接续。"}
           </p>
           {state.vehicle === "parked" ? (
@@ -930,6 +873,43 @@ export default function Cockpit({
             </span>
           </nav>
           <main className="cockpit-main">
+            {pendingActivity && (
+              <aside
+                className="cockpit-handoff"
+                aria-label="手机发来的活动待办"
+              >
+                <div>
+                  <span>手机活动待办 · 本地接续</span>
+                  <h3>{pendingActivity.title}</h3>
+                  <p>
+                    仅保存公共活动，不会新增报名、自动提交目的地或启动导航。
+                  </p>
+                </div>
+                <div className="cockpit-handoff-actions">
+                  <button
+                    className="cockpit-button cockpit-button-blue"
+                    onClick={() => {
+                      if (isLocked) return;
+                      dispatch({ type: "patch", data: { handoff: null } });
+                      setSection("nearby");
+                      openActivity(pendingActivity);
+                    }}
+                  >
+                    打开活动待办 <ArrowRight size={16} />
+                  </button>
+                  <button
+                    className="cockpit-button cockpit-button-outline"
+                    onClick={() => {
+                      if (isLocked) return;
+                      dispatch({ type: "patch", data: { handoff: null } });
+                      notify("已移除中控活动待办，没有取消或新增报名。");
+                    }}
+                  >
+                    移除待办
+                  </button>
+                </div>
+              </aside>
+            )}
             {detail && !selected.complex
               ? renderDetail()
               : section === "nearby"

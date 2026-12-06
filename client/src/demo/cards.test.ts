@@ -54,6 +54,8 @@ describe("独立卡片内容与隐私", () => {
         ...initial,
         carVisibility: "授权公开",
         discoverable: true,
+        myCarConfirmed: true,
+        locationPublic: true,
       })
     ).toBe(true);
     expect(
@@ -61,6 +63,8 @@ describe("独立卡片内容与隐私", () => {
         ...initial,
         carVisibility: "授权公开",
         discoverable: true,
+        myCarConfirmed: true,
+        locationPublic: true,
         vehicle: "driving",
       })
     ).toBe(false);

@@ -46,7 +46,9 @@ import {
   type Activity,
 } from "./model";
 import { Mark, TopicIcon } from "./Visuals";
-import CardStudio, { CardGallery, CardViewer } from "./CardStudio";
+import CardStudio, { CardViewer } from "./CardStudio";
+import NearbyParking, { AEDPanel } from "./NearbyParking";
+import { getSpot } from "./nearby";
 import CardLinks from "./CardLinks";
 import { type Audience, type CardKind } from "./cards";
 import "./card-links.css";
@@ -191,151 +193,15 @@ export default function Phone({
       );
     if (page === "nearby")
       return (
-        <>
-          <div className="phone-home-top">
-            <Mark small />
-            <button
-              className="icon-btn"
-              aria-label="查看演示通知"
-              onClick={() => setSheet("notice")}
-            >
-              <Bell size={20} />
-              <i className="notification-dot" />
-            </button>
-          </div>
-          <button className="place-selector" onClick={() => setSheet("place")}>
-            <MapPin size={15} />
-            <span>{s.place}</span>
-            <ChevronDown size={13} />
-            <small>示例场所</small>
-          </button>
-          <div className="home-intro">
-            <div>
-              <span className="eyebrow">GOOD TO BE HERE</span>
-              <h1>
-                附近，
-                <br />
-                有点好事发生。
-              </h1>
-            </div>
-            <span className="sun-mark" aria-hidden="true">
-              ✳
-            </span>
-          </div>
-          <button className="intent-banner" onClick={() => go("intent")}>
-            <span className="intent-orb">
-              <Sparkles size={20} />
-            </span>
-            <span>
-              <b>这会儿，想做点什么？</b>
-              <small>从一件小事开始，不急着认识谁</small>
-            </span>
-            <ArrowUpRight size={21} />
-          </button>
-          <CardGallery
-            state={s}
-            dispatch={d}
-            notify={notify}
-            onView={openCard}
-          />
-          <div className="section-title">
-            <h2>
-              一些小邀请<span> / SMALL PLANS</span>
-            </h2>
-            <button className="text-button" onClick={() => setSheet("create")}>
-              <Plus size={16} />
-              发起
-            </button>
-          </div>
-          <div className="filters">
-            {["全部", "音乐", "旅行", "狗狗", "亲子", "露营"].map(t => (
-              <button
-                key={t}
-                onClick={() => setFilter(t)}
-                className={filter === t ? "active" : ""}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-          <div className="activity-list">
-            {activities
-              .filter(
-                x =>
-                  (filter === "全部" || filter === x.topic) &&
-                  x.place.startsWith(s.place)
-              )
-              .map((act, i) => (
-                <button
-                  className="activity-ticket"
-                  onClick={() => open(act)}
-                  key={act.id}
-                >
-                  <div className="activity-image">
-                    <img
-                      src={act.image}
-                      alt={`${act.topic}活动摄影示意，非真实场所`}
-                    />
-                    <span className="photo-label">摄影示意</span>
-                    <span className="image-topic">
-                      <TopicIcon name={act.icon} size={13} />
-                      {act.subtitle}
-                    </span>
-                  </div>
-                  <div className="activity-copy">
-                    <div className="activity-meta">
-                      <span>
-                        {act.time} · {act.duration}
-                      </span>
-                      <ArrowUpRight size={17} />
-                    </div>
-                    <h3>{act.title}</h3>
-                    <div className="ticket-bottom">
-                      <span className="avatar-stack">
-                        <i>岚</i>
-                        <i>北</i>
-                        <i>屿</i>
-                      </span>
-                      <span>
-                        {memberCount(s, act)}/{act.capacity} 人 · 欢迎新朋友
-                      </span>
-                      <span className="soft-tag">可安静参加</span>
-                    </div>
-                  </div>
-                </button>
-              ))}
-            {!activities.some(
-              x =>
-                (filter === "全部" || filter === x.topic) &&
-                x.place.startsWith(s.place)
-            ) && (
-              <div className="empty-state">
-                <Leaf size={28} />
-                <h3>这会儿，没有合适的活动</h3>
-                <p>不用勉强成队，可以换个主题或自己做一件小事。</p>
-                <button className="secondary" onClick={() => setFilter("全部")}>
-                  看看其他邀请
-                </button>
-              </div>
-            )}
-          </div>
-          <div className="utility-strip">
-            <button onClick={() => go("tools")}>
-              <QrCode size={21} />
-              <b>挪车小工具</b>
-              <ArrowUpRight size={15} />
-            </button>
-            <button onClick={() => go("help")}>
-              <HandHeart size={21} />
-              <b>附近互助</b>
-              <ArrowUpRight size={15} />
-            </button>
-          </div>
-          <p className="privacy-note">
-            <ShieldCheck size={12} />
-            你正在浏览，没有公开本人在场
-          </p>
-        </>
+        <NearbyParking
+          state={s}
+          dispatch={d}
+          notify={notify}
+          phonePage={page}
+          setPhonePage={go}
+          onView={openCard}
+          onActivity={open}
+        />
       );
     if (page === "intent")
       return (
@@ -897,7 +763,7 @@ export default function Phone({
             </div>
             <button
               className="primary"
-              disabled={s.redeemed}
+              disabled={s.redeemed || s.credits < 3}
               onClick={() => {
                 d({ type: "redeem" });
                 notify("已兑换演示数字装饰 · 仅扣一次");
@@ -927,10 +793,23 @@ export default function Phone({
               <b>− 3</b>
             </div>
           )}
+          {s.creditGifts.map(gift => (
+            <div className="ledger-row" key={gift.id}>
+              <Heart size={18} />
+              <div>
+                <b>
+                  赠给{getSpot(s, gift.target)?.card.carAlias || "授权车卡"}
+                </b>
+                <small>{gift.reason} · 本地已记账</small>
+              </div>
+              <b>− {gift.amount}</b>
+            </div>
+          ))}
           <div className="yellow-note">
             <ShieldCheck size={20} />
             <p>
-              正式规则：同一已结束活动双方自愿感谢；用户对滚动30天一次，双方各1点、每日最多5点。本页仅展示，不模拟奖励安全评分。
+              本轮演示规则：可直接向授权车卡赠送1
+              credit，每张卡本次最多一次；从本人余额扣除并记给接收人。点赞不生成积分，不购买回应、联系方式或资源优先级。
             </p>
           </div>
         </>
@@ -1026,47 +905,8 @@ export default function Phone({
     if (page === "help")
       return (
         <>
-          {header("附近互助")}
-          <div className="help-intro">
-            <HandHeart size={30} />
-            <h1>
-              需要时，
-              <br />
-              入口就在这里。
-            </h1>
-            <p>无需好友、积分或安装完整 App。</p>
-          </div>
-          <div className="resource-warning">
-            <ShieldCheck size={19} />
-            <b>演示资料 · 不用于真实急救</b>
-            <p>没有接入实时资源或 120 调度。</p>
-          </div>
-          <div className="resource-card">
-            <span className="resource-cross">+</span>
-            <div>
-              <Badge>公共固定 AED · 演示</Badge>
-              <h3>游客服务中心 · 一层大厅</h3>
-              <p>具体入口、开放时段、管理方与核对时间的展示样式。</p>
-              <small>来源：合成示例　/　可及性：未知</small>
-            </div>
-          </div>
-          <div className="resource-card">
-            <Car size={26} />
-            <div>
-              <Badge>本人车载设备</Badge>
-              <h3>登记与维护样式</h3>
-              <p>仅演练，真实对外请求和交付默认关闭。</p>
-            </div>
-          </div>
-          <button
-            className="primary wide"
-            onClick={() => notify("系统拨号入口样式演示，不拨打真实电话")}
-          >
-            120 系统拨号入口样式
-          </button>
-          <p className="privacy-note">
-            实际紧急情况请直接联系当地急救服务，不等待本 Demo。
-          </p>
+          {header("AED与附近资源 · 演练")}
+          <AEDPanel state={s} dispatch={d} notify={notify} />
         </>
       );
   };

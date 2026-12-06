@@ -1,4 +1,12 @@
 import type { Dispatch } from "react";
+import {
+  reduceNearAction,
+  type NearAction,
+  type NearRequest,
+  type CreditGift,
+  type Presence,
+  type ResourceState,
+} from "./nearby";
 
 export type VehicleState = "parked" | "driving" | "unknown" | "takeover";
 export type Page =
@@ -197,6 +205,24 @@ export type DemoState = {
   cardReturn: { page: Exclude<Page, "cardview">; activityId?: string } | null;
   savedCars: string[];
   cardRequests: Record<string, string>;
+  selectedNearby: string;
+  myCarConfirmed: boolean;
+  driverId: "self" | "guest";
+  toolReceiver: "self" | "guest";
+  resourceHolder: "self" | "guest";
+  inboxAs: string;
+  nearbyPresence: Presence;
+  presencePublic: boolean;
+  locationPublic: boolean;
+  chatOptIn: boolean;
+  toolsOptIn: boolean;
+  resourceOptIn: boolean;
+  resourceState: ResourceState;
+  likedCars: string[];
+  creditGifts: CreditGift[];
+  receivedCredits: Record<string, number>;
+  nearRequests: NearRequest[];
+  hudLayer: 1 | 2 | 3;
 };
 export function initialState(): DemoState {
   return {
@@ -255,9 +281,28 @@ export function initialState(): DemoState {
     cardReturn: null,
     savedCars: [],
     cardRequests: {},
+    selectedNearby: "camp-host",
+    myCarConfirmed: false,
+    driverId: "self",
+    toolReceiver: "self",
+    resourceHolder: "self",
+    inboxAs: "self",
+    nearbyPresence: "安静在场",
+    presencePublic: false,
+    locationPublic: false,
+    chatOptIn: false,
+    toolsOptIn: false,
+    resourceOptIn: false,
+    resourceState: "未开放",
+    likedCars: [],
+    creditGifts: [],
+    receivedCredits: {},
+    nearRequests: [],
+    hudLayer: 2,
   };
 }
 export type Action =
+  | NearAction
   | { type: "patch"; data: Partial<DemoState> }
   | { type: "vehicle"; value: VehicleState }
   | { type: "resume" }
@@ -301,6 +346,8 @@ export function getCardReturnTarget(
   return origin;
 }
 export function reducer(s: DemoState, a: Action): DemoState {
+  if (a.type === "driver" || a.type.startsWith("near-"))
+    return reduceNearAction(s, a as NearAction);
   if (a.type === "reset") return initialState();
   if (a.type === "vehicle")
     return {
@@ -313,6 +360,7 @@ export function reducer(s: DemoState, a: Action): DemoState {
     return s.vehicle === "parked" ? { ...s, resumeNeeded: false } : s;
   if (a.type === "patch") {
     const changingActivity = a.data.selected && a.data.selected !== s.selected;
+    const changingPlace = a.data.place && a.data.place !== s.place;
     const next = {
       ...s,
       ...(changingActivity
@@ -323,6 +371,15 @@ export function reducer(s: DemoState, a: Action): DemoState {
           }
         : {}),
       ...a.data,
+      ...(changingPlace
+        ? {
+            myCarConfirmed: false,
+            locationPublic: false,
+            discoverable: false,
+            selectedNearby:
+              a.data.place === "城市驿站" ? "snow-host" : "camp-host",
+          }
+        : {}),
     };
     if (next.vehicle !== "parked" || next.resumeNeeded)
       next.discoverable = false;
