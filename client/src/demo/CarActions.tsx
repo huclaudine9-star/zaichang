@@ -26,6 +26,7 @@ export type CarActionsProps = Pick<
   "state" | "dispatch" | "notify"
 > & {
   cardId: string;
+  resourceName?: string;
 };
 const kindLabel: Record<NearRequest["kind"], string> = {
   chat: "联系请求",
@@ -39,20 +40,27 @@ export default function CarActions({
   dispatch,
   notify,
   cardId,
+  resourceName,
 }: CarActionsProps) {
-  const [panel, setPanel] = useState<NearRequest["kind"] | "gift" | null>(null);
-  const [topic, setTopic] = useState("");
+  const [panel, setPanel] = useState<NearRequest["kind"] | "gift" | null>(
+    resourceName ? "resource" : null
+  );
+  const [topic, setTopic] = useState(
+    resourceName ? `请核对${resourceName}的当前状况、数量与取送方式` : ""
+  );
   const [reason, setReason] = useState("");
   const [consent, setConsent] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const id = useId();
   useEffect(() => {
-    setPanel(null);
-    setTopic("");
+    setPanel(resourceName ? "resource" : null);
+    setTopic(
+      resourceName ? `请核对${resourceName}的当前状况、数量与取送方式` : ""
+    );
     setReason("");
     setConsent(false);
     setDrafts({});
-  }, [cardId, state.vehicle, state.bound, state.resumeNeeded]);
+  }, [cardId, resourceName, state.vehicle, state.bound, state.resumeNeeded]);
 
   const spot = getSpot(state, cardId);
   const own = cardId === "self";
@@ -60,16 +68,7 @@ export default function CarActions({
   // Validate before rendering names, prompts, transaction records or controls.
   if (!spot || !cardScope || !canSee(cardScope, own ? "self" : "nearby", false))
     return null;
-  if (own)
-    return (
-      <section
-        className="nbr nbr-actions nbr-own-actions"
-        aria-label="本人车卡动作边界"
-      >
-        <LockKeyhole size={15} aria-hidden="true" />
-        <p>本人预览 · 仅自己。不能向自己的车卡发请求或赠点。</p>
-      </section>
-    );
+  if (own) return null;
 
   const disabled = locked(state, "phone");
   const liked = state.likedCars.includes(cardId);
@@ -113,8 +112,7 @@ export default function CarActions({
       aria-label={`${targetLabel}的独立互动动作`}
     >
       <div className="nbr-section-heading">
-        <h3>欣赏，或从一件小事开始</h3>
-        <span className="nbr-stamp">本地演练</span>
+        <h3>点个赞，或一起做点什么</h3>
       </div>
       <div className="nbr-action-row">
         <button
@@ -129,7 +127,7 @@ export default function CarActions({
             fill={liked ? "currentColor" : "none"}
             aria-hidden="true"
           />
-          {liked ? "已欣赏" : "欣赏作品"}
+          {liked ? "已点赞" : "点赞"}
         </button>
         <button
           type="button"
@@ -143,7 +141,7 @@ export default function CarActions({
         </button>
       </div>
       <p className="nbr-note">
-        欣赏不建联、不产生积分。credit 非现金，不换取联系或资源优先权。
+        点个赞就好，不会自动加好友；credits 不购买回应或资源优先。
       </p>
       {gift && (
         <div className="nbr-ledger" role="status">
@@ -206,7 +204,7 @@ export default function CarActions({
               value={reason}
               maxLength={80}
               rows={2}
-              placeholder="例如：谢谢分享后备厢收纳想法"
+              placeholder="例如：这句车贴把我逗笑了"
               onChange={event => setReason(event.target.value)}
             />
           </label>
@@ -318,7 +316,7 @@ export default function CarActions({
                 onChange={event => setTopic(event.target.value)}
                 placeholder={
                   panel === "chat"
-                    ? "写一件车卡上你想了解的事"
+                    ? "例如：周末愿意一起去公园吗？"
                     : panel === "move"
                       ? "例如：公共通路被挡，请接收人核对后处理"
                       : "例如：请核对设备在位、维护与取用方式；此为演练"

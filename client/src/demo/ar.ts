@@ -2,6 +2,7 @@ import rawTracks from "./ar-tracks.json";
 import { getSpot, type Presence } from "./nearby";
 import { canSee } from "./cards";
 import type { DemoState } from "./model";
+import { getDigitalSticker, type DigitalSticker } from "./stickers";
 
 export const AR_VIDEO_URL = "/manus-storage/public/road-ar-source_1894c343.mp4";
 export const AR_POSTER_URL = "/media/ar-poster.jpg";
@@ -31,6 +32,8 @@ export type ARMarker = {
   title: string;
   alias: string;
   presence: string;
+  sticker: string;
+  symbol: DigitalSticker["symbol"];
   topic?: string;
   x: number;
   y: number;
@@ -108,6 +111,8 @@ export function getARMarkers(
       !spot ||
       spot.card.id === "self" ||
       !spot.presencePublic ||
+      !spot.card.stickerPublic ||
+      !spot.card.drivingSticker.trim() ||
       !canSee(spot.card.carVisibility, "nearby", false)
     )
       continue;
@@ -118,6 +123,8 @@ export function getARMarkers(
         title: track.title,
         alias: spot.card.carAlias,
         presence: presenceText[spot.presence],
+        sticker: getDigitalSticker(spot.card.drivingSticker).hudText,
+        symbol: getDigitalSticker(spot.card.drivingSticker).symbol,
         ...(layer === 3 && state.vehicle === "parked"
           ? { topic: spot.card.carHooks[0] }
           : {}),

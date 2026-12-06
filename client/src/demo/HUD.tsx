@@ -13,16 +13,17 @@ import { activities, type DemoProps, type DemoState } from "./model";
 import { canSee } from "./cards";
 import { getSpot, type Presence } from "./nearby";
 import ARScene from "./ARScene";
+import { getDigitalSticker } from "./stickers";
 import "./hud.css";
 import "./hud-ar.css";
 
 const densities = [
   { value: 1, name: "专注", note: "必要信息，现实留白", Icon: Eye },
-  { value: 2, name: "附近", note: "车旁一条授权短状态", Icon: Waves },
+  { value: 2, name: "附近", note: "车旁一句数字车贴", Icon: Waves },
   {
     value: 3,
     name: "驻车增强",
-    note: "停稳后，查看公开车卡话题",
+    note: "停稳后，再看一起做什么",
     Icon: ParkingCircle,
   },
 ] as const;
@@ -66,7 +67,7 @@ export default function HUD({
       ? candidate
       : undefined;
   const ownPresenceVisible =
-    showNearby && state.presencePublic && state.driverId === "self";
+    showNearby && state.stickerPublic && state.driverId === "self";
   const destination =
     state.navigation === "accepted"
       ? activities.find(activity => activity.id === state.selected)
@@ -125,12 +126,12 @@ export default function HUD({
         </div>
         <div>
           <span>
-            <Waves size={14} /> 授权状态示例
+            <Waves size={14} /> 本车数字车贴
           </span>
           <strong>
             {ownPresenceVisible
-              ? shortPresence[state.nearbyPresence]
-              : "本车未公开短时状态"}
+              ? getDigitalSticker(state.drivingSticker).hudText
+              : "本车车贴尚未公开"}
           </strong>
           <small>录制车速与原生提示不等于当前演示车辆状态</small>
         </div>
@@ -141,7 +142,7 @@ export default function HUD({
             <span className="hud-control-eyebrow">
               <Layers3 size={14} /> AR-HUD / PROTOTYPE CONTROLS
             </span>
-            <h2>让状态贴近车辆，不让卡片挡住道路。</h2>
+            <h2>一句车贴，就能让路过有点不一样。</h2>
           </div>
           <span className="hud-control-tag">视频域跟踪 · 非实车光学标定</span>
         </div>
@@ -211,8 +212,8 @@ export default function HUD({
             </div>
             {showNearby && selectedSpot ? (
               <div className="ar-selected-card">
-                <strong>{selectedSpot.card.carAlias}</strong>
-                <span>当前有效画面锚点的演练车卡</span>
+                <strong>{selectedSpot.card.drivingSticker}</strong>
+                <span>{selectedSpot.card.carAlias} · 车与主人</span>
               </div>
             ) : (
               <p className="hud-continuation-empty">
@@ -227,7 +228,7 @@ export default function HUD({
               onClick={continueOnPhone}
             >
               <Smartphone size={17} />
-              去手机看完整车卡
+              去手机认识车与主人
               <ArrowUpRight size={17} />
             </button>
             <p className="hud-control-note">
@@ -245,7 +246,7 @@ export default function HUD({
           <summary>AR内容与技术边界</summary>
           <p>
             借鉴BMW
-            Dee的真实世界叠加方式。专注档无身份标注；附近档只留一个对象的短状态；驻车增强才显示公开车卡话题。拒绝互动不赋路权，AED不放成路上社交按钮。
+            Dee的真实世界叠加方式。专注档无身份标注；附近档只留一个对象的数字车贴和短状态；驻车增强才显示结伴话题。车贴是自愿表达，不向真实后车广播，也不赋予路权；驾驶中没有点赞或发送提醒操作。
           </p>
           <p>
             当前实现是录制视频内的对象轨迹与锚点显示，不是实时摄像、OEM接入、光学标定或真实匿名身份映射。原生车速、ADAS提示与来源水印保留，不属于在场功能。BMW五级事实与本产品三档密度分别记录，不宣称L3已经安全开放。

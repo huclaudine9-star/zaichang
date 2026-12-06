@@ -199,6 +199,9 @@ export type DemoState = {
   vehicleForm: string;
   carFeatures: string[];
   carNote: string;
+  drivingSticker: string;
+  stickerPublic: boolean;
+  equipment: string[];
   selectedCard: string;
   cardKind: "person" | "car";
   cardAudience: "self" | "nearby" | "members";
@@ -223,6 +226,7 @@ export type DemoState = {
   receivedCredits: Record<string, number>;
   nearRequests: NearRequest[];
   hudLayer: 1 | 2 | 3;
+  helpTab: "resources" | "aed";
 };
 export function initialState(): DemoState {
   return {
@@ -255,26 +259,21 @@ export function initialState(): DemoState {
     redeemed: false,
     qr: "idle",
     nickname: "小屿",
-    bio: "喜欢慢一点的旅行，也喜欢偶然遇见。",
+    bio: "周末想找个公共草地一起露营。带一首歌或一杯咖啡来，不必很会聊天。",
     skin: "Chiikawa软萌出走",
     profileVisibility: "仅自己",
     carVisibility: "仅自己",
     hobbies: ["轻露营", "音乐", "贴纸小物"],
-    conversationHooks: [
-      "你会带哪首歌出门？",
-      "喜欢哪款角色贴纸？",
-      "后备厢怎么分区更顺手？",
-    ],
-    carConversationHooks: [
-      "喜欢哪款角色贴纸？",
-      "后备厢怎么分区更顺手？",
-      "野餐桌椅怎么收纳？",
-    ],
+    conversationHooks: ["周末一起露营", "带一首歌坐一会儿", "现在方便走一段"],
+    carConversationHooks: ["一起聊 Chiikawa", "周末一起露营", "分享一首歌"],
     connectionPace: "先一起做点小事，安静参加也很好",
-    carAlias: "不赶路号",
-    vehicleForm: "车型暂不公开",
-    carFeatures: ["折叠桌椅收纳", "后备厢整理中", "轻露营出行"],
-    carNote: "想遇见喜欢草地、音乐和贴纸小物的同好。车辆与装备信息为自述。",
+    carAlias: "Chiikawa 痛车",
+    vehicleForm: "紧凑型 SUV",
+    carFeatures: ["Chiikawa", "天蓝奶油色"],
+    carNote: "把喜欢的小角色，带进每一次周末出发。",
+    drivingSticker: "车还小，不太懂事",
+    stickerPublic: false,
+    equipment: ["急救药箱", "干粉灭火器"],
     selectedCard: "self",
     cardKind: "car",
     cardAudience: "self",
@@ -299,6 +298,7 @@ export function initialState(): DemoState {
     receivedCredits: {},
     nearRequests: [],
     hudLayer: 2,
+    helpTab: "resources",
   };
 }
 export type Action =

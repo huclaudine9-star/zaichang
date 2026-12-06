@@ -1,73 +1,65 @@
-import {
-  useEffect,
-  useState,
-  type CSSProperties,
-  type Dispatch,
-  type ReactNode,
-} from "react";
+import { useEffect, useState, type Dispatch, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
   Car,
   Check,
-  ChevronRight,
   Eye,
   HeartHandshake,
-  Leaf,
   LockKeyhole,
-  MessageCircle,
+  Package,
   Palette,
-  Send,
+  Settings2,
   ShieldCheck,
-  Sparkles,
   Ticket,
   UserRound,
   Users,
 } from "lucide-react";
 import type { Action, DemoProps, DemoState } from "./model";
 import {
-  applyPreset,
-  canSee,
   getCard,
   getOwnCard,
   hasCardMembership,
   isOwnDiscoverable,
-  presets,
   sampleCards,
   skins,
   type Audience,
-  type CardIdentity,
   type CardKind,
 } from "./cards";
-import { CarVisual } from "./Visuals";
+import { getSpot, requestAllowed } from "./nearby";
+import {
+  digitalStickers,
+  equipmentOptions,
+  stickerCategories,
+  type StickerCategory,
+} from "./stickers";
 import CarActions from "./CarActions";
+import UnifiedCard, {
+  CarArtwork,
+  getUnifiedCardVisibility,
+} from "./UnifiedCard";
 import "./cards.css";
 
-type CardProps = Pick<DemoProps, "state" | "dispatch" | "notify">;
+// Existing homepage and cockpit imports keep working without a migration.
+export { CarArtwork, UnifiedCard, getUnifiedCardVisibility };
+export type { UnifiedCardProps } from "./UnifiedCard";
+export type CardEditorProps = Pick<DemoProps, "state" | "dispatch" | "notify">;
 const scopes = ["仅自己", "本次活动成员", "授权公开"];
 const lenses: { id: Audience; label: string; icon: typeof Eye }[] = [
   { id: "self", label: "自己", icon: UserRound },
   { id: "nearby", label: "附近", icon: Eye },
   { id: "members", label: "活动成员", icon: Users },
 ];
-const featureOptions = [
-  "折叠椅",
-  "野餐垫",
-  "车载音乐",
-  "收纳友好",
-  "轻装出行",
-  "保温杯",
-];
 const hobbyOptions = ["露营", "音乐", "自然观察", "旅行", "滑雪", "摄影"];
-const hookOptions = [
-  "周末去哪放空",
-  "分享一首歌",
-  "轻量露营清单",
-  "亲子自然观察",
-  "滑雪新手心得",
+const peopleOptions = [
+  "喜欢轻露营的人",
+  "愿意慢慢走的人",
+  "一起带娃的家长",
+  "音乐与贴纸同好",
+  "喜欢户外的人",
 ];
-const paceOptions = ["慢慢熟悉", "安静同行", "愿意聊聊"];
+const companionOptions = ["现在走一段", "周末露营", "一起带娃", "暂不结伴"];
 const listText = (items: string[]) => items.join("，");
 const splitText = (text: string) =>
   [
@@ -84,187 +76,22 @@ const toggleItem = (items: string[], value: string) =>
     : [...items, value].slice(0, 8);
 const membershipFor = (state: DemoState) =>
   state.registrations.includes(state.selected);
-const isIP = (skin: string) =>
-  skin === "Chiikawa软萌出走" || skin === "Hello Kitty蝴蝶结";
 
-/** A concept image, never a real vehicle, identity proof, or vehicle-control surface. */
-export function CarArtwork({
-  skin,
-  compact = false,
+function Field({
+  label,
+  children,
+  note,
 }: {
-  skin: string;
-  compact?: boolean;
-}) {
-  const theme = skins.find(item => item.id === skin);
-  const [failedImage, setFailedImage] = useState<string | null>(null);
-  const image = theme?.image;
-  const hasImage = Boolean(image && failedImage !== image);
-  return (
-    <figure
-      className={`cds-artwork ${compact ? "cds-artwork-compact" : ""} ${isIP(skin) ? "cds-artwork-ip" : ""}`}
-      style={{ "--cds-theme": theme?.color || "#315ACB" } as CSSProperties}
-    >
-      <div className="cds-artwork-scene">
-        {hasImage ? (
-          <img
-            src={image!}
-            alt={`${theme?.label || skin}：背景与车身的一体化虚拟痛车概念图，非真实车辆`}
-            loading="lazy"
-            decoding="async"
-            onError={() => setFailedImage(image!)}
-          />
-        ) : (
-          <div className="cds-artwork-base">
-            <span className="cds-scene-sun" aria-hidden="true" />
-            <span className="cds-scene-ground" aria-hidden="true" />
-            <CarVisual skin={skin} />
-          </div>
-        )}
-        <span className="cds-artwork-mark">
-          <Palette size={10} aria-hidden="true" />
-          {hasImage ? "概念主题" : "二维基础风格"}
-        </span>
-      </div>
-      <figcaption className="cds-artwork-caption">
-        <span>虚拟痛车概念 / 非真实车型</span>
-        {isIP(skin) && (
-          <span className="cds-ip-note">IP 未授权 · 概念演示</span>
-        )}
-        {image && !hasImage && <span>主题图暂不可用，显示基础示意</span>}
-      </figcaption>
-    </figure>
-  );
-}
-
-function Chips({
-  values,
-  empty = "可以留白",
-}: {
-  values: string[];
-  empty?: string;
+  label: string;
+  children: ReactNode;
+  note?: string;
 }) {
   return (
-    <div className="cds-chips">
-      {values.length ? (
-        values.map(value => (
-          <span className="tag cds-tag" key={value}>
-            {value}
-          </span>
-        ))
-      ) : (
-        <span className="cds-muted">{empty}</span>
-      )}
-    </div>
-  );
-}
-
-function LockedCard({
-  kind,
-  memberRequired = false,
-}: {
-  kind: CardKind;
-  memberRequired?: boolean;
-}) {
-  return (
-    <div className="cds-locked" role="status">
-      <div className="cds-lock-symbol">
-        <LockKeyhole size={23} aria-hidden="true" />
-      </div>
-      <span className="eyebrow">A LITTLE PERSONAL SPACE</span>
-      <h3>{kind === "person" ? "人卡未公开" : "车卡在这个视角不可见"}</h3>
-      <p>
-        {memberRequired
-          ? "本次活动成员范围，需要已报名这张卡所属的本次活动才能查看。"
-          : "这张卡保留给获得授权的人。另一张卡的公开，不会改变这里的权限。"}
-      </p>
-      <span className="cds-lock-dots" aria-hidden="true">
-        ••• &nbsp; •••• &nbsp; ••
-      </span>
-    </div>
-  );
-}
-
-function CardFace({
-  card,
-  kind,
-  visible,
-  own = false,
-  memberRequired = false,
-}: {
-  card: CardIdentity;
-  kind: CardKind;
-  visible: boolean;
-  own?: boolean;
-  memberRequired?: boolean;
-}) {
-  // Return before any personal content or artwork enters the DOM.
-  if (!visible)
-    return <LockedCard kind={kind} memberRequired={memberRequired} />;
-  if (kind === "car")
-    return (
-      <article className="cds-ticket cds-car-ticket">
-        <div className="cds-ticket-top">
-          <span className="eyebrow">LITTLE MOVING ROOM</span>
-          <Car size={16} aria-hidden="true" />
-        </div>
-        <h3>{card.carAlias || "还没起名的移动客厅"}</h3>
-        <p className="cds-ticket-intro">
-          {card.vehicleForm || "出行方式，按自己的方式描述"}
-        </p>
-        <CarArtwork skin={card.skin} />
-        <div className="cds-ticket-body">
-          <span className="cds-mini-label">一点出行性格</span>
-          <Chips values={card.features} empty="没有填写出行特征" />
-          {card.carNote && <p className="cds-card-note">{card.carNote}</p>}
-          <div className="cds-car-hooks">
-            <span className="cds-mini-label">车卡可聊的事</span>
-            <Chips values={card.carHooks} empty="暂未留下车卡话题" />
-          </div>
-          <div className="cds-ticket-stub">
-            <Ticket size={13} aria-hidden="true" />
-            <span>
-              {own ? "我的自述 · 未做车辆认证" : "合成示例 · 非真实车辆档案"}
-            </span>
-            <span aria-hidden="true">ZC / CAR</span>
-          </div>
-        </div>
-      </article>
-    );
-  return (
-    <article className="cds-ticket cds-person-ticket">
-      <div className="cds-ticket-top">
-        <span className="eyebrow">A PERSON, NOT A LABEL</span>
-        <UserRound size={16} aria-hidden="true" />
-      </div>
-      <div className="cds-person-heading">
-        <span className="cds-avatar" aria-label="文字头像，非人物照片">
-          {Array.from(card.nickname || "我")[0]}
-        </span>
-        <div>
-          <span className="cds-mini-label">按自己的节奏出现</span>
-          <h3>{card.nickname || "还没取的昵称"}</h3>
-        </div>
-      </div>
-      <p className="cds-person-bio">{card.bio || "不急着自我介绍，也可以。"}</p>
-      <span className="cds-mini-label">喜欢的事</span>
-      <Chips values={card.hobbies} empty="兴趣可以慢慢填写" />
-      <div className="cds-pace">
-        <HeartHandshake size={17} aria-hidden="true" />
-        <div>
-          <span>相处节奏</span>
-          <b>{card.pace || "慢慢熟悉"}</b>
-        </div>
-      </div>
-      <div className="cds-person-hooks">
-        <span className="cds-mini-label">可以聊的事</span>
-        <Chips values={card.hooks} empty="暂未选择话题" />
-      </div>
-      <div className="cds-ticket-stub">
-        <ShieldCheck size={13} aria-hidden="true" />
-        <span>{own ? "我编辑的自述" : "设计推导的合成示例"}</span>
-        <span aria-hidden="true">ZC / PERSON</span>
-      </div>
-    </article>
+    <label className="field-label cds-field">
+      {label}
+      {children}
+      {note && <span className="cds-field-note">{note}</span>}
+    </label>
   );
 }
 
@@ -273,13 +100,11 @@ function ChipEditor({
   values,
   options,
   onChange,
-  note,
 }: {
   label: string;
   values: string[];
   options: string[];
   onChange: (values: string[]) => void;
-  note?: string;
 }) {
   const [draft, setDraft] = useState(listText(values));
   const [focused, setFocused] = useState(false);
@@ -296,7 +121,6 @@ function ChipEditor({
             type="button"
             className={`cds-chip-button ${values.includes(option) ? "cds-selected" : ""}`}
             aria-pressed={values.includes(option)}
-            aria-label={`${values.includes(option) ? "取消" : "选择"}${option}`}
             onClick={() => {
               const next = toggleItem(values, option);
               setDraft(listText(next));
@@ -325,87 +149,273 @@ function ChipEditor({
           }}
         />
       </label>
-      <p className="cds-field-note">
-        {note || "最多 8 项，按你自己的说法写。"}
-      </p>
+      <p className="cds-field-note">最多 8 项，按你自己的说法写。</p>
     </div>
   );
 }
 
-function Field({
-  label,
-  children,
-  note,
-}: {
-  label: string;
-  children: ReactNode;
-  note?: string;
-}) {
+/** Content editing never changes public, discovery, chat, tool or resource permissions. */
+export function CardEditor({ state, dispatch }: CardEditorProps) {
+  const patch = (data: Partial<DemoState>) => dispatch({ type: "patch", data });
+  const [stickerCategory, setStickerCategory] = useState<StickerCategory>(
+    stickerCategories[0]
+  );
+  const selectedEquipment = state.equipment ?? [];
   return (
-    <label className="field-label cds-field">
-      {label}
-      {children}
-      {note && <span className="cds-field-note">{note}</span>}
-    </label>
+    <div className="cds-editor" aria-label="车辆、主人与结伴意愿同页编辑">
+      <section className="cds-editor-section" aria-label="车辆主题与说明">
+        <div className="cds-section-heading">
+          <h3>
+            <Palette size={15} aria-hidden="true" />
+            先给车一点性格
+          </h3>
+          <span>车辆主题</span>
+        </div>
+        <div className="cds-theme-rail" aria-label="车辆主题库，可横向滚动">
+          {skins.map(theme => (
+            <button
+              key={theme.id}
+              type="button"
+              className={`cds-theme-button ${state.skin === theme.id ? "cds-selected" : ""}`}
+              aria-pressed={state.skin === theme.id}
+              aria-label={`选择${theme.label}主题`}
+              onClick={() => patch({ skin: theme.id })}
+            >
+              <CarArtwork skin={theme.id} compact />
+              <div className="cds-theme-label">
+                <b>{theme.label}</b>
+                {state.skin === theme.id && (
+                  <Check size={13} aria-hidden="true" />
+                )}
+              </div>
+            </button>
+          ))}
+        </div>
+        <Field
+          label="车型 / 出行类别"
+          note="写短一点就好，例如 SUV、MPV、小车；属于自述。"
+        >
+          <input
+            value={state.vehicleForm}
+            maxLength={24}
+            placeholder="例如：紧凑 SUV"
+            onChange={event => patch({ vehicleForm: event.target.value })}
+          />
+        </Field>
+        <Field label="车辆短说明">
+          <textarea
+            rows={2}
+            value={state.carNote}
+            maxLength={100}
+            placeholder="例如：后备厢放着折叠椅，周末想去草地坐坐"
+            onChange={event => patch({ carNote: event.target.value })}
+          />
+        </Field>
+      </section>
+
+      <section
+        className="cds-editor-section"
+        aria-label="成人主人与结伴意愿编辑"
+      >
+        <div className="cds-section-heading">
+          <h3>
+            <UserRound size={15} aria-hidden="true" />
+            再说一点你自己
+          </h3>
+          <span>成人主人</span>
+        </div>
+        <Field label="主人昵称">
+          <input
+            value={state.nickname}
+            maxLength={16}
+            placeholder="写你的成人昵称"
+            onChange={event => patch({ nickname: event.target.value })}
+          />
+        </Field>
+        <Field label="简介">
+          <textarea
+            rows={3}
+            value={state.bio}
+            maxLength={160}
+            placeholder="不用完整介绍，写一点你的日常就好"
+            onChange={event => patch({ bio: event.target.value })}
+          />
+        </Field>
+        <ChipEditor
+          label="兴趣"
+          values={state.hobbies}
+          options={hobbyOptions}
+          onChange={hobbies => patch({ hobbies })}
+        />
+        <ChipEditor
+          label="期待认识谁"
+          values={state.conversationHooks}
+          options={peopleOptions}
+          onChange={conversationHooks => patch({ conversationHooks })}
+        />
+        <div className="cds-chip-editor">
+          <span className="cds-field-title">
+            <HeartHandshake size={14} aria-hidden="true" /> 结伴意愿
+          </span>
+          <div className="cds-choice-chips" aria-label="选择明确的结伴意愿">
+            {companionOptions.map(intent => (
+              <button
+                type="button"
+                key={intent}
+                className={`cds-chip-button ${state.connectionPace === intent ? "cds-selected" : ""}`}
+                aria-pressed={state.connectionPace === intent}
+                onClick={() => patch({ connectionPace: intent })}
+              >
+                {state.connectionPace === intent && (
+                  <Check size={11} aria-hidden="true" />
+                )}
+                {intent}
+              </button>
+            ))}
+          </div>
+          <Field
+            label="结伴意愿补充"
+            note="写意愿不等于开放联系，仍须先请求、等你同意。"
+          >
+            <input
+              value={state.connectionPace}
+              maxLength={40}
+              placeholder="例如：周末露营，各自到达，不赶时间"
+              onChange={event => patch({ connectionPace: event.target.value })}
+            />
+          </Field>
+        </div>
+        <p className="cds-field-note">
+          一起带娃仅由成人监护人表达意愿；不填写儿童姓名、照片、学校或联系方式。
+        </p>
+      </section>
+
+      <section className="cds-editor-section" aria-label="数字车贴编辑">
+        <div className="cds-section-heading">
+          <h3>
+            <Ticket size={15} aria-hidden="true" />
+            一句车贴，表达此刻
+          </h3>
+          <span>最多 28 字</span>
+        </div>
+        <div className="cds-sticker-categories" aria-label="数字车贴分类">
+          {stickerCategories.map(category => (
+            <button
+              type="button"
+              key={category}
+              aria-pressed={stickerCategory === category}
+              className={stickerCategory === category ? "cds-selected" : ""}
+              onClick={() => setStickerCategory(category)}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+        <div
+          className="cds-choice-chips cds-sticker-options"
+          aria-label={`${stickerCategory}车贴短句`}
+        >
+          {digitalStickers
+            .filter(sticker => sticker.category === stickerCategory)
+            .map(sticker => (
+              <button
+                type="button"
+                key={sticker.text}
+                className={`cds-chip-button ${state.drivingSticker === sticker.text ? "cds-selected" : ""}`}
+                aria-pressed={state.drivingSticker === sticker.text}
+                onClick={() => patch({ drivingSticker: sticker.text })}
+              >
+                {state.drivingSticker === sticker.text && (
+                  <Check size={11} aria-hidden="true" />
+                )}
+                {sticker.text}
+              </button>
+            ))}
+        </div>
+        <Field
+          label="定制车贴短句"
+          note="选择或修改短句不会自动公开，公开开关在下方设置。"
+        >
+          <input
+            value={state.drivingSticker ?? ""}
+            maxLength={28}
+            placeholder="写一句路上的礼貌或你的兴趣"
+            onChange={event => patch({ drivingSticker: event.target.value })}
+          />
+        </Field>
+      </section>
+
+      <section className="cds-editor-section" aria-label="帮助装备登记">
+        <div className="cds-section-heading">
+          <h3>
+            <Package size={15} aria-hidden="true" />
+            我带着的帮助装备
+          </h3>
+          <span>可多选</span>
+        </div>
+        <div className="cds-choice-chips" aria-label="帮助装备多选">
+          {equipmentOptions.map(equipment => (
+            <button
+              type="button"
+              key={equipment}
+              className={`cds-chip-button ${selectedEquipment.includes(equipment) ? "cds-selected" : ""}`}
+              aria-pressed={selectedEquipment.includes(equipment)}
+              onClick={() =>
+                patch({
+                  equipment: selectedEquipment.includes(equipment)
+                    ? selectedEquipment.filter(item => item !== equipment)
+                    : [...selectedEquipment, equipment],
+                })
+              }
+            >
+              {selectedEquipment.includes(equipment) && (
+                <Check size={11} aria-hidden="true" />
+              )}
+              {equipment}
+            </button>
+          ))}
+        </div>
+        <p className="cds-field-note">
+          仅登记自述装备，随车辆可见范围展示；不自动开放资源响应，不承诺设备在位、可取或医疗能力。急救请联系专业救援。
+        </p>
+      </section>
+    </div>
   );
 }
 
-export default function CardStudio({ state, dispatch, notify }: CardProps) {
-  const [tab, setTab] = useState<CardKind>("car");
+export default function CardStudio({
+  state,
+  dispatch,
+  notify,
+}: CardEditorProps) {
   const [lens, setLens] = useState<Audience>("self");
-  const [presetId, setPresetId] = useState(presets[0]?.id || "");
   const patch = (data: Partial<DemoState>) => dispatch({ type: "patch", data });
   const own = getOwnCard(state);
   const member = membershipFor(state);
-  const selectedPreset = presets.find(preset => preset.id === presetId);
-  const carVisible = canSee(state.carVisibility, lens, member);
-  const personVisible = canSee(state.profileVisibility, lens, member);
-  const previewKind = tab;
-  const otherKind: CardKind = tab === "car" ? "person" : "car";
   return (
-    <section className="cds cds-studio" aria-label="我的卡片编辑室">
+    <section className="cds cds-studio" aria-label="我的统一卡片编辑器">
       <header className="cds-header">
         <div>
           <span className="eyebrow">MY CARD ATELIER</span>
-          <h2>我与我的移动客厅</h2>
-          <p>一点个性，一点留白。公开由你决定。</p>
+          <h2>我与我的车，一张卡</h2>
+          <p>先遇见车的个性，再认识开车的人。</p>
         </div>
         <span className="cds-header-symbol">
           <Ticket size={22} aria-hidden="true" />
         </span>
       </header>
-      <div className="cds-tabs" role="tablist" aria-label="选择编辑哪张卡">
-        {(["car", "person"] as const).map(kind => (
-          <button
-            key={kind}
-            id={`cds-edit-tab-${kind}`}
-            role="tab"
-            aria-selected={tab === kind}
-            aria-controls="cds-edit-panel"
-            onClick={() => setTab(kind)}
-            className={tab === kind ? "cds-active" : ""}
-          >
-            {kind === "car" ? (
-              <Car size={16} aria-hidden="true" />
-            ) : (
-              <UserRound size={16} aria-hidden="true" />
-            )}
-            {kind === "car" ? "我的车卡" : "我的人卡"}
-          </button>
-        ))}
-      </div>
-
-      <section className="cds-preview" aria-label="实际权限预览">
+      <section className="cds-preview" aria-label="合卡实际权限预览">
         <div className="cds-section-heading">
           <h3>
             <Eye size={16} aria-hidden="true" />
             换个视角看看
           </h3>
-          <span>本地视角预览</span>
+          <span>同一张卡 · 独立授权</span>
         </div>
         <div className="cds-lenses" aria-label="预览查看者身份">
           {lenses.map(({ id, label, icon: Icon }) => (
             <button
+              type="button"
               key={id}
               aria-pressed={lens === id}
               className={lens === id ? "cds-active" : ""}
@@ -423,323 +433,122 @@ export default function CardStudio({ state, dispatch, notify }: CardProps) {
               : "尚未报名本次活动，成员范围的内容仍会遮挡。"}
           </p>
         )}
-        <CardFace
-          card={own}
-          kind={previewKind}
-          own
-          visible={previewKind === "car" ? carVisible : personVisible}
-          memberRequired={
-            lens === "members" &&
-            !member &&
-            (previewKind === "car"
-              ? state.carVisibility
-              : state.profileVisibility) === "本次活动成员"
-          }
-        />
-        <div className="cds-other-card">
-          <span>{otherKind === "person" ? "人卡" : "车卡"}独立权限</span>
-          <b>
-            {(otherKind === "car" ? carVisible : personVisible)
-              ? "此视角可见"
-              : "此视角不可见"}
-          </b>
-          <button
-            aria-label={`切换到${otherKind === "person" ? "人卡" : "车卡"}预览与编辑`}
-            onClick={() => setTab(otherKind)}
-          >
-            <ChevronRight size={16} aria-hidden="true" />
-          </button>
-        </div>
+        <UnifiedCard card={own} audience={lens} hasMembership={member} />
       </section>
-
-      <section
-        className="cds-glass cds-preset-section"
-        aria-label="画像启发，不是用户本人"
+      <CardEditor state={state} dispatch={dispatch} notify={notify} />
+      <details
+        className="cds-glass cds-privacy cds-settings"
+        aria-label="卡片公开与隐私设置"
       >
-        <div className="cds-section-heading">
-          <h3>
-            <Sparkles size={15} aria-hidden="true" />
-            找一点灵感
-          </h3>
-          <span>非本人画像</span>
-        </div>
-        <p className="cds-small">
-          休闲露营、亲子短途、滑雪放空：三种设计推导的生活片段，不是你的身份标签。
-        </p>
-        <div className="cds-preset-tabs" aria-label="选择画像启发">
-          {presets.map(preset => (
-            <button
-              key={preset.id}
-              className={presetId === preset.id ? "cds-selected" : ""}
-              aria-pressed={presetId === preset.id}
-              onClick={() => setPresetId(preset.id)}
-            >
-              {preset.title}
-            </button>
-          ))}
-        </div>
-        {selectedPreset && (
-          <div className="cds-preset-description">
-            <Leaf size={16} aria-hidden="true" />
-            <p>{selectedPreset.description}</p>
-          </div>
-        )}
-        <button
-          className="secondary cds-wide"
-          disabled={!selectedPreset}
-          aria-label="主动应用所选画像启发，替换卡片文案但保留隐私设置"
-          onClick={() => {
-            if (!selectedPreset) return;
-            const inspiration = applyPreset(selectedPreset.id);
-            // Only allow identity content; never copy privacy, discovery, or registrations.
-            patch({
-              nickname: inspiration.nickname ?? state.nickname,
-              bio: inspiration.bio ?? state.bio,
-              hobbies: inspiration.hobbies ?? state.hobbies,
-              conversationHooks:
-                inspiration.conversationHooks ?? state.conversationHooks,
-              carConversationHooks:
-                inspiration.carConversationHooks ?? state.carConversationHooks,
-              connectionPace:
-                inspiration.connectionPace ?? state.connectionPace,
-              carAlias: inspiration.carAlias ?? state.carAlias,
-              vehicleForm: inspiration.vehicleForm ?? state.vehicleForm,
-              carFeatures: inspiration.carFeatures ?? state.carFeatures,
-              carNote: inspiration.carNote ?? state.carNote,
-              skin: inspiration.skin ?? state.skin,
-            });
-            notify(
-              "已应用设计推导的画像启发，可继续编辑；可见范围、被发现状态和报名均未改变。"
-            );
-          }}
-        >
-          <Sparkles size={14} aria-hidden="true" />
-          用这套启发填入文案
-        </button>
-        <p className="cds-provenance">
-          原画像不是用户本人；内容为设计推导，未使用受访者照片。点击应用才会替换当前文案。
-        </p>
-      </section>
-
-      <div
-        id="cds-edit-panel"
-        role="tabpanel"
-        aria-labelledby={`cds-edit-tab-${tab}`}
-        className="cds-editor"
-      >
-        {tab === "car" ? (
-          <>
-            <div className="cds-section-heading">
-              <h3>
-                <Palette size={15} aria-hidden="true" />
-                给它一点性格
-              </h3>
-              <span>主题库</span>
-            </div>
-            <div className="cds-theme-rail" aria-label="车卡主题库，可横向滚动">
-              {skins.map(theme => (
-                <button
-                  key={theme.id}
-                  className={`cds-theme-button ${state.skin === theme.id ? "cds-selected" : ""}`}
-                  aria-pressed={state.skin === theme.id}
-                  aria-label={`选择${theme.label}${isIP(theme.id) ? "，IP未授权概念演示" : "二维主题"}`}
-                  onClick={() => patch({ skin: theme.id })}
-                >
-                  <CarArtwork skin={theme.id} compact />
-                  <div className="cds-theme-label">
-                    <b>{theme.label}</b>
-                    {state.skin === theme.id && (
-                      <Check size={13} aria-hidden="true" />
-                    )}
-                  </div>
-                  <p>{theme.description}</p>
-                </button>
-              ))}
-            </div>
-            <p className="cds-field-note">
-              两款 IP
-              是未授权概念演示；海岸线、落日信号、青草地保留二维基础风格。只改虚拟卡面，不控制实体车身。
-            </p>
-            <Field label="移动客厅的别名">
-              <input
-                value={state.carAlias}
-                maxLength={24}
-                placeholder="例如：一张折叠椅的周末"
-                onChange={e => patch({ carAlias: e.target.value })}
-              />
-            </Field>
-            <Field
-              label="车辆 / 出行自述"
-              note="可描述出行方式，不做真实车型或车辆认证。"
-            >
-              <input
-                value={state.vehicleForm}
-                maxLength={60}
-                placeholder="例如：轻装短途，目的地不赶路"
-                onChange={e => patch({ vehicleForm: e.target.value })}
-              />
-            </Field>
-            <ChipEditor
-              label="出行特征"
-              values={state.carFeatures}
-              options={featureOptions}
-              onChange={carFeatures => patch({ carFeatures })}
-              note="只是自选特征，不代表提供装备或撮合搭车。"
-            />
-            <ChipEditor
-              label="车卡想聊的话题"
-              values={state.carConversationHooks}
-              options={hookOptions}
-              onChange={carConversationHooks => patch({ carConversationHooks })}
-              note="这套话题只属于车卡，不会读取人卡的私密话题。"
-            />
-            <Field label="这间小客厅的自述">
-              <textarea
-                rows={3}
-                value={state.carNote}
-                maxLength={160}
-                placeholder="一段想留在车卡上的话"
-                onChange={e => patch({ carNote: e.target.value })}
-              />
-            </Field>
-          </>
-        ) : (
-          <>
-            <div className="cds-section-heading">
-              <h3>
-                <UserRound size={15} aria-hidden="true" />
-                不是标签，是你想说的
-              </h3>
-              <span>可随时修改</span>
-            </div>
-            <Field label="昵称">
-              <input
-                value={state.nickname}
-                maxLength={16}
-                onChange={e => patch({ nickname: e.target.value })}
-              />
-            </Field>
-            <Field label="关于我的自述">
-              <textarea
-                rows={3}
-                value={state.bio}
-                maxLength={160}
-                placeholder="不用完整介绍自己，写一点就好"
-                onChange={e => patch({ bio: e.target.value })}
-              />
-            </Field>
-            <ChipEditor
-              label="兴趣"
-              values={state.hobbies}
-              options={hobbyOptions}
-              onChange={hobbies => patch({ hobbies })}
-            />
-            <ChipEditor
-              label="可以聊的事"
-              values={state.conversationHooks}
-              options={hookOptions}
-              onChange={conversationHooks => patch({ conversationHooks })}
-            />
-            <Field label="相处节奏" note="不代表必须回应，随时可以不聊。">
-              <input
-                value={state.connectionPace}
-                maxLength={40}
-                list="cds-pace-options"
-                placeholder="按自己的节奏写"
-                onChange={e => patch({ connectionPace: e.target.value })}
-              />
-              <datalist id="cds-pace-options">
-                {paceOptions.map(pace => (
-                  <option value={pace} key={pace} />
-                ))}
-              </datalist>
-            </Field>
-            <p className="cds-field-note">
-              不收集手机号、车牌、精确位置或儿童资料，也不创建儿童账号。
-            </p>
-          </>
-        )}
-      </div>
-
-      <section className="cds-glass cds-privacy" aria-label="两张卡分别授权">
-        <div className="cds-section-heading">
-          <h3>
-            <ShieldCheck size={16} aria-hidden="true" />
-            两张卡，两个开关
-          </h3>
-        </div>
-        <Field label="车卡可见范围">
+        <summary>
+          <Settings2 size={16} aria-hidden="true" />
+          <span>设置 · 公开与隐私</span>
+          <span className="cds-settings-hint">独立选择</span>
+        </summary>
+        <Field label="车辆可见范围">
           <select
             value={state.carVisibility}
             aria-label="车卡可见范围"
-            onChange={e => patch({ carVisibility: e.target.value })}
+            onChange={event => patch({ carVisibility: event.target.value })}
           >
             {scopes.map(scope => (
               <option key={scope}>{scope}</option>
             ))}
           </select>
         </Field>
-        <Field label="人卡可见范围">
+        <Field label="主人资料可见范围">
           <select
             value={state.profileVisibility}
             aria-label="人卡可见范围"
-            onChange={e => patch({ profileVisibility: e.target.value })}
+            onChange={event => patch({ profileVisibility: event.target.value })}
           >
             {scopes.map(scope => (
               <option key={scope}>{scope}</option>
             ))}
           </select>
         </Field>
+        <label className="cds-setting-check">
+          <input
+            type="checkbox"
+            checked={state.stickerPublic === true}
+            onChange={event => patch({ stickerPublic: event.target.checked })}
+          />
+          <span>
+            <b>车贴短句对外可见</b>
+            <small>仍须车辆可见；不开启时，只有自己视角能看到短句。</small>
+          </span>
+        </label>
         <p className="cds-small">
-          公开车卡不等于公开人卡，也不等于允许被发现。活动成员仅指你已报名的本次活动成员。
+          一张卡，不是一份合并授权。车辆未开放时整张卡隐藏；车辆可见但主人未开放时，只展示简短占位。内容编辑不会开启被发现、联系、工具或资源许可。
         </p>
         <div className="cds-discovery-status">
           <Eye size={15} aria-hidden="true" />
           <p>
             {isOwnDiscoverable(state)
-              ? "当前符合被发现条件：自己的公开车卡可出现在附近。"
+              ? "当前符合被发现条件：自己的公开卡可出现在附近。"
               : state.carVisibility === "授权公开"
-                ? "车卡已授权公开，但当前未满足被发现条件，不会作为你在附近的在场卡展示。"
-                : "车卡尚未授权公开，不会加入附近公开车卡。"}
+                ? "车辆已公开，但尚未满足被发现条件，不会作为你在附近的在场卡展示。"
+                : "车辆尚未授权公开，不会加入附近公开卡。"}
           </p>
         </div>
-      </section>
-
-      <section className="cds-where" aria-label="卡片会出现在哪里">
-        <h3>这两张卡，会在哪里出现？</h3>
-        <div>
-          <UserRound size={15} aria-hidden="true" />
-          <p>
-            <b>我的 · 编辑室</b>
-            <span>自己始终可编辑，外部按各自授权查看。</span>
-          </p>
-        </div>
-        <div>
-          <Car size={15} aria-hidden="true" />
-          <p>
-            <b>附近 · 公开车卡</b>
-            <span>车卡公开且满足被发现条件，才加入附近。</span>
-          </p>
-        </div>
-        <div>
-          <Users size={15} aria-hidden="true" />
-          <p>
-            <b>活动 · 成员人卡</b>
-            <span>已报名本次活动，再按人卡权限查看。</span>
-          </p>
-        </div>
-        <div>
-          <Ticket size={15} aria-hidden="true" />
-          <p>
-            <b>驻车 · 本人摘要</b>
-            <span>中控是本人的简洁摘要，不是对外广播。</span>
-          </p>
-        </div>
-      </section>
+      </details>
+      <details className="cds-glass cds-help" aria-label="卡片帮助与素材说明">
+        <summary>
+          <ShieldCheck size={16} aria-hidden="true" />
+          <span>帮助 · 这张卡的边界</span>
+        </summary>
+        <p>
+          “我的”始终可编辑；附近须车辆公开且满足被发现条件；活动成员须已报名这张卡所属的本次活动。主人资料始终单独授权。
+        </p>
+        <p>
+          车身插画为虚拟主题示意，不证明真实身份、车型或车辆认证。Chiikawa 与
+          Hello Kitty 为未授权 IP
+          概念演示，其余为二维基础风格；图片不可用时回退为基础插画。无真实定位、精确距离或受访者照片。
+        </p>
+        <p>
+          欣赏、赠
+          credits、收藏和填写结伴意愿均不建联。联系、挪车与资源请求仍按各自授权，先请求、等接收人明确回应。
+        </p>
+      </details>
       <p className="cds-footer-note">
         编辑仅保存在本次本地演示状态中；没有对外发布或身份认证。
       </p>
     </section>
+  );
+}
+
+function CardActionArea({
+  state,
+  dispatch,
+  notify,
+  cardId,
+}: CardEditorProps & { cardId: string }) {
+  return (
+    <>
+      <CarActions
+        key={cardId}
+        cardId={cardId}
+        state={state}
+        dispatch={dispatch}
+        notify={notify}
+      />
+      {cardId !== "self" && !getSpot(state, cardId) && (
+        <div className="cds-unavailable-actions">
+          <button
+            type="button"
+            className="secondary cds-wide"
+            disabled
+            aria-label="此卡挪车请求未开放"
+          >
+            <LockKeyhole size={14} aria-hidden="true" />
+            挪车请求未开放
+          </button>
+          <p className="cds-field-note">
+            可见不等于开放工具请求，原有动作许可仍独立生效。
+          </p>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -756,9 +565,7 @@ export function CardGallery({
 }) {
   const own = getOwnCard(state);
   const cards = sampleCards.filter(
-    card =>
-      card.carVisibility === "授权公开" &&
-      canSee(card.carVisibility, "nearby", false)
+    card => getUnifiedCardVisibility({ card, audience: "nearby" }).carVisible
   );
   const shown = isOwnDiscoverable(state)
     ? [own, ...cards.filter(card => card.id !== own.id)]
@@ -775,12 +582,12 @@ export function CardGallery({
     });
     notify(
       saved
-        ? "已取消收藏这张车卡灵感；不影响交流或联系人。"
-        : "已收藏车卡灵感，仅本地记录；没有建联或通知对方。"
+        ? "已取消收藏卡片灵感；不影响交流或联系人。"
+        : "已收藏卡片灵感，仅本地记录；没有建联或通知对方。"
     );
   };
   return (
-    <section className="cds cds-gallery" aria-label="附近的公开同好车卡">
+    <section className="cds cds-gallery" aria-label="附近公开的人车合卡">
       <div className="cds-section-heading">
         <div>
           <span className="eyebrow">LITTLE ROOMS NEARBY</span>
@@ -788,35 +595,38 @@ export function CardGallery({
         </div>
         <Car size={18} aria-hidden="true" />
       </div>
-      <p className="cds-small">先遇见一种出行性格，再决定要不要聊聊。</p>
-      <div className="cds-gallery-rail" aria-label="公开车卡，可横向滚动">
+      <p className="cds-small">喜欢同一种车主题，也许能一起走一段。</p>
+      <div className="cds-gallery-rail" aria-label="公开合卡，可横向滚动">
         {shown.map(card => {
-          const mine = card.id === own.id;
           const saved = state.savedCars.includes(card.id);
           return (
-            <article className="cds-gallery-card" key={card.id}>
+            <article
+              className="cds-gallery-card cds-gallery-unified"
+              key={card.id}
+            >
+              <div className="cds-gallery-card-meta">
+                <span>{card.id === "self" ? "我的公开卡" : "合成示例"}</span>
+                <span>车辆授权公开</span>
+              </div>
+              <UnifiedCard card={card} audience="nearby" compact />
               <button
-                className="cds-gallery-open"
-                aria-label={`查看${card.carAlias || "移动客厅"}的公开车卡`}
+                type="button"
+                className="secondary cds-gallery-view"
+                aria-label={`查看${card.carAlias || "移动客厅"}的完整合卡`}
                 onClick={() => onView(card.id, "car", "nearby")}
               >
-                <div className="cds-gallery-card-meta">
-                  <span>{mine ? "我的公开车卡" : "合成示例"}</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </div>
-                <CarArtwork skin={card.skin} compact />
-                <h3>{card.carAlias || "未命名的移动客厅"}</h3>
-                <p>{card.vehicleForm || "按自己的方式出发"}</p>
-                <Chips values={card.features.slice(0, 3)} empty="留一点空白" />
+                看完整卡片
+                <ArrowRight size={14} aria-hidden="true" />
               </button>
               <div className="cds-gallery-card-bottom">
                 <span>
                   <ShieldCheck size={11} aria-hidden="true" />
-                  车卡授权公开
+                  主人资料单独授权
                 </span>
                 <button
+                  type="button"
                   className={`cds-save ${saved ? "cds-selected" : ""}`}
-                  aria-label={`${saved ? "取消收藏" : "收藏"}${card.carAlias || "这张车卡"}的灵感，不建联`}
+                  aria-label={`${saved ? "取消收藏" : "收藏"}${card.carAlias || "这张卡"}的灵感，不建联`}
                   aria-pressed={saved}
                   onClick={() => save(card.id)}
                 >
@@ -828,101 +638,32 @@ export function CardGallery({
                   {saved ? "已收藏" : "收藏灵感"}
                 </button>
               </div>
+              <CardActionArea
+                cardId={card.id}
+                state={state}
+                dispatch={dispatch}
+                notify={notify}
+              />
             </article>
           );
         })}
       </div>
-      {!shown.length && <p className="cds-small">暂时没有可展示的公开车卡。</p>}
+      {!shown.length && <p className="cds-small">暂时没有可展示的公开卡。</p>}
       {state.carVisibility === "授权公开" && !isOwnDiscoverable(state) && (
         <div className="cds-gallery-explanation">
           <Eye size={15} aria-hidden="true" />
           <p>
-            你的车卡已公开，但当前未满足被发现条件，因此没有加入这里。公开授权不代表你正在附近。
+            你的车辆已公开，但尚未满足被发现条件，因此没有加入这里。公开授权不代表你正在附近。
           </p>
         </div>
       )}
-      <p className="cds-provenance">
-        除自己编辑的卡片外，均为设计推导的合成示例。无真实定位、精确距离或研究人物资料；同一概念图不作为不同身份的真实性证据。收藏只存灵感，不会创建联系人。
-      </p>
-    </section>
-  );
-}
-
-function RequestPanel({
-  card,
-  state,
-  dispatch,
-  notify,
-}: CardProps & { card: CardIdentity }) {
-  const [hook, setHook] = useState("");
-  const existing = state.cardRequests[card.id];
-  const safeHook = card.carHooks.includes(hook) ? hook : "";
-  return (
-    <section
-      className="cds-glass cds-request"
-      aria-label="先选一个话题再申请交流"
-    >
-      <div className="cds-section-heading">
-        <h3>
-          <MessageCircle size={16} aria-hidden="true" />
-          从一件小事聊起
-        </h3>
-      </div>
-      <p className="cds-small">
-        选一个对方卡片上写的话题，把回应的节奏留给对方。
-      </p>
-      <div className="cds-request-hooks">
-        {card.carHooks.map(topic => (
-          <button
-            key={topic}
-            className={safeHook === topic ? "cds-selected" : ""}
-            aria-pressed={safeHook === topic}
-            aria-label={`选择交流话题：${topic}`}
-            onClick={() => setHook(topic)}
-          >
-            <MessageCircle size={12} aria-hidden="true" />
-            {topic}
-            {safeHook === topic && <Check size={12} aria-hidden="true" />}
-          </button>
-        ))}
-      </div>
-      {!card.carHooks.length && (
-        <p className="cds-small">这张卡暂未留下话题，不开放空白交流申请。</p>
-      )}
-      {existing ? (
-        <div className="cds-request-pending" role="status">
-          <Check size={17} aria-hidden="true" />
-          <p>
-            <b>本地申请已记下 · 待对方同意</b>
-            <span>话题：{existing}</span>
-            <span>未真实发送，不会创建联系人。</span>
-          </p>
-        </div>
-      ) : (
-        <button
-          className="primary cds-wide"
-          aria-label="申请交流，仅记录本地状态，未真实发送"
-          disabled={!safeHook}
-          onClick={() => {
-            if (!safeHook) return;
-            dispatch({
-              type: "patch",
-              data: {
-                cardRequests: { ...state.cardRequests, [card.id]: safeHook },
-              },
-            });
-            notify(
-              "交流申请已在本地演示中记下，待对方同意；未真实发送，也没有创建联系人。"
-            );
-          }}
-        >
-          <Send size={14} aria-hidden="true" />
-          申请交流 · 先等对方同意
-        </button>
-      )}
-      <p className="cds-provenance">
-        本地演示，不会真实发送。申请不等于好友，卡片也不开放手机号或儿童账号。
-      </p>
+      <details className="cds-gallery-help">
+        <summary>关于示例与素材</summary>
+        <p className="cds-provenance">
+          除自己编辑的卡片外，均为设计推导的合成示例。车身插画不证明真实身份或车型，IP
+          主题为未授权概念演示。无真实定位、精确距离或研究人物资料；收藏只存灵感，不会创建联系人。
+        </p>
+      </details>
     </section>
   );
 }
@@ -932,81 +673,54 @@ export function CardViewer({
   dispatch,
   notify,
   onClose,
-}: CardProps & { onClose: () => void }) {
+}: CardEditorProps & { onClose: () => void }) {
   const card = getCard(state, state.selectedCard);
-  const own = card.id === "self";
-  // “Self” is an editing lens for one's own identity, never a bypass for sample cards.
-  const audience: Audience =
-    !own && state.cardAudience === "self" ? "nearby" : state.cardAudience;
-  const member = own ? membershipFor(state) : hasCardMembership(state, card);
-  const kind = state.cardKind;
-  const scope = kind === "car" ? card.carVisibility : card.profileVisibility;
-  const visible = canSee(scope, audience, member);
-  const requestAllowed =
-    kind === "car" &&
-    visible &&
-    !own &&
-    card.carVisibility === "授权公开" &&
-    audience !== "self";
+  const member =
+    card.id === "self" ? membershipFor(state) : hasCardMembership(state, card);
+  // Legacy cardKind is navigation compatibility data only; never split the card.
+  const visibility = getUnifiedCardVisibility({
+    card,
+    audience: state.cardAudience,
+    hasMembership: member,
+  });
   const saved = state.savedCars.includes(card.id);
   return (
-    <section
-      className="cds cds-viewer"
-      aria-label={kind === "car" ? "车卡详情" : "人卡详情"}
-    >
+    <section className="cds cds-viewer" aria-label="人车合卡详情">
       <header className="cds-viewer-header">
         <button
+          type="button"
           className="icon-btn"
           aria-label="返回原来的卡片入口"
           onClick={onClose}
         >
           <ArrowLeft size={19} aria-hidden="true" />
         </button>
-        <h2>{kind === "car" ? "一间移动小客厅" : "一个人的相处节奏"}</h2>
+        <h2>一张车卡，也认识你</h2>
         <span className="cds-header-symbol">
-          {kind === "car" ? (
-            <Car size={17} aria-hidden="true" />
-          ) : (
-            <UserRound size={17} aria-hidden="true" />
-          )}
+          <Car size={17} aria-hidden="true" />
         </span>
       </header>
       <div className="cds-viewer-context">
         <Eye size={12} aria-hidden="true" />
         <span>
-          {own ? "我的卡片 · " : "合成示例 · "}
-          {lenses.find(lens => lens.id === audience)?.label || "附近"}视角
+          {visibility.own ? "我的卡片 · " : "合成示例 · "}
+          {lenses.find(lens => lens.id === visibility.audience)?.label ||
+            "附近"}
+          视角
         </span>
       </div>
-      <CardFace
+      <UnifiedCard
         card={card}
-        kind={kind}
-        own={own}
-        visible={visible}
-        memberRequired={
-          audience === "members" && !member && scope === "本次活动成员"
-        }
+        audience={visibility.audience}
+        hasMembership={member}
       />
-      {kind === "car" && visible && (
+      {visibility.carVisible && (
         <>
           <button
-            className="secondary cds-person-link"
-            aria-label="查看独立权限的人卡，不因车卡公开而自动公开"
-            onClick={() =>
-              dispatch({ type: "patch", data: { cardKind: "person" } })
-            }
-          >
-            <UserRound size={16} aria-hidden="true" />
-            <span>
-              <b>看人卡</b>
-              <small>人卡是否可见，单独决定</small>
-            </span>
-            <ChevronRight size={17} aria-hidden="true" />
-          </button>
-          <button
+            type="button"
             className={`secondary cds-wide ${saved ? "cds-saved-button" : ""}`}
             aria-pressed={saved}
-            aria-label={`${saved ? "取消收藏" : "收藏"}车卡灵感，不创建联系人`}
+            aria-label={`${saved ? "取消收藏" : "收藏"}卡片灵感，不创建联系人`}
             onClick={() => {
               dispatch({
                 type: "patch",
@@ -1019,7 +733,7 @@ export function CardViewer({
               notify(
                 saved
                   ? "已取消收藏灵感，不影响交流状态。"
-                  : "已收藏车卡灵感，仅本地记录，没有建联。"
+                  : "已收藏卡片灵感，仅本地记录，没有建联。"
               );
             }}
           >
@@ -1030,45 +744,37 @@ export function CardViewer({
             />
             {saved ? "已收藏灵感" : "只收藏灵感，不建联"}
           </button>
+          <CardActionArea
+            cardId={card.id}
+            state={state}
+            dispatch={dispatch}
+            notify={notify}
+          />
         </>
       )}
-      {kind === "person" && (
-        <button
-          className="secondary cds-wide"
-          aria-label="返回独立权限的车卡"
-          onClick={() => dispatch({ type: "patch", data: { cardKind: "car" } })}
-        >
-          <Car size={15} aria-hidden="true" />
-          返回车卡
-          <ArrowRight size={14} aria-hidden="true" />
-        </button>
-      )}
-      {kind === "car" && visible && (
-        <CarActions
-          key={card.id}
-          cardId={card.id}
-          state={state}
-          dispatch={dispatch}
-          notify={notify}
-        />
-      )}
-      {own && visible && (
+      {visibility.own && visibility.carVisible && (
         <p className="cds-self-note">
           <UserRound size={14} aria-hidden="true" />
-          这是你自己的卡片，可以预览；不能向自己申请交流。
+          这是你自己的卡片；不能向自己申请交流、挪车或赠点。
         </p>
       )}
-      {!own && visible && kind === "car" && !requestAllowed && (
-        <p className="cds-small">
-          交流申请只在可见的授权公开车卡上开放。成员可见不等于对附近公开。
+      {!visibility.own &&
+        visibility.carVisible &&
+        !requestAllowed(state, card.id, "chat") && (
+          <p className="cds-field-note">
+            联系请求未开放；结伴意愿不是联系授权，挪车与资源事项仍各自判断。
+          </p>
+        )}
+      <details className="cds-viewer-help">
+        <summary>合卡的权限与素材说明</summary>
+        <p className="cds-footer-note">
+          {visibility.own
+            ? "自己的内容由你编辑。"
+            : "此卡为设计推导的合成示例，非原研究人物。"}
+          车辆与主人资料分别授权，不因合卡而合并许可；不提供手机号或儿童账号。虚拟主题图不证明真实身份、车型或车辆认证；IP
+          主题为未授权概念演示。
         </p>
-      )}
-      <p className="cds-footer-note">
-        {own
-          ? "自己的内容由你编辑。"
-          : "此卡为设计推导的合成示例，非原研究人物。"}
-        人卡与车卡分别授权；未使用受访者照片，不提供手机号或儿童账号。概念图不证明真实身份、车型或车辆认证。
-      </p>
+      </details>
     </section>
   );
 }

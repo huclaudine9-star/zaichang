@@ -55,31 +55,31 @@ describe("卡片读者视角与展示入口", () => {
     expect(html).toContain("PUBLIC_CAR_ALIAS");
     expect(html).toContain("PUBLIC_CAR_HOOK");
   });
-  it("另一场的报名不能读取亲子成员人卡", () => {
+  it("另一场的报名不能读取成员范围的车与主人", () => {
     const state = reducer(
       {
         ...initialState(),
-        selectedCard: "family-host",
+        selectedCard: "dog-host",
         cardKind: "person",
         cardAudience: "members",
       },
       { type: "join", id: "music" }
     );
-    expect(view(state)).not.toContain(getHostCard("family").bio);
+    expect(view(state)).not.toContain(getHostCard("dogs").bio);
     const joined = reducer(
-      { ...state, selected: "family" },
-      { type: "join", id: "family" }
+      { ...state, selected: "dogs" },
+      { type: "join", id: "dogs" }
     );
-    expect(view(joined)).toContain(getHostCard("family").bio);
+    expect(view(joined)).toContain(getHostCard("dogs").bio);
   });
   it("不能把自己视角套在他人私有成员卡上", () => {
     const state = {
       ...initialState(),
-      selectedCard: "family-host",
+      selectedCard: "dog-host",
       cardKind: "person" as const,
       cardAudience: "self" as const,
     };
-    expect(view(state)).not.toContain(getHostCard("family").bio);
+    expect(view(state)).not.toContain(getHostCard("dogs").bio);
   });
   it("未授权车卡不显示痛车海报或自述特征", () => {
     const state = {

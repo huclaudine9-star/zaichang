@@ -79,8 +79,8 @@ const samples = [
     presence: "愿意聊车" as Presence,
     chatOpen: true,
     toolsOpen: true,
-    resourceOpen: false,
-    resourceState: "未开放" as ResourceState,
+    resourceOpen: true,
+    resourceState: "已登记" as ResourceState,
   },
   {
     id: "family-host",
@@ -112,9 +112,9 @@ const samples = [
 export const receiverOptions = [
   { id: "self", label: "本人 · 本车接收人" },
   { id: "guest", label: "另一驾驶者 · 本车工具接收人" },
-  { id: "camp-host", label: "阿岚 · 不赶路号（示例）" },
-  { id: "family-host", label: "林林 · 慢慢出发号（示例）" },
-  { id: "snow-host", label: "木一 · 雪线之外号（示例）" },
+  { id: "camp-host", label: "阿岚 · Chiikawa 痛车（示例）" },
+  { id: "family-host", label: "林林 · Hello Kitty 痛车（示例）" },
+  { id: "snow-host", label: "木一 · 海岸线主题车（示例）" },
 ];
 export function getSpot(s: DemoState, id: string): ParkingSpot | undefined {
   if (id === "self")
@@ -165,7 +165,8 @@ export function requestAllowed(
       : spot.resourceOpen;
 }
 export function actorName(s: DemoState, id: string): string {
-  if (id === "self") return s.nickname;
+  if (id === "self")
+    return s.profileVisibility === "授权公开" ? s.nickname : "本次参与者";
   if (id === "guest") return "另一授权接收人";
   return sampleCards.find(card => card.id === id)?.carAlias ?? "示例接收人";
 }
@@ -200,6 +201,7 @@ export function reduceNearAction(s: DemoState, a: NearAction): DemoState {
           driverId: a.value,
           nearbyPresence: "安静在场",
           presencePublic: false,
+          stickerPublic: false,
           locationPublic: false,
           discoverable: false,
           chatOptIn: false,

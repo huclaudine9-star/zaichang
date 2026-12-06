@@ -7,6 +7,16 @@ import {
   useState,
 } from "react";
 import {
+  Heart,
+  Smile,
+  Music,
+  Clock3,
+  Camera,
+  MoveHorizontal,
+  Lightbulb,
+  CircleAlert,
+} from "lucide-react";
+import {
   AR_DURATION,
   AR_POSTER_URL,
   AR_VIDEO_URL,
@@ -303,6 +313,18 @@ export default function ARScene({
   }
 
   const rect = videoRect(size.width, size.height);
+  const StickerIcon = marker
+    ? {
+        heart: Heart,
+        smile: Smile,
+        music: Music,
+        clock: Clock3,
+        camera: Camera,
+        distance: MoveHorizontal,
+        light: Lightbulb,
+        rookie: CircleAlert,
+      }[marker.symbol]
+    : Smile;
   const secondLine = marker
     ? `${marker.presence}${layer === 3 && marker.topic ? ` · ${marker.topic}` : ""}`
     : "";
@@ -421,14 +443,26 @@ export default function ARScene({
                 className="ar-marker-label"
                 transform={`translate(${layout.label.x} ${layout.label.y})`}
               >
-                <title>{`${marker.alias} · ${secondLine}；虚构演练绑定，非原车身份`}</title>
+                <title>{`${marker.sticker} · ${marker.alias} · ${secondLine}；虚构演练绑定，非原车身份`}</title>
                 <rect
                   width={layout.label.width}
                   height={layout.label.height}
                   rx="4"
                 />
-                <text className="ar-marker-alias" x="8" y="15">
-                  {shortText(marker.alias, layout.label.width - 16, 12)}
+                <StickerIcon
+                  x="7"
+                  y="5"
+                  width="12"
+                  height="12"
+                  strokeWidth={1.5}
+                />
+                <text
+                  className="ar-marker-alias"
+                  style={{ fontSize: 11 }}
+                  x="24"
+                  y="15"
+                >
+                  {shortText(marker.sticker, layout.label.width - 30, 11)}
                 </text>
                 <text className="ar-marker-presence" x="8" y="30">
                   {shortText(secondLine, layout.label.width - 16, 11)}

@@ -1,4 +1,4 @@
-import { Car, UserRound, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { Car, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { activities, type DemoState } from "./model";
 import { getHostCard, type Audience, type CardKind } from "./cards";
 
@@ -27,24 +27,13 @@ export default function CardLinks({
       aria-label={members ? "本场成员卡片" : "主办卡片入口"}
     >
       <div className="card-links-title">
-        <b>{members ? "本场成员卡片" : "先看看，主办怎么介绍自己"}</b>
-        <span>按授权显示</span>
+        <b>{members ? "认识同场的车与主人" : "认识一下主办"}</b>
       </div>
       <div className="card-links-row">
-        <button onClick={() => onView(host.id, "person", audience)}>
-          <UserRound size={17} />
-          <span>
-            {activity.host}的人卡
-            <small>
-              {members ? "共同活动中的自我介绍" : "公开部分，或本场授权后查看"}
-            </small>
-          </span>
-          <ArrowUpRight size={15} />
-        </button>
         <button onClick={() => onView(host.id, "car", audience)}>
           <Car size={17} />
           <span>
-            看看主办的车卡<small>从主题与出行话题开始</small>
+            看看主办的车与主人<small>从车的主题，到一起做什么</small>
           </span>
           <ArrowUpRight size={15} />
         </button>
@@ -52,14 +41,14 @@ export default function CardLinks({
       {members && (
         <button
           className="card-links-self"
-          onClick={() => onView("self", "person", "self")}
+          onClick={() => onView("self", "car", "self")}
         >
           <ShieldCheck size={15} />
-          我的人卡 · 本人视角
+          我的合卡
           <ArrowUpRight size={14} />
         </button>
       )}
-      {members && <p>看卡片不等于加好友。你的私有内容不会因此对成员公开。</p>}
+      {members && <p>看卡片不会自动加好友。</p>}
     </section>
   );
 }

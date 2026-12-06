@@ -1,18 +1,28 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
+  ChevronRight,
   Gift,
-  LockKeyhole,
+  HeartHandshake,
   MessageCircle,
+  Pencil,
   Radio,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Users,
+  X,
 } from "lucide-react";
-import type { DemoProps } from "./model";
-import { canSee } from "./cards";
+import { locked, type DemoProps, type DemoState } from "./model";
 import { CarArtwork } from "./CardStudio";
+import {
+  digitalStickers,
+  equipmentOptions,
+  getDigitalSticker,
+  stickerCategories,
+  type StickerCategory,
+} from "./stickers";
 import {
   actorName,
   receiverFor,
@@ -25,6 +35,7 @@ import {
 import "./center.css";
 
 type Props = Pick<DemoProps, "state" | "dispatch" | "notify" | "setPhonePage">;
+type CenterTab = "car" | "status" | "inbox" | "help";
 const presences: Presence[] = [
   "愿意聊车",
   "安静在场",
@@ -40,26 +51,66 @@ const resourceStates: ResourceState[] = [
   "已确认运送",
 ];
 const kindLabels = { chat: "话题交流", move: "挪车事务", resource: "资源联系" };
+const parseEquipment = (text: string) =>
+  [
+    ...new Set(
+      text
+        .split(/[,，、\n]/)
+        .map(x => x.trim())
+        .filter(Boolean)
+    ),
+  ].slice(0, 12);
+
 export default function CockpitCenter({
   state: s,
   dispatch: d,
   notify,
   setPhonePage,
 }: Props) {
-  const [tab, setTab] = useState<"status" | "inbox">("status");
-  const allowed = canSee(
-    s.carVisibility,
-    "members",
-    s.registrations.includes(s.selected)
+  const [tab, setTab] = useState<CenterTab>("car");
+  const [editor, setEditor] = useState<"sticker" | "equipment" | null>(null);
+  const [stickerDraft, setStickerDraft] = useState(s.drivingSticker);
+  const [category, setCategory] = useState<StickerCategory>(
+    getDigitalSticker(s.drivingSticker).category
   );
+  const [equipmentDraft, setEquipmentDraft] = useState(s.equipment.join("，"));
+  const editorRef = useRef<HTMLElement>(null);
+  const isLocked = locked(s, "cockpit");
+  const sticker = getDigitalSticker(s.drivingSticker);
+  const draftEquipment = parseEquipment(equipmentDraft);
   const inbox = s.nearRequests.filter(r => receiverFor(s, r) === s.inboxAs);
+  const pendingCount = inbox.filter(r => r.status === "submitted").length;
+
+  useEffect(() => setStickerDraft(s.drivingSticker), [s.drivingSticker]);
+  useEffect(() => setEquipmentDraft(s.equipment.join("，")), [s.equipment]);
+  useEffect(() => {
+    if (isLocked) setEditor(null);
+  }, [isLocked]);
+  useEffect(() => {
+    if (editor)
+      editorRef.current?.scrollIntoView({ block: "start", behavior: "auto" });
+  }, [editor]);
+
+  const patch = (data: Partial<DemoState>) => {
+    if (isLocked) return;
+    d({ type: "patch", data });
+  };
   const handoff = (page: "cards" | "nearby" | "help", label: string) => {
-    d({ type: "patch", data: { handoff: { to: "phone", page, label } } });
+    if (isLocked) return;
+    patch({ handoff: { to: "phone", page, label } });
     setPhonePage(page);
     notify("已接续手机 · 仅本地演示");
   };
+  const openEditor = (next: "sticker" | "equipment") => {
+    if (isLocked) return;
+    setStickerDraft(s.drivingSticker);
+    setEquipmentDraft(s.equipment.join("，"));
+    setCategory(getDigitalSticker(s.drivingSticker).category);
+    setEditor(next);
+  };
   const toggle = (
     key:
+      | "stickerPublic"
       | "presencePublic"
       | "locationPublic"
       | "chatOptIn"
@@ -71,7 +122,8 @@ export default function CockpitCenter({
     <button
       className={"ctr-toggle " + (s[key] ? "is-on" : "")}
       aria-pressed={s[key]}
-      onClick={() => d({ type: "patch", data: { [key]: !s[key] } })}
+      disabled={isLocked}
+      onClick={() => patch({ [key]: !s[key] })}
     >
       <span>
         <b>{title}</b>
@@ -81,117 +133,362 @@ export default function CockpitCenter({
     </button>
   );
   const progress = (r: NearRequest, status: NearRequest["status"]) => {
+    if (isLocked) return;
     d({ type: "near-progress", id: r.id, status, actor: s.inboxAs });
   };
+
+  // The parent also removes this surface until the driver actively resumes.
+  if (isLocked) return null;
+
   return (
     <div className="ctr">
       <div className="ctr-heading">
         <div>
-          <span className="cockpit-eyebrow">BE HERE. AT YOUR OWN PACE.</span>
-          <h1>回到附近，先从自己开始。</h1>
-          <p>本车状态与事项中心 · 只有驻车后才展开</p>
+          <span className="cockpit-eyebrow">MY LITTLE MOVING ROOM</span>
+          <h1>我的车，我的出行性格。</h1>
         </div>
-        <ShieldCheck size={28} />
+        <span className="ctr-parked">
+          <ShieldCheck size={14} /> 驻车中
+        </span>
       </div>
-      <div className="ctr-tabs">
-        <button
-          className={tab === "status" ? "active" : ""}
-          onClick={() => setTab("status")}
-        >
-          本车此刻
-        </button>
-        <button
-          className={tab === "inbox" ? "active" : ""}
-          onClick={() => setTab("inbox")}
-        >
-          请求处理{" "}
-          <span>{inbox.filter(r => r.status === "submitted").length}</span>
-        </button>
-      </div>
-      {tab === "status" ? (
-        <div className="ctr-columns">
-          <section className="ctr-card ctr-car">
-            <div className="ctr-label">
-              <b>我的移动小空间</b>
-              <span>{allowed ? "本人授权摘要" : "私人"}</span>
-            </div>
-            {allowed ? (
-              <>
-                <CarArtwork skin={s.skin} compact />
-                <h2>{s.carAlias}</h2>
-                <p>{s.carFeatures.slice(0, 3).join(" · ")}</p>
-                <small>数字痛车概念，不代表真实改装或车型认证</small>
-              </>
-            ) : (
-              <div className="ctr-private">
-                <LockKeyhole size={32} />
-                <h2>先留给自己，也很好。</h2>
-                <p>中控不显示未授权车卡内容</p>
+      <nav className="ctr-tabs" aria-label="本车中心内容">
+        {(
+          [
+            ["car", "我的车"],
+            ["status", "状态与权限"],
+            ["inbox", "请求处理"],
+            ["help", "帮助"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            className={tab === id ? "active" : ""}
+            aria-current={tab === id ? "page" : undefined}
+            onClick={() => {
+              setTab(id);
+              setEditor(null);
+            }}
+          >
+            {label}
+            {id === "inbox" && pendingCount > 0 && <span>{pendingCount}</span>}
+          </button>
+        ))}
+      </nav>
+
+      {tab === "car" && (
+        <>
+          <div className="ctr-my-car">
+            <section className="ctr-car-hero" aria-label="我的车与数字车贴">
+              <div className="ctr-car-title">
+                <div>
+                  <span>我的移动小空间</span>
+                  <h2>{s.carAlias || "还没起名的小客厅"}</h2>
+                </div>
+                <span className="ctr-theme-name">
+                  <Sparkles size={12} />
+                  {s.skin}
+                </span>
               </div>
-            )}
-            <button
-              className="ctr-button"
-              onClick={() => handoff("cards", "人卡与车卡授权")}
-            >
-              手机编辑与授权 <Smartphone size={15} />
-            </button>
-            <div className="ctr-driver">
-              <label>
-                本次使用人
-                <select
-                  value={s.driverId}
-                  onChange={e =>
-                    d({
-                      type: "driver",
-                      value: e.target.value as "self" | "guest",
-                    })
-                  }
+              <div className="ctr-car-scene">
+                <CarArtwork skin={s.skin} />
+                <button
+                  className="ctr-sticker"
+                  onClick={() => openEditor("sticker")}
+                  aria-label="编辑我的数字车贴"
                 >
-                  <option value="self">本人</option>
-                  <option value="guest">另一驾驶者（演练）</option>
-                </select>
-              </label>
-              <p>
-                换人撤回前一人的此刻状态与区位公开；不改变作品和资源持有权。
-              </p>
-            </div>
-            <button
-              className="ctr-button"
-              onClick={() =>
-                d({
-                  type: "patch",
-                  data: { myCarConfirmed: !s.myCarConfirmed },
-                })
+                  <span className="ctr-sticker-kicker">
+                    DIGITAL STICKER <Pencil size={11} />
+                  </span>
+                  <strong>{sticker.text || "给今天的路，留一句话"}</strong>
+                </button>
+              </div>
+              <div className="ctr-car-personality">
+                <div className="ctr-chips">
+                  {s.carFeatures.slice(0, 3).map(x => (
+                    <span key={x}>{x}</span>
+                  ))}
+                </div>
+                <button
+                  className="ctr-text-button"
+                  onClick={() => handoff("cards", "我的卡 · 车主题与出行性格")}
+                >
+                  手机编辑我的卡 <Smartphone size={14} />
+                </button>
+              </div>
+            </section>
+
+            <aside className="ctr-car-side">
+              <section
+                className="ctr-equipment-summary"
+                aria-label="装备自述与互助响应"
+              >
+                <span className="ctr-mini-label">HELP SOMEONE NEARBY</span>
+                <div className="ctr-label">
+                  <b>随车装备与互助</b>
+                  <button
+                    className="ctr-text-button"
+                    onClick={() => openEditor("equipment")}
+                  >
+                    编辑 <Pencil size={13} />
+                  </button>
+                </div>
+                <div className="ctr-chips">
+                  {s.equipment.length ? (
+                    s.equipment.map(x => <span key={x}>{x}</span>)
+                  ) : (
+                    <span>还没填写装备</span>
+                  )}
+                </div>
+                <div className="ctr-help-readiness">
+                  <span>资源联系入口</span>
+                  <b>{s.resourceOptIn ? "已开放" : "未开放"}</b>
+                  <span>AED 演练状态</span>
+                  <b>{s.resourceState}</b>
+                </div>
+                <p className="ctr-foot">
+                  装备是自述，登记不代表此刻可取或可交付。
+                </p>
+                <button
+                  className="ctr-button ctr-response-link"
+                  onClick={() => setTab("status")}
+                >
+                  管理本次互助响应 <ChevronRight size={14} />
+                </button>
+                <button
+                  className="ctr-text-button"
+                  onClick={() => handoff("help", "附近互助 · 先帮助有需要的人")}
+                >
+                  手机看看附近互助 <Smartphone size={14} />
+                </button>
+              </section>
+              <section className="ctr-owner" aria-label="主人的相处节奏">
+                <span className="ctr-mini-label">
+                  THE PERSON BEHIND THE WHEEL
+                </span>
+                <div className="ctr-owner-name">
+                  <span aria-hidden="true">
+                    {Array.from(s.nickname || "我")[0]}
+                  </span>
+                  <h3>{s.nickname || "我"}</h3>
+                </div>
+                <p>{s.bio}</p>
+                <div className="ctr-owner-pace">
+                  <HeartHandshake size={17} />
+                  <span>{s.connectionPace || "按自己的节奏，慢慢认识"}</span>
+                </div>
+                <div className="ctr-chips ctr-owner-hobbies">
+                  {s.hobbies.slice(0, 3).map(x => (
+                    <span key={x}>{x}</span>
+                  ))}
+                </div>
+                {s.carConversationHooks[0] && (
+                  <p className="ctr-conversation">
+                    <MessageCircle size={14} />
+                    {s.carConversationHooks[0]}
+                  </p>
+                )}
+              </section>
+            </aside>
+          </div>
+          <div className="ctr-quick-row">
+            <button onClick={() => setTab("status")}>
+              <span className="ctr-presence-dot" />
+              <span>此刻 · {s.nearbyPresence}</span>
+              <ChevronRight size={15} />
+            </button>
+            <button onClick={() => setTab("inbox")}>
+              <Radio size={15} />
+              <span>
+                {pendingCount ? `${pendingCount} 条请求待处理` : "请求收件箱"}
+              </span>
+              <ChevronRight size={15} />
+            </button>
+          </div>
+
+          {editor && (
+            <section
+              ref={editorRef}
+              className="ctr-card ctr-editor"
+              aria-label={
+                editor === "sticker" ? "数字车贴编辑" : "随车装备编辑"
               }
             >
-              {s.myCarConfirmed
-                ? "撤回本次车辆确认"
-                : "本人确认这次使用的车 · 模拟"}
-            </button>
-            <p className="ctr-foot">工具接收人与资源持有人独立于本次驾驶者。</p>
-          </section>
+              <div className="ctr-editor-heading">
+                <div>
+                  <span className="ctr-mini-label">MAKE IT YOURS</span>
+                  <h2>
+                    {editor === "sticker"
+                      ? "今天想贴哪一句？"
+                      : "车里带了些什么？"}
+                  </h2>
+                </div>
+                <button
+                  className="ctr-close"
+                  aria-label="关闭编辑，不保存草稿"
+                  onClick={() => setEditor(null)}
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              <div className="ctr-editor-tabs">
+                <button
+                  className={editor === "sticker" ? "active" : ""}
+                  aria-pressed={editor === "sticker"}
+                  onClick={() => openEditor("sticker")}
+                >
+                  数字车贴
+                </button>
+                <button
+                  className={editor === "equipment" ? "active" : ""}
+                  aria-pressed={editor === "equipment"}
+                  onClick={() => openEditor("equipment")}
+                >
+                  随车装备
+                </button>
+              </div>
+              {editor === "sticker" ? (
+                <>
+                  <div className="ctr-category-tabs" aria-label="车贴类目">
+                    {stickerCategories.map(x => (
+                      <button
+                        key={x}
+                        className={category === x ? "active" : ""}
+                        aria-pressed={category === x}
+                        onClick={() => setCategory(x)}
+                      >
+                        {x}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="ctr-sticker-options">
+                    {digitalStickers
+                      .filter(x => x.category === category)
+                      .map(x => (
+                        <button
+                          key={x.text}
+                          className={stickerDraft === x.text ? "active" : ""}
+                          aria-pressed={stickerDraft === x.text}
+                          onClick={() => setStickerDraft(x.text)}
+                        >
+                          {x.text}
+                          {stickerDraft === x.text && <Check size={14} />}
+                        </button>
+                      ))}
+                  </div>
+                  <label className="ctr-input-label">
+                    也可以自己写一句
+                    <input
+                      value={stickerDraft}
+                      maxLength={28}
+                      placeholder="最多 28 字，按你的说法写"
+                      onChange={e =>
+                        setStickerDraft(
+                          Array.from(e.target.value).slice(0, 28).join("")
+                        )
+                      }
+                    />
+                    <small>{Array.from(stickerDraft).length} / 28</small>
+                  </label>
+                  <div className="ctr-editor-bottom">
+                    <p className="ctr-foot">
+                      保存只改车贴；对外展示在“状态与权限”单独开启。
+                    </p>
+                    <button
+                      className="ctr-button ctr-primary"
+                      disabled={!stickerDraft.trim()}
+                      onClick={() => {
+                        patch({
+                          drivingSticker: Array.from(stickerDraft.trim())
+                            .slice(0, 28)
+                            .join(""),
+                        });
+                        setEditor(null);
+                        notify("数字车贴已保存，公开设置未改变。");
+                      }}
+                    >
+                      保存车贴 <Check size={15} />
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="ctr-equipment-options" aria-label="装备多选">
+                    {equipmentOptions.map(x => (
+                      <button
+                        key={x}
+                        className={draftEquipment.includes(x) ? "active" : ""}
+                        aria-pressed={draftEquipment.includes(x)}
+                        onClick={() =>
+                          setEquipmentDraft(
+                            (draftEquipment.includes(x)
+                              ? draftEquipment.filter(y => y !== x)
+                              : [...draftEquipment, x]
+                            ).join("，")
+                          )
+                        }
+                      >
+                        {draftEquipment.includes(x) && <Check size={13} />}
+                        {x}
+                      </button>
+                    ))}
+                  </div>
+                  <label className="ctr-input-label">
+                    编辑装备清单
+                    <textarea
+                      rows={2}
+                      maxLength={160}
+                      value={equipmentDraft}
+                      placeholder="也可以自写，用逗号分隔；最多 12 项"
+                      onChange={e => setEquipmentDraft(e.target.value)}
+                    />
+                  </label>
+                  <div className="ctr-editor-bottom">
+                    <p className="ctr-foot">
+                      仅保存装备自述，不改变资源联系入口、设备状态或持有人。
+                    </p>
+                    <button
+                      className="ctr-button ctr-primary"
+                      onClick={() => {
+                        patch({ equipment: draftEquipment });
+                        setEditor(null);
+                        notify("装备自述已保存，资源权限与状态未改变。");
+                      }}
+                    >
+                      保存装备 <Check size={15} />
+                    </button>
+                  </div>
+                </>
+              )}
+            </section>
+          )}
+        </>
+      )}
+
+      {tab === "status" && (
+        <div className="ctr-columns">
           <section className="ctr-card">
             <div className="ctr-label">
               <b>此刻，按自己的节奏</b>
-              <span>短时自述</span>
+              <span>本次状态</span>
             </div>
             <div className="ctr-presences">
               {presences.map(p => (
                 <button
                   key={p}
                   className={s.nearbyPresence === p ? "active" : ""}
-                  onClick={() =>
-                    d({ type: "patch", data: { nearbyPresence: p } })
-                  }
+                  aria-pressed={s.nearbyPresence === p}
+                  onClick={() => patch({ nearbyPresence: p })}
                 >
                   {p}
                 </button>
               ))}
             </div>
-            <p className="ctr-foot">
-              “行程紧张”表示暂不互动，不赋予道路优先权。
-            </p>
-            {toggle("presencePublic", "公开此刻状态", "不自动公开人卡或位置")}
+            {toggle("presencePublic", "公开此刻状态", "只公开你选择的此刻状态")}
+            {toggle(
+              "stickerPublic",
+              "对外展示数字车贴",
+              "不联动人卡、区位或联系权限"
+            )}
             {toggle(
               "locationPublic",
               "公开本次模拟区位",
@@ -199,66 +496,68 @@ export default function CockpitCenter({
             )}
             {toggle("chatOptIn", "接受话题联系请求", "拒绝社交不阻断工具通知")}
             {toggle("toolsOptIn", "接收挪车等工具通知", "不授予车辆控制权")}
+            <div className="ctr-driver">
+              <label>
+                本次使用人
+                <select
+                  value={s.driverId}
+                  onChange={e => {
+                    if (!isLocked)
+                      d({
+                        type: "driver",
+                        value: e.target.value as "self" | "guest",
+                      });
+                  }}
+                >
+                  <option value="self">本人</option>
+                  <option value="guest">另一驾驶者（演练）</option>
+                </select>
+              </label>
+            </div>
             <label className="ctr-select">
               工具通知接收人
               <select
                 value={s.toolReceiver}
                 onChange={e =>
-                  d({
-                    type: "patch",
-                    data: { toolReceiver: e.target.value as "self" | "guest" },
-                  })
+                  patch({ toolReceiver: e.target.value as "self" | "guest" })
                 }
               >
                 <option value="self">本人</option>
                 <option value="guest">另一授权接收人（演练）</option>
               </select>
             </label>
-            {toggle(
-              "resourceOptIn",
-              "开放资源联系入口",
-              "设备登记不代表随时可取"
-            )}
-            <div className="ctr-resource-fields">
-              <label>
-                资源持有人
-                <select
-                  value={s.resourceHolder}
-                  onChange={e =>
-                    d({
-                      type: "patch",
-                      data: {
-                        resourceHolder: e.target.value as "self" | "guest",
-                      },
-                    })
-                  }
-                >
-                  <option value="self">本人</option>
-                  <option value="guest">另一持有人（演练）</option>
-                </select>
-              </label>
-              <label>
-                本车AED演练状态
-                <select
-                  value={s.resourceState}
-                  onChange={e =>
-                    d({
-                      type: "patch",
-                      data: { resourceState: e.target.value as ResourceState },
-                    })
-                  }
-                >
-                  {resourceStates.map(x => (
-                    <option key={x}>{x}</option>
-                  ))}
-                </select>
-              </label>
+          </section>
+          <section className="ctr-card">
+            <div className="ctr-label">
+              <b>本次在场与资源</b>
+              <span>各自独立</span>
             </div>
-            <p className="ctr-foot ctr-warning">
-              仅演练登记与确认，无真实设备、120联动或配送。未核验维护/设备状态，不用于急救。
-            </p>
+            <div className="ctr-session-summary">
+              <span>本次车辆</span>
+              <b>{s.myCarConfirmed ? "本人已确认" : "尚未确认"}</b>
+            </div>
             <button
               className="ctr-button"
+              onClick={() => patch({ myCarConfirmed: !s.myCarConfirmed })}
+            >
+              {s.myCarConfirmed
+                ? "撤回本次车辆确认"
+                : "本人确认这次使用的车 · 模拟"}
+            </button>
+            <div className="ctr-session-summary">
+              <span>车卡 / 人卡范围</span>
+              <b>
+                {s.carVisibility} / {s.profileVisibility}
+              </b>
+            </div>
+            <button
+              className="ctr-text-button"
+              onClick={() => handoff("cards", "我的卡 · 独立可见范围")}
+            >
+              手机管理卡片范围 <Smartphone size={14} />
+            </button>
+            <button
+              className="ctr-button ctr-discovery"
               onClick={() => {
                 if (
                   !s.discoverable &&
@@ -271,15 +570,57 @@ export default function CockpitCenter({
                   );
                   return;
                 }
-                d({ type: "patch", data: { discoverable: !s.discoverable } });
+                patch({ discoverable: !s.discoverable });
               }}
             >
-              {s.discoverable ? "暂停本次被发现" : "允许本次被发现"}{" "}
+              {s.discoverable ? "暂停本次被发现" : "允许本次被发现"}
               <ArrowRight size={15} />
+            </button>
+            {toggle(
+              "resourceOptIn",
+              "开放资源联系入口",
+              "装备清单不代表设备随时可取"
+            )}
+            <div className="ctr-resource-fields">
+              <label>
+                资源持有人
+                <select
+                  value={s.resourceHolder}
+                  onChange={e =>
+                    patch({
+                      resourceHolder: e.target.value as "self" | "guest",
+                    })
+                  }
+                >
+                  <option value="self">本人</option>
+                  <option value="guest">另一持有人（演练）</option>
+                </select>
+              </label>
+              <label>
+                本车 AED 演练状态
+                <select
+                  value={s.resourceState}
+                  onChange={e =>
+                    patch({ resourceState: e.target.value as ResourceState })
+                  }
+                >
+                  {resourceStates.map(x => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <p className="ctr-foot ctr-warning">
+              资源状态均为演练，未核验真实设备，不用于急救。
+            </p>
+            <button className="ctr-text-button" onClick={() => setTab("help")}>
+              查看权限与演练说明 <ChevronRight size={14} />
             </button>
           </section>
         </div>
-      ) : (
+      )}
+
+      {tab === "inbox" && (
         <div className="ctr-inbox">
           <div
             className={
@@ -289,16 +630,16 @@ export default function CockpitCenter({
             <Users size={20} />
             <div>
               <b>
-                {s.inboxAs === "self" ? "本人接收端" : "已切换为示例接收端"}
+                {s.inboxAs === "self"
+                  ? "本人接收端 · 本地演练"
+                  : "已切换为示例接收端 · 本地演练"}
               </b>
               <p>仅扮演下列接收人，不代表本人有权处理他人的真实事项。</p>
             </div>
             <select
               aria-label="演练接收人"
               value={s.inboxAs}
-              onChange={e =>
-                d({ type: "patch", data: { inboxAs: e.target.value } })
-              }
+              onChange={e => patch({ inboxAs: e.target.value })}
             >
               {receiverOptions.map(x => (
                 <option key={x.id} value={x.id}>
@@ -391,14 +732,15 @@ export default function CockpitCenter({
                     </p>
                     <button
                       className="ctr-button"
-                      onClick={() =>
-                        d({
-                          type: "near-message",
-                          id: r.id,
-                          actor: s.inboxAs,
-                          text: "可以，先从这个话题聊起。",
-                        })
-                      }
+                      onClick={() => {
+                        if (!isLocked)
+                          d({
+                            type: "near-message",
+                            id: r.id,
+                            actor: s.inboxAs,
+                            text: "可以，先从这个话题聊起。",
+                          });
+                      }}
                     >
                       <MessageCircle size={15} />
                       记录预设回应
@@ -410,6 +752,11 @@ export default function CockpitCenter({
                     {m.author}：{m.text}
                   </p>
                 ))}
+                {r.status === "delivering" && (
+                  <p className="ctr-foot">
+                    持有人已声明运送，仍需手机请求者核实收到后关闭事项。
+                  </p>
+                )}
                 <small className="ctr-foot">
                   全部本地模拟，无真实通知、召唤或急救配送。
                 </small>
@@ -417,6 +764,52 @@ export default function CockpitCenter({
             ))
           )}
         </div>
+      )}
+
+      {tab === "help" && (
+        <section className="ctr-card ctr-help">
+          <span className="ctr-mini-label">A FEW THINGS TO KNOW</span>
+          <h2>自己的空间，自己的边界。</h2>
+          <div>
+            <h3>看见自己，不等于公开自己</h3>
+            <p>
+              驻车中控是本人的摘要。人卡、车卡、数字车贴、此刻状态与模拟区位独立控制；保存车贴或装备不会自动开启任何公开许可。车辆被发现仍需本人确认本次车辆、区位许可和公开车卡。
+            </p>
+          </div>
+          <div>
+            <h3>三种角色，不必是同一个人</h3>
+            <p>
+              本次驾驶者、工具通知接收人和资源持有人各自独立。换人会撤回前一人的此刻状态、区位公开及话题许可，不改变车卡作品、装备或资源持有权。“行程紧张”不赋予道路优先权。
+            </p>
+          </div>
+          <div>
+            <h3>装备是自述，资源响应要另行确认</h3>
+            <p>
+              随车装备清单不是急救可取承诺。资源联系入口、AED
+              演练状态和持有人单独设置；没有真实设备核验、120
+              联动或配送。真实紧急情况请联系当地紧急救助服务。
+            </p>
+          </div>
+          <div>
+            <h3>请求必须由对应接收人处理</h3>
+            <p>
+              “请求处理”可切换演练身份，示例接收端不代表本人拥有真实处理权。挪车与资源请求需手机请求者核实解决后闭环，接收人的声明不会直接关闭事项。
+            </p>
+          </div>
+          <div>
+            <h3>先专注路上，再主动继续</h3>
+            <p>
+              驾驶、接管或状态未知时，中控收起内容与编辑。恢复驻车后仍需主动点“继续驻车体验”，不会自动展开。车主题是虚拟卡面，不控制或认证真实车辆；IP
+              主题仅作未授权概念演示。
+            </p>
+          </div>
+          <button
+            className="ctr-button"
+            onClick={() => handoff("help", "帮助与公共资源演练")}
+          >
+            手机查看帮助 <Smartphone size={15} />
+          </button>
+        </section>
       )}
     </div>
   );

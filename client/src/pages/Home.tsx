@@ -54,15 +54,12 @@ export default function Home() {
   };
   const props = { state, dispatch, notify, phonePage, setPhonePage };
   const scenarios: [string, Page, string][] = [
-    ["01", "nearby", "停车场里的授权车卡"],
-    ["02", "intent", "找到自己的参加节奏"],
-    ["03", "detail", "核对条件，确认参加"],
-    ["04", "together", "做件小事，慢慢熟悉"],
-    ["05", "connections", "结束之后，自愿联系"],
-    ["06", "cards", "人卡与痛车工作室"],
-    ["07", "tools", "挪车工具，不必交友"],
-    ["08", "credits", "一点感谢，小小装饰"],
-    ["09", "help", "互助与公共资源"],
+    ["01", "nearby", "首页 · 看见附近的车"],
+    ["02", "help", "互助 · 附近帮一把"],
+    ["03", "together", "结伴 · 一起做点什么"],
+    ["04", "cards", "我的车 · 主题与车贴"],
+    ["05", "connections", "联系 · 留住一次相遇"],
+    ["06", "credits", "credits · 一点感谢"],
   ];
   const states: [VehicleState, string][] = [
     ["parked", "安全驻车"],
@@ -109,7 +106,7 @@ export default function Home() {
           <div>
             <span className="eyebrow">LESS PRESSURE. MORE NEARBY.</span>
             <h1>回到附近，让相遇有个开始。</h1>
-            <p>手机看见附近，中控表达此刻，HUD把数字轻轻放回现实。</p>
+            <p>先帮一件事，再一起出发。让车成为认识附近的开场。</p>
           </div>
           <div className="view-switch" aria-label="显示模式">
             {(
@@ -155,13 +152,13 @@ export default function Home() {
               <p>
                 不必擅长社交，
                 <br />
-                先有一件共同的小事。
+                先帮上一件实际的事。
               </p>
             </div>
             <div className="rail-foot">
-              城市野餐 / CITY PICNIC
+              附近互助 / HELP FIRST
               <br />
-              交互展示 · 非完整 MVP
+              帮助 · 结伴 · 表达
             </div>
           </aside>
           <section className="preview-stage">
@@ -172,11 +169,11 @@ export default function Home() {
               </span>
               <span>
                 {view === "phone"
-                  ? "手机 · 停车场发现与现场操作"
+                  ? "手机 · 附近首页与实际互助"
                   : view === "cockpit"
-                    ? "中控 · 本车状态与请求处理"
+                    ? "中控 · 我的车与个性表达"
                     : view === "hud"
-                      ? "AR-HUD · 实景视频与对象锚点"
+                      ? "AR-HUD · 实景数字车尾贴"
                       : "同一附近 · 三种交互密度"}
               </span>
             </div>
@@ -189,7 +186,7 @@ export default function Home() {
                   </div>
                   <HUD key={sessionKey} {...props} />
                   <span className="device-footnote">
-                    VIDEO AR-HUD · 虚构车卡，非原车身份或光学标定
+                    AR-HUD · 路上轻量看，停稳再互动
                   </span>
                 </div>
               )}
@@ -216,11 +213,11 @@ export default function Home() {
                   <div className="cockpit-notes">
                     <span>
                       <ShieldCheck size={15} />
-                      不镜像完整人卡；接收人明确切换
+                      这辆车是什么样，能帮上什么忙
                     </span>
                     <span>
                       <Smartphone size={15} />
-                      复杂表单接续到手机，不提前占位
+                      结伴与完整交流，接续到手机
                     </span>
                   </div>
                 </div>
@@ -229,22 +226,22 @@ export default function Home() {
                 <div className="stage-story">
                   <div className="story-index">REAL WORLD FIRST / NEARBY</div>
                   <h2>
-                    不是寻找
+                    帮上一件事。
                     <br />
-                    更多的人。
+                    再一起出发。
                     <br />
                     <span>
-                      是多一点，
+                      原来你也，
                       <br />
-                      共同的时刻。
+                      喜欢这个。
                     </span>
                   </h2>
                   <p>
-                    一张痛车卡、一首歌、
+                    挪车、借工具、取送物资。
                     <br />
-                    一段牵绳散步。
+                    周末露营、一起带娃。
                     <br />
-                    欣赏、交流或帮一件小事，不必先成为好友。
+                    一句好笑的车贴，也能成为开场。
                   </p>
                   <button onClick={() => setView("both")}>
                     看看三屏如何分工 <ArrowUpRight size={19} />
@@ -321,14 +318,16 @@ export default function Home() {
           </button>
           <h3>这个 Demo 怎么看？</h3>
           <p>
-            切换手机、中控、HUD或三屏对照。手机从授权车卡开始，活动保留为次级入口；三屏共用本地状态，不共用全部权限。
+            手机先看附近停车场和车辆，点击进入车与主人的合卡。实际互助优先，结伴活动其次，再用车贴与IP表达自己；中控直接展示自己的车，HUD显示前方车的数字车贴。
           </p>
           <p>
-            手机提交请求后，中控「本车中心→请求处理」选择对应示例接收人演练处理。HUD用专注/附近/驻车增强三档；不是BMW原版五档。
+            手机提交挪车或物资请求后，中控请求处理选择对应演练接收人回应。已登记、接收请求和实际交付是不同状态；提供物资不表示具有医疗执行资格。
           </p>
           <p>
-            二维码不发送通知，导航仅模拟回执，AED
-            是展示资料，不用于急救。刷新或重置会清除演示。
+            所有人物、车型类别、资源与区位都是展示样例；角色痛车为未授权概念素材，不证明真实车型或身份。HUD是人工初始化后离线CSRT视频域跟踪，不是实车配准、身份识别或向后车广播。原片车速、ADAS与来源保留，暂停不代表驻车。
+          </p>
+          <p>
+            二维码不发送真实通知，资源兼容与耗材库存未接入。AED展示不用于急救，紧急情况立即拨打120/119，不等待App；刷新或重置清除演示。
           </p>
         </div>
       )}

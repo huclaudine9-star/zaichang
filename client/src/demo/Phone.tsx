@@ -48,13 +48,14 @@ import {
 import { Mark, TopicIcon } from "./Visuals";
 import CardStudio, { CardViewer } from "./CardStudio";
 import NearbyParking, { AEDPanel } from "./NearbyParking";
+import NearbyHelp from "./NearbyHelp";
 import { getSpot } from "./nearby";
 import CardLinks from "./CardLinks";
 import { type Audience, type CardKind } from "./cards";
 import "./card-links.css";
 
 const tabs: { page: Page; label: string; icon: typeof Compass }[] = [
-  { page: "nearby", label: "附近", icon: Compass },
+  { page: "nearby", label: "首页", icon: Compass },
   { page: "together", label: "一起", icon: Users },
   { page: "connections", label: "联系", icon: MessageCircle },
   { page: "cards", label: "我的", icon: UserRound },
@@ -904,10 +905,13 @@ export default function Phone({
       );
     if (page === "help")
       return (
-        <>
-          {header("AED与附近资源 · 演练")}
-          <AEDPanel state={s} dispatch={d} notify={notify} />
-        </>
+        <NearbyHelp
+          state={s}
+          dispatch={d}
+          notify={notify}
+          setPhonePage={go}
+          onView={openCard}
+        />
       );
   };
   return (
@@ -928,8 +932,14 @@ export default function Phone({
               onClick={() => go(p)}
               className={
                 page === p ||
-                (p === "cards" &&
-                  ["credits", "tools", "help", "cardview"].includes(page))
+                (page === "cardview" &&
+                  p ===
+                    (s.cardReturn?.page === "cards"
+                      ? "cards"
+                      : s.cardReturn?.page === "together"
+                        ? "together"
+                        : "nearby")) ||
+                (p === "cards" && ["credits", "tools", "help"].includes(page))
                   ? "active"
                   : ""
               }

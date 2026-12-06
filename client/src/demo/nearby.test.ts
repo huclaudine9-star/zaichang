@@ -224,6 +224,7 @@ describe("回到附近的独立互动", () => {
       ...initialState(),
       nearbyPresence: "愿意聊车" as const,
       presencePublic: true,
+      stickerPublic: true,
       locationPublic: true,
       discoverable: true,
       chatOptIn: true,
@@ -232,6 +233,7 @@ describe("回到附近的独立互动", () => {
     };
     const a = reducer(s, { type: "driver", value: "guest" });
     expect(a.presencePublic).toBe(false);
+    expect(a.stickerPublic).toBe(false);
     expect(a.locationPublic).toBe(false);
     expect(a.chatOptIn).toBe(false);
     expect(a.toolsOptIn).toBe(true);
@@ -283,8 +285,39 @@ describe("回到附近的独立互动", () => {
     ).toBe(driving);
   });
   it("公开工具接收标识使用车卡别名而非私有人卡昵称", () => {
-    expect(actorName(initialState(), "family-host")).toBe("慢慢出发号");
+    expect(actorName(initialState(), "family-host")).toBe("Hello Kitty 痛车");
     expect(actorName(initialState(), "family-host")).not.toBe("林林");
+  });
+  it("私有主人昵称不经事务发送者和临时消息作者泄漏", () => {
+    const privateState = { ...initialState(), nickname: "PRIVATE_SENDER_NAME" };
+    expect(actorName(privateState, "self")).toBe("本次参与者");
+    expect(
+      actorName({ ...privateState, profileVisibility: "本次活动成员" }, "self")
+    ).toBe("本次参与者");
+    let opened = reducer(privateState, {
+      type: "near-request",
+      target: "camp-host",
+      kind: "chat",
+      topic: "周末一起露营",
+    });
+    const id = opened.nearRequests[0].id;
+    opened = reducer(
+      { ...opened, inboxAs: "camp-host" },
+      { type: "near-progress", id, actor: "camp-host", status: "accepted" }
+    );
+    const messaged = reducer(opened, {
+      type: "near-message",
+      id,
+      actor: "self",
+      text: "可以先确认公共集合点吗？",
+    });
+    expect(messaged.nearRequests[0].messages[0].author).toBe("本次参与者");
+    expect(JSON.stringify(messaged.nearRequests)).not.toContain(
+      "PRIVATE_SENDER_NAME"
+    );
+    expect(
+      actorName({ ...privateState, profileVisibility: "授权公开" }, "self")
+    ).toBe("PRIVATE_SENDER_NAME");
   });
   it("手机未挂载时换场也撤回旧车辆确认与区位公开", () => {
     const old = {

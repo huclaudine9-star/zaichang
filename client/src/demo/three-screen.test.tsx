@@ -29,7 +29,7 @@ describe("三屏现实优先", () => {
       carNote: "PRIVATE_CAR_NOTE",
     });
     expect(html).toContain("hud-layer-2");
-    expect(html).toContain("授权状态示例");
+    expect(html).toContain("本车数字车贴");
     expect(html).not.toContain("PRIVATE_PERSON");
     expect(html).not.toContain("PRIVATE_HOBBY");
     expect(html).not.toContain("PRIVATE_CAR_NOTE");
@@ -42,7 +42,7 @@ describe("三屏现实优先", () => {
     const html = hud(s);
     expect(html).toContain("hud-layer-2");
     expect(html).toContain("正在载入实景视频");
-    expect(getARMarkers(s, 2, 2)[0].alias).toBe("不赶路号");
+    expect(getARMarkers(s, 2, 2)[0].alias).toBe("Chiikawa 痛车");
     expect(html).not.toContain("车卡话题 ·");
   });
   it("未知接管和驻车待恢复都撤下附近身份线索", () => {
@@ -53,8 +53,8 @@ describe("三屏现实优先", () => {
     ]) {
       const html = hud(s);
       expect(html).toContain("hud-layer-1");
-      expect(html).not.toContain("不赶路号");
-      expect(html).not.toContain("慢慢出发号");
+      expect(html).not.toContain("Chiikawa 痛车");
+      expect(html).not.toContain("Hello Kitty 痛车");
     }
   });
   it("导航必须已有模拟回执，不能无任务生成方向", () => {
@@ -66,17 +66,17 @@ describe("三屏现实优先", () => {
       "湖畔公园 · 公共草坪"
     );
   });
-  it("中控中心不渲染未授权车卡特征", () => {
+  it("中控默认直接展示自己的私有车草稿与帮助装备", () => {
     const html = renderToStaticMarkup(
       <CockpitCenter
         state={{ ...initialState(), carFeatures: ["PRIVATE_FEATURE"] }}
         {...callbacks}
       />
     );
-    expect(html).not.toContain("PRIVATE_FEATURE");
-    expect(html).toContain("本车此刻");
+    expect(html).toContain("PRIVATE_FEATURE");
+    expect(html).toContain("我的车与数字车贴");
     expect(html).toContain("请求处理");
-    expect(html).toContain("本次使用人");
+    expect(html).toContain("随车装备与互助");
   });
   it("手机发送的未报名活动有明确中控待办入口，不自动导航", () => {
     const s = {

@@ -39,7 +39,7 @@ import "./cockpit.css";
 
 type CockpitSection = "nearby" | "intent" | "mine" | "tools" | "help";
 const sections = [
-  { id: "nearby", label: "本车中心", icon: Radio },
+  { id: "nearby", label: "我的车", icon: Radio },
   { id: "intent", label: "本次意图", icon: Sparkles },
   { id: "mine", label: "我的活动", icon: Ticket },
   { id: "tools", label: "车卡工具", icon: Radio },

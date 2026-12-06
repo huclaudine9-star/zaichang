@@ -20,7 +20,7 @@ describe("独立卡片内容与隐私", () => {
   });
   it("成员可见必须同时有同场报名和同场卡片", () => {
     const state = reducer(initialState(), { type: "join", id: "music" });
-    const family = getHostCard("family");
+    const family = getHostCard("dogs");
     expect(hasCardMembership(state, family)).toBe(false);
     expect(
       canSee(
@@ -30,8 +30,8 @@ describe("独立卡片内容与隐私", () => {
       )
     ).toBe(false);
     const joined = reducer(
-      { ...state, selected: "family" },
-      { type: "join", id: "family" }
+      { ...state, selected: "dogs" },
+      { type: "join", id: "dogs" }
     );
     expect(hasCardMembership(joined, family)).toBe(true);
     expect(
