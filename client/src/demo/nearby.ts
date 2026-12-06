@@ -92,8 +92,8 @@ const samples = [
     presence: "安静在场" as Presence,
     chatOpen: false,
     toolsOpen: true,
-    resourceOpen: false,
-    resourceState: "未开放" as ResourceState,
+    resourceOpen: true,
+    resourceState: "已登记" as ResourceState,
   },
   {
     id: "snow-host",

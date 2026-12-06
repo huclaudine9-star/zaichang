@@ -87,7 +87,16 @@ export const presets: PersonaPreset[] = [
     skin: "Chiikawa软萌出走",
     drivingSticker: "车还小，不太懂事",
     stickerPublic: true,
-    equipment: ["急救药箱", "干粉灭火器"],
+    equipment: [
+      "急救药箱",
+      "敷料",
+      "医用手套",
+      "血氧仪",
+      "干粉灭火器",
+      "应急照明",
+      "救生绳",
+      "救生圈",
+    ],
   },
   {
     id: "family",
@@ -106,7 +115,14 @@ export const presets: PersonaPreset[] = [
     skin: "Hello Kitty蝴蝶结",
     drivingSticker: "理想就是老婆开心",
     stickerPublic: true,
-    equipment: ["急救药箱", "应急照明"],
+    equipment: [
+      "AED",
+      "急救药箱",
+      "心电监护仪",
+      "便携氧气瓶",
+      "220V 电源",
+      "应急照明",
+    ],
   },
   {
     id: "snow",

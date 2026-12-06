@@ -1096,14 +1096,22 @@ button:active:not(:disabled) {
   align-items: center;
   gap: 3px;
   position: relative;
-  width: 56px;
-  color: #9aa2b1;
+  flex: 1;
+  min-width: 0;
+  color: #727d90;
 }
 .phone-nav button > span {
-  font-size: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .phone-nav button.active {
   color: #315acb;
+}
+.phone-nav button:focus-visible {
+  outline: 2px solid #315acb;
+  outline-offset: 2px;
+  border-radius: 8px;
 }
 .phone-nav button > i {
   height: 3px;
@@ -2428,4 +2436,16 @@ button:active:not(:disabled) {
 .large-text .activity-meta,
 .large-text .ticket-bottom {
   font-size: 10px;
+}
+
+.together-mine-link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  width: calc(100% - 40px);
+  margin: 15px 20px 0;
+  color: #315acb;
+  font-size: 12px;
+  font-weight: 600;
 }

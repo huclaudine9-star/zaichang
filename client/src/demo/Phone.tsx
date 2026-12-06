@@ -1,4 +1,4 @@
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -39,6 +39,8 @@ import {
   currentRegistration,
   canJoin,
   getCardReturnTarget,
+  primaryPage,
+  secondaryBackPage,
   preparation,
   optionalTasks,
   type DemoProps,
@@ -47,18 +49,20 @@ import {
 } from "./model";
 import { Mark, TopicIcon } from "./Visuals";
 import CardStudio, { CardViewer } from "./CardStudio";
-import NearbyParking, { AEDPanel } from "./NearbyParking";
+import { AEDPanel } from "./NearbyParking";
 import NearbyHelp from "./NearbyHelp";
+import ResourceHome from "./ResourceHome";
+import TogetherExplore from "./TogetherExplore";
+import CultureExplore from "./CultureExplore";
 import { getSpot } from "./nearby";
 import CardLinks from "./CardLinks";
 import { type Audience, type CardKind } from "./cards";
 import "./card-links.css";
 
 const tabs: { page: Page; label: string; icon: typeof Compass }[] = [
-  { page: "nearby", label: "首页", icon: Compass },
-  { page: "together", label: "一起", icon: Users },
-  { page: "connections", label: "联系", icon: MessageCircle },
-  { page: "cards", label: "我的", icon: UserRound },
+  { page: "nearby", label: "实际帮助", icon: HandHeart },
+  { page: "together", label: "结伴做事", icon: Users },
+  { page: "culture", label: "文化表达", icon: Sparkles },
 ];
 function Badge({ children }: { children: ReactNode }) {
   return <span className="tag">{children}</span>;
@@ -68,8 +72,18 @@ export default function Phone({
   dispatch: d,
   notify,
   phonePage: page,
-  setPhonePage: go,
+  setPhonePage: setPage,
 }: DemoProps) {
+  const returnSources = useRef<Partial<Record<Page, Page>>>({});
+  const go = (next: Page) => {
+    if (
+      next !== page &&
+      page !== "cardview" &&
+      !["nearby", "together", "culture"].includes(next)
+    )
+      returnSources.current[next] = page;
+    setPage(next);
+  };
   const [filter, setFilter] = useState("全部");
   const [sheet, setSheet] = useState<
     "join" | "place" | "notice" | "create" | "report" | null
@@ -79,6 +93,7 @@ export default function Phone({
   const [text, setText] = useState("");
   const [proposal, setProposal] = useState(false);
   const [large, setLarge] = useState(false);
+  const [showMyTogether, setShowMyTogether] = useState(true);
   const [title, setTitle] = useState("一起做一件小事");
   const selected = activities.find(x => x.id === s.selected) || activities[0];
   const a = page === "together" ? currentRegistration(s) || selected : selected;
@@ -96,6 +111,7 @@ export default function Phone({
     setConsent(false);
   }, [page]);
   const open = (act: Activity) => {
+    setShowMyTogether(s.registrations.includes(act.id));
     d({ type: "patch", data: { selected: act.id } });
     go("detail");
   };
@@ -108,7 +124,8 @@ export default function Phone({
             ? s.cardReturn
             : {
                 page,
-                ...(["detail", "together"].includes(page)
+                ...(page === "detail" ||
+                (page === "together" && showMyTogether && joined)
                   ? { activityId: a.id }
                   : {}),
               },
@@ -137,19 +154,30 @@ export default function Phone({
   const current = s.registrations
     .map(id => activities.find(x => x.id === id))
     .filter(Boolean) as Activity[];
-  const header = (title: string, extra?: ReactNode) => (
-    <div className="phone-page-header">
-      <button
-        aria-label="返回附近"
-        className="icon-btn"
-        onClick={() => go("nearby")}
-      >
-        <ArrowLeft size={21} />
-      </button>
-      <h2>{title}</h2>
-      {extra || <span className="header-spacer" />}
-    </div>
-  );
+  const header = (title: string, extra?: ReactNode) => {
+    const back = secondaryBackPage(page, s, returnSources.current[page]);
+    const label = {
+      nearby: "实际帮助",
+      together: "结伴做事",
+      culture: "文化表达",
+    }[primaryPage(back, s)];
+    return (
+      <div className="phone-page-header">
+        <button
+          aria-label={`返回${label}`}
+          className="icon-btn"
+          onClick={() => {
+            if (page === "together") setShowMyTogether(false);
+            setPage(back);
+          }}
+        >
+          <ArrowLeft size={21} />
+        </button>
+        <h2>{title}</h2>
+        {extra || <span className="header-spacer" />}
+      </div>
+    );
+  };
   const info = (icon: ReactNode, title: string, note: string) => (
     <div className="info-row">
       <span>{icon}</span>
@@ -170,6 +198,7 @@ export default function Phone({
       return;
     }
     d({ type: "join", id: a.id, party: a.complex ? party : 1 });
+    setShowMyTogether(true);
     setSheet(null);
     go("together");
     d({ type: "patch", data: { selected: a.id } });
@@ -194,14 +223,22 @@ export default function Phone({
       );
     if (page === "nearby")
       return (
-        <NearbyParking
+        <ResourceHome
           state={s}
           dispatch={d}
           notify={notify}
-          phonePage={page}
           setPhonePage={go}
           onView={openCard}
-          onActivity={open}
+        />
+      );
+    if (page === "culture")
+      return (
+        <CultureExplore
+          state={s}
+          dispatch={d}
+          notify={notify}
+          setPhonePage={go}
+          onView={openCard}
         />
       );
     if (page === "intent")
@@ -425,10 +462,39 @@ export default function Phone({
           )}
         </>
       );
+    if (page === "together" && (current.length === 0 || !showMyTogether))
+      return (
+        <>
+          {current.length > 0 && (
+            <button
+              className="together-mine-link"
+              onClick={() => setShowMyTogether(true)}
+            >
+              我的结伴 · {current.length} <ArrowRight size={14} />
+            </button>
+          )}
+          <TogetherExplore
+            state={s}
+            dispatch={d}
+            notify={notify}
+            setPhonePage={go}
+            onActivity={open}
+            onView={openCard}
+          />
+        </>
+      );
     if (page === "together")
       return (
         <>
-          {header("一起做点小事")}
+          {header(
+            "我的结伴",
+            <button
+              className="text-btn"
+              onClick={() => setShowMyTogether(false)}
+            >
+              找搭子
+            </button>
+          )}
           <div className="page-intro">
             <span className="eyebrow">SIDE BY SIDE</span>
             <h1>
@@ -437,178 +503,156 @@ export default function Phone({
               也能一起。
             </h1>
           </div>
-          {current.length === 0 ? (
-            <div className="empty-state">
-              <Ticket size={32} />
-              <h3>你的下一次相遇，还没开始</h3>
-              <p>找到喜欢的小邀请，按自己的节奏参加。</p>
-              <button className="primary" onClick={() => go("nearby")}>
-                看看附近
+          <div className="my-activity-switch">
+            {current.map(act => (
+              <button
+                key={act.id}
+                className={a.id === act.id ? "active" : ""}
+                onClick={() => d({ type: "patch", data: { selected: act.id } })}
+              >
+                {act.topic}
               </button>
+            ))}
+          </div>
+          <div className="together-ticket">
+            <span className="eyebrow">
+              {ended ? "活动已结束 · 演示" : "演示报名已确认"}
+            </span>
+            <h2>{a.title}</h2>
+            <p>
+              <MapPin size={13} />
+              {a.place}
+            </p>
+            <Badge>{s.mode}</Badge>
+          </div>
+          <div className="section-title">
+            <h2>我的准备</h2>
+            <span>可跳过</span>
+          </div>
+          {preparation.map(({ label: t, key: k }) => (
+            <button
+              className="task-row"
+              key={k}
+              disabled={ended}
+              onClick={() => d({ type: "prepare", key: `${a.id}:${k}` })}
+            >
+              <span
+                className={
+                  s.prepared.includes(`${a.id}:${k}`)
+                    ? "checkbox checked"
+                    : "checkbox"
+                }
+              >
+                {s.prepared.includes(`${a.id}:${k}`) && <Check size={14} />}
+              </span>
+              <span>{t}</span>
+              <small>本人准备项</small>
+            </button>
+          ))}
+          <div className="song-card">
+            <Music2 size={24} />
+            <div>
+              <b>
+                {s.prepared.includes(`${a.id}:optional`)
+                  ? optionalTasks[a.id].done
+                  : optionalTasks[a.id].title}
+              </b>
+              <p>{optionalTasks[a.id].note}</p>
             </div>
-          ) : (
-            <>
-              <div className="my-activity-switch">
-                {current.map(act => (
-                  <button
-                    key={act.id}
-                    className={a.id === act.id ? "active" : ""}
-                    onClick={() =>
-                      d({ type: "patch", data: { selected: act.id } })
-                    }
-                  >
-                    {act.topic}
-                  </button>
-                ))}
-              </div>
-              <div className="together-ticket">
-                <span className="eyebrow">
-                  {ended ? "活动已结束 · 演示" : "演示报名已确认"}
-                </span>
-                <h2>{a.title}</h2>
-                <p>
-                  <MapPin size={13} />
-                  {a.place}
-                </p>
-                <Badge>{s.mode}</Badge>
-              </div>
-              <div className="section-title">
-                <h2>我的准备</h2>
-                <span>可跳过</span>
-              </div>
-              {preparation.map(({ label: t, key: k }) => (
-                <button
-                  className="task-row"
-                  key={k}
-                  disabled={ended}
-                  onClick={() => d({ type: "prepare", key: `${a.id}:${k}` })}
-                >
-                  <span
-                    className={
-                      s.prepared.includes(`${a.id}:${k}`)
-                        ? "checkbox checked"
-                        : "checkbox"
-                    }
-                  >
-                    {s.prepared.includes(`${a.id}:${k}`) && <Check size={14} />}
-                  </span>
-                  <span>{t}</span>
-                  <small>本人准备项</small>
-                </button>
-              ))}
-              <div className="song-card">
-                <Music2 size={24} />
-                <div>
-                  <b>
-                    {s.prepared.includes(`${a.id}:optional`)
-                      ? optionalTasks[a.id].done
-                      : optionalTasks[a.id].title}
-                  </b>
-                  <p>{optionalTasks[a.id].note}</p>
-                </div>
-                <button
-                  aria-label="切换可跳过的示例共同任务"
-                  disabled={ended}
-                  onClick={() =>
-                    d({ type: "prepare", key: `${a.id}:optional` })
-                  }
-                >
-                  {s.prepared.includes(`${a.id}:optional`) ? (
-                    <Check size={18} />
-                  ) : (
-                    <Plus size={18} />
-                  )}
-                </button>
-              </div>
-              <CardLinks
-                state={s}
-                activityId={a.id}
-                members
-                onView={openCard}
-              />
-              <div className="section-title">
-                <h2>本场小群</h2>
-                <span>文字示例</span>
-              </div>
-              <div className="chat-log">
-                {s.messages
-                  .filter(m => m.activityId === a.id)
-                  .map((m, i) => (
-                    <div
-                      className={
-                        "chat-message " + (m.author === "我" ? "mine" : "")
-                      }
-                      key={i}
-                    >
-                      <small>{m.author}</small>
-                      <p>{m.text}</p>
-                    </div>
-                  ))}
-              </div>
-              {!ended && (
-                <form
-                  className="chat-form"
-                  onSubmit={e => {
-                    e.preventDefault();
-                    if (text.trim()) {
-                      d({
-                        type: "patch",
-                        data: {
-                          messages: [
-                            ...s.messages,
-                            {
-                              activityId: a.id,
-                              author: "我",
-                              text: text.trim(),
-                            },
-                          ],
-                        },
-                      });
-                      setText("");
-                    }
-                  }}
-                >
-                  <input
-                    aria-label="群消息演示"
-                    value={text}
-                    onChange={e => setText(e.target.value)}
-                    placeholder="说两句，或者保持安静"
-                    maxLength={120}
-                  />
-                  <button type="submit" aria-label="发送本地示例">
-                    <Send size={17} />
-                  </button>
-                </form>
+            <button
+              aria-label="切换可跳过的示例共同任务"
+              disabled={ended}
+              onClick={() => d({ type: "prepare", key: `${a.id}:optional` })}
+            >
+              {s.prepared.includes(`${a.id}:optional`) ? (
+                <Check size={18} />
+              ) : (
+                <Plus size={18} />
               )}
-              <div className="action-pair">
-                <button
-                  className="secondary"
-                  onClick={() => {
-                    d({ type: "leave", id: a.id });
-                    notify("已退出本场，停止新的群访问");
-                  }}
+            </button>
+          </div>
+          <CardLinks state={s} activityId={a.id} members onView={openCard} />
+          <div className="section-title">
+            <h2>本场小群</h2>
+            <span>文字示例</span>
+          </div>
+          <div className="chat-log">
+            {s.messages
+              .filter(m => m.activityId === a.id)
+              .map((m, i) => (
+                <div
+                  className={
+                    "chat-message " + (m.author === "我" ? "mine" : "")
+                  }
+                  key={i}
                 >
-                  退出本场
-                </button>
-                <button
-                  className="primary"
-                  onClick={() => {
-                    d({
-                      type: "patch",
-                      data: {
-                        selected: a.id,
-                        ended: [...new Set([...s.ended, a.id])],
-                      },
-                    });
-                    go("connections");
-                  }}
-                >
-                  {ended ? "结束后的选择" : "模拟活动结束"}
-                </button>
-              </div>
-              <p className="privacy-note">退出不扣共同成果，不需要说明理由。</p>
-            </>
+                  <small>{m.author}</small>
+                  <p>{m.text}</p>
+                </div>
+              ))}
+          </div>
+          {!ended && (
+            <form
+              className="chat-form"
+              onSubmit={e => {
+                e.preventDefault();
+                if (text.trim()) {
+                  d({
+                    type: "patch",
+                    data: {
+                      messages: [
+                        ...s.messages,
+                        {
+                          activityId: a.id,
+                          author: "我",
+                          text: text.trim(),
+                        },
+                      ],
+                    },
+                  });
+                  setText("");
+                }
+              }}
+            >
+              <input
+                aria-label="群消息演示"
+                value={text}
+                onChange={e => setText(e.target.value)}
+                placeholder="说两句，或者保持安静"
+                maxLength={120}
+              />
+              <button type="submit" aria-label="发送本地示例">
+                <Send size={17} />
+              </button>
+            </form>
           )}
+          <div className="action-pair">
+            <button
+              className="secondary"
+              onClick={() => {
+                d({ type: "leave", id: a.id });
+                notify("已退出本场，停止新的群访问");
+              }}
+            >
+              退出本场
+            </button>
+            <button
+              className="primary"
+              onClick={() => {
+                d({
+                  type: "patch",
+                  data: {
+                    selected: a.id,
+                    ended: [...new Set([...s.ended, a.id])],
+                  },
+                });
+                go("connections");
+              }}
+            >
+              {ended ? "结束后的选择" : "模拟活动结束"}
+            </button>
+          </div>
+          <p className="privacy-note">退出不扣共同成果，不需要说明理由。</p>
         </>
       );
     if (page === "connections")
@@ -929,20 +973,12 @@ export default function Phone({
           {tabs.map(({ page: p, label, icon: Icon }) => (
             <button
               key={p}
-              onClick={() => go(p)}
-              className={
-                page === p ||
-                (page === "cardview" &&
-                  p ===
-                    (s.cardReturn?.page === "cards"
-                      ? "cards"
-                      : s.cardReturn?.page === "together"
-                        ? "together"
-                        : "nearby")) ||
-                (p === "cards" && ["credits", "tools", "help"].includes(page))
-                  ? "active"
-                  : ""
-              }
+              onClick={() => {
+                if (p === "together") setShowMyTogether(false);
+                go(p);
+              }}
+              className={primaryPage(page, s) === p ? "active" : ""}
+              aria-current={primaryPage(page, s) === p ? "page" : undefined}
             >
               <Icon size={22} strokeWidth={1.7} />
               <span>{label}</span>

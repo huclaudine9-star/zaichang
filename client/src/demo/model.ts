@@ -19,7 +19,8 @@ export type Page =
   | "connections"
   | "credits"
   | "tools"
-  | "help";
+  | "help"
+  | "culture";
 export type Mode = "看看就好" | "安静参加" | "愿意聊聊";
 export type Activity = {
   id: string;
@@ -344,6 +345,26 @@ export function getCardReturnTarget(
   )
     return { ...origin, page: "detail" };
   return origin;
+}
+export function primaryPage(
+  page: Page,
+  state: DemoState
+): "nearby" | "together" | "culture" {
+  const source =
+    page === "cardview" ? (state.cardReturn?.page ?? "nearby") : page;
+  if (["culture", "cards", "credits"].includes(source)) return "culture";
+  if (["together", "detail", "intent", "connections"].includes(source))
+    return "together";
+  return "nearby";
+}
+export function secondaryBackPage(
+  page: Page,
+  state: DemoState,
+  source?: Page
+): Page {
+  return source && source !== page && source !== "cardview"
+    ? source
+    : primaryPage(page, state);
 }
 export function reducer(s: DemoState, a: Action): DemoState {
   if (a.type === "driver" || a.type.startsWith("near-"))

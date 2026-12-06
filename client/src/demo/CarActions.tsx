@@ -27,6 +27,8 @@ export type CarActionsProps = Pick<
 > & {
   cardId: string;
   resourceName?: string;
+  initialKind?: NearRequest["kind"];
+  compact?: boolean;
 };
 const kindLabel: Record<NearRequest["kind"], string> = {
   chat: "联系请求",
@@ -41,9 +43,11 @@ export default function CarActions({
   notify,
   cardId,
   resourceName,
+  initialKind,
+  compact = false,
 }: CarActionsProps) {
   const [panel, setPanel] = useState<NearRequest["kind"] | "gift" | null>(
-    resourceName ? "resource" : null
+    initialKind ?? (resourceName ? "resource" : null)
   );
   const [topic, setTopic] = useState(
     resourceName ? `请核对${resourceName}的当前状况、数量与取送方式` : ""
@@ -53,14 +57,21 @@ export default function CarActions({
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const id = useId();
   useEffect(() => {
-    setPanel(resourceName ? "resource" : null);
+    setPanel(initialKind ?? (resourceName ? "resource" : null));
     setTopic(
       resourceName ? `请核对${resourceName}的当前状况、数量与取送方式` : ""
     );
     setReason("");
     setConsent(false);
     setDrafts({});
-  }, [cardId, resourceName, state.vehicle, state.bound, state.resumeNeeded]);
+  }, [
+    cardId,
+    resourceName,
+    initialKind,
+    state.vehicle,
+    state.bound,
+    state.resumeNeeded,
+  ]);
 
   const spot = getSpot(state, cardId);
   const own = cardId === "self";
@@ -111,38 +122,42 @@ export default function CarActions({
       className="nbr nbr-actions"
       aria-label={`${targetLabel}的独立互动动作`}
     >
-      <div className="nbr-section-heading">
-        <h3>点个赞，或一起做点什么</h3>
-      </div>
-      <div className="nbr-action-row">
-        <button
-          type="button"
-          className={`nbr-btn ${liked ? "nbr-chosen" : ""}`}
-          aria-pressed={liked}
-          disabled={disabled || liked}
-          onClick={() => dispatch({ type: "near-like", target: cardId })}
-        >
-          <Heart
-            size={15}
-            fill={liked ? "currentColor" : "none"}
-            aria-hidden="true"
-          />
-          {liked ? "已点赞" : "点赞"}
-        </button>
-        <button
-          type="button"
-          className="nbr-btn nbr-btn-yellow"
-          disabled={disabled || Boolean(gift) || state.credits < 1}
-          aria-expanded={panel === "gift"}
-          onClick={() => togglePanel("gift")}
-        >
-          <Gift size={15} aria-hidden="true" />
-          {gift ? "已赠 1 credit" : "赠 1 credit"}
-        </button>
-      </div>
-      <p className="nbr-note">
-        点个赞就好，不会自动加好友；credits 不购买回应或资源优先。
-      </p>
+      {!compact && (
+        <>
+          <div className="nbr-section-heading">
+            <h3>点个赞，或一起做点什么</h3>
+          </div>
+          <div className="nbr-action-row">
+            <button
+              type="button"
+              className={`nbr-btn ${liked ? "nbr-chosen" : ""}`}
+              aria-pressed={liked}
+              disabled={disabled || liked}
+              onClick={() => dispatch({ type: "near-like", target: cardId })}
+            >
+              <Heart
+                size={15}
+                fill={liked ? "currentColor" : "none"}
+                aria-hidden="true"
+              />
+              {liked ? "已点赞" : "点赞"}
+            </button>
+            <button
+              type="button"
+              className="nbr-btn nbr-btn-yellow"
+              disabled={disabled || Boolean(gift) || state.credits < 1}
+              aria-expanded={panel === "gift"}
+              onClick={() => togglePanel("gift")}
+            >
+              <Gift size={15} aria-hidden="true" />
+              {gift ? "已赠 1 credit" : "赠 1 credit"}
+            </button>
+          </div>
+          <p className="nbr-note">
+            点个赞就好，不会自动加好友；credits 不购买回应或资源优先。
+          </p>
+        </>
+      )}
       {gift && (
         <div className="nbr-ledger" role="status">
           <Check size={15} aria-hidden="true" />
@@ -230,33 +245,41 @@ export default function CarActions({
         </form>
       )}
 
-      <div className="nbr-request-actions">
-        {(["chat", "move", "resource"] as const).map(kind => {
-          const allowed = requestAllowed(state, cardId, kind);
-          const Icon =
-            kind === "chat" ? MessageCircle : kind === "move" ? Truck : Package;
-          return (
-            <button
-              key={kind}
-              type="button"
-              className="nbr-btn"
-              disabled={disabled || !allowed || active(kind)}
-              aria-expanded={panel === kind}
-              onClick={() => togglePanel(kind)}
-            >
-              <Icon size={15} aria-hidden="true" />
-              {active(kind)
-                ? `${kindLabel[kind]}处理中`
-                : allowed
-                  ? kindLabel[kind]
-                  : `${kindLabel[kind]}未开放`}
-            </button>
-          );
-        })}
-      </div>
-      <p className="nbr-note">
-        联系、挪车与资源各自授权；不愿聊天不等于拒绝工具事项。
-      </p>
+      {!compact && (
+        <div className="nbr-request-actions">
+          {(["chat", "move", "resource"] as const).map(kind => {
+            const allowed = requestAllowed(state, cardId, kind);
+            const Icon =
+              kind === "chat"
+                ? MessageCircle
+                : kind === "move"
+                  ? Truck
+                  : Package;
+            return (
+              <button
+                key={kind}
+                type="button"
+                className="nbr-btn"
+                disabled={disabled || !allowed || active(kind)}
+                aria-expanded={panel === kind}
+                onClick={() => togglePanel(kind)}
+              >
+                <Icon size={15} aria-hidden="true" />
+                {active(kind)
+                  ? `${kindLabel[kind]}处理中`
+                  : allowed
+                    ? kindLabel[kind]
+                    : `${kindLabel[kind]}未开放`}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {!compact && (
+        <p className="nbr-note">
+          联系、挪车与资源各自授权；不愿聊天不等于拒绝工具事项。
+        </p>
+      )}
       {panel &&
         panel !== "gift" &&
         requestAllowed(state, cardId, panel) &&

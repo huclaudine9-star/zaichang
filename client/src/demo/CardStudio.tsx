@@ -406,6 +406,20 @@ export default function CardStudio({
       </header>
       <section className="cds-preview" aria-label="合卡实际权限预览">
         <div className="cds-section-heading">
+          <h3>我的车，我的表达</h3>
+        </div>
+        <UnifiedCard card={own} audience="self" hasMembership={member} />
+      </section>
+      <CardEditor state={state} dispatch={dispatch} notify={notify} />
+      <details
+        className="cds-glass cds-settings"
+        aria-label="高级查看者权限测试"
+      >
+        <summary>
+          <Eye size={16} />
+          <span>高级 · 查看者与权限测试</span>
+        </summary>
+        <div className="cds-section-heading">
           <h3>
             <Eye size={16} aria-hidden="true" />
             换个视角看看
@@ -434,8 +448,7 @@ export default function CardStudio({
           </p>
         )}
         <UnifiedCard card={own} audience={lens} hasMembership={member} />
-      </section>
-      <CardEditor state={state} dispatch={dispatch} notify={notify} />
+      </details>
       <details
         className="cds-glass cds-privacy cds-settings"
         aria-label="卡片公开与隐私设置"

@@ -108,6 +108,7 @@ export const stickerCategories: StickerCategory[] = [
 ];
 export const equipmentOptions = [
   "AED",
+  "血氧仪",
   "急救药箱",
   "干粉灭火器",
   "便携氧气瓶",

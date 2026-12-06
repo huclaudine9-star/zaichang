@@ -131,7 +131,7 @@ describe("驻车收屏边界", () => {
       expect(render(state, "nearby", "cockpit")).not.toContain(
         "我的车与数字车贴"
       );
-      expect(render(state)).not.toContain("附近停车场");
+      expect(render(state)).not.toContain("附近资源首页");
       state = reducer(state, { type: "patch", data: { discoverable: true } });
       expect(state.discoverable).toBe(false);
     });
@@ -150,7 +150,7 @@ describe("驻车收屏边界", () => {
       value: "driving",
     });
     expect(locked(state, "phone")).toBe(false);
-    expect(render(state)).toContain("附近停车场");
+    expect(render(state)).toContain("附近资源首页");
   });
   it("重置回到私有、未报名、未导航的展示初态", () => {
     const state = reducer(

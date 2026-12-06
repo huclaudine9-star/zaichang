@@ -19,6 +19,7 @@ import {
   initialState,
   reducer,
   currentRegistration,
+  primaryPage,
   activities,
   type Page,
   type VehicleState,
@@ -54,12 +55,9 @@ export default function Home() {
   };
   const props = { state, dispatch, notify, phonePage, setPhonePage };
   const scenarios: [string, Page, string][] = [
-    ["01", "nearby", "首页 · 看见附近的车"],
-    ["02", "help", "互助 · 附近帮一把"],
-    ["03", "together", "结伴 · 一起做点什么"],
-    ["04", "cards", "我的车 · 主题与车贴"],
-    ["05", "connections", "联系 · 留住一次相遇"],
-    ["06", "credits", "credits · 一点感谢"],
+    ["01", "nearby", "实际帮助 · 附近资源"],
+    ["02", "together", "结伴做事 · 一起出发"],
+    ["03", "culture", "文化表达 · 车贴与兴趣"],
   ];
   const states: [VehicleState, string][] = [
     ["parked", "安全驻车"],
@@ -106,7 +104,7 @@ export default function Home() {
           <div>
             <span className="eyebrow">LESS PRESSURE. MORE NEARBY.</span>
             <h1>回到附近，让相遇有个开始。</h1>
-            <p>先帮一件事，再一起出发。让车成为认识附近的开场。</p>
+            <p>附近能帮什么，打开就看见。实际帮助、结伴做事、文化表达。</p>
           </div>
           <div className="view-switch" aria-label="显示模式">
             {(
@@ -136,7 +134,7 @@ export default function Home() {
             {scenarios.map(([num, p, t]) => (
               <button
                 key={p}
-                className={phonePage === p ? "active" : ""}
+                className={primaryPage(phonePage, state) === p ? "active" : ""}
                 onClick={() => {
                   setPhonePage(p);
                   if (view === "cockpit") setView("both");
@@ -144,7 +142,9 @@ export default function Home() {
               >
                 <span>{num}</span>
                 <b>{t}</b>
-                {phonePage === p && <ArrowUpRight size={15} />}
+                {primaryPage(phonePage, state) === p && (
+                  <ArrowUpRight size={15} />
+                )}
               </button>
             ))}
             <div className="rail-note">
@@ -195,7 +195,7 @@ export default function Home() {
                 <div className="phone-column">
                   <div className="phone-caption">
                     <span>01 / PERSONAL</span>
-                    <b>从眼前的车，到愿意聊的人。</b>
+                    <b>先看能帮什么，直接联系附近的人。</b>
                   </div>
                   <Phone key={sessionKey} {...props} />
                   <span className="device-footnote">
@@ -318,7 +318,7 @@ export default function Home() {
           </button>
           <h3>这个 Demo 怎么看？</h3>
           <p>
-            手机先看附近停车场和车辆，点击进入车与主人的合卡。实际互助优先，结伴活动其次，再用车贴与IP表达自己；中控直接展示自己的车，HUD显示前方车的数字车贴。
+            手机底部有实际帮助、结伴做事、文化表达三个主入口。帮助首页直接看资源并联系提供者或挪车，车卡只做来源；结伴和文化页默认就有丰富样例，不需要先报名或公开自己的卡。
           </p>
           <p>
             手机提交挪车或物资请求后，中控请求处理选择对应演练接收人回应。已登记、接收请求和实际交付是不同状态；提供物资不表示具有医疗执行资格。

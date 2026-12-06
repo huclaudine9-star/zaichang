@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { initialState, reducer } from "./model";
 import { CardViewer, CarArtwork } from "./CardStudio";
-import NearbyParking from "./NearbyParking";
+import ResourceHome from "./ResourceHome";
 import NearbyHelp from "./NearbyHelp";
 import CockpitCenter from "./CockpitCenter";
 import { getARMarkers } from "./ar";
@@ -19,15 +19,19 @@ const callbacks = {
 };
 
 describe("清晰首页与帮助、结伴、表达", () => {
-  it("首页有车型和互助入口，不展开完整详情或分卡链接", () => {
+  it("首页直接展示资源与联系，不以车型分布或完整车卡为前置", () => {
     const html = renderToStaticMarkup(
-      <NearbyParking state={initialState()} {...callbacks} />
+      <ResourceHome state={initialState()} {...callbacks} />
     );
+    expect(html).toContain("附近资源首页");
+    expect(html).toContain("AED");
+    expect(html).toContain("血氧仪");
+    expect(html).toContain("心电监护仪");
     expect(html).toContain("Chiikawa 痛车");
     expect(html).toContain("Hello Kitty 痛车");
-    expect(html).toMatch(/车型|车辆类型/);
-    expect(html).toMatch(/帮一把|互助/);
+    expect(html).toContain("联系挪车");
     expect(html).not.toContain("nbr-selected-card");
+    expect(html).not.toContain("车型分布");
     expect(html).not.toContain("看人卡");
   });
   it("合卡总是先车再主人，旧人卡参数不再分出第二页", () => {
