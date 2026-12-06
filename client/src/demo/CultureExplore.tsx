@@ -6,6 +6,7 @@ import {
   Check,
   Clock3,
   Heart,
+  HandHelping,
   MessageCircle,
   MoveHorizontal,
   Music2,
@@ -32,6 +33,7 @@ import {
   type StickerCategory,
 } from "./stickers";
 import CarActions from "./CarActions";
+import WrapGallery from "./WrapGallery";
 import { CarArtwork } from "./UnifiedCard";
 import "./cards.css";
 import "./social-explore.css";
@@ -59,12 +61,14 @@ const stickerIcons = {
   music: Music2,
   clock: Clock3,
   camera: Camera,
+  help: HandHelping,
 };
 const categoryNotes: Record<StickerCategory, string> = {
   路上礼貌: "把提醒说得温柔一点，给彼此留出空间。",
   有点好笑: "不一定要很酷，有点好笑也很好。",
   兴趣文化: "喜欢的角色、音乐和小愿望，都是开场白。",
   此刻节奏: "今天赶路，或慢慢来，表达不等于开放联系。",
+  身份自述: "仅个人自述，不代表资质认证或服务承诺。",
 };
 
 /** Public inspiration is separate from the owner's private card and publication settings. */
@@ -154,6 +158,10 @@ export default function CultureExplore({
             幽默与礼貌
           </span>
         </div>
+      </section>
+
+      <section className="sexplore-section" aria-label="为我的车预览与应用车衣">
+        <WrapGallery state={state} dispatch={dispatch} notify={notify} />
       </section>
 
       <section className="sexplore-section" aria-labelledby={`${id}-gallery`}>

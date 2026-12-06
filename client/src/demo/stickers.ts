@@ -1,4 +1,9 @@
-export type StickerCategory = "路上礼貌" | "有点好笑" | "兴趣文化" | "此刻节奏";
+export type StickerCategory =
+  | "路上礼貌"
+  | "有点好笑"
+  | "兴趣文化"
+  | "此刻节奏"
+  | "身份自述";
 export type DigitalSticker = {
   text: string;
   hudText: string;
@@ -11,7 +16,8 @@ export type DigitalSticker = {
     | "heart"
     | "music"
     | "clock"
-    | "camera";
+    | "camera"
+    | "help";
 };
 
 export const digitalStickers: DigitalSticker[] = [
@@ -38,6 +44,36 @@ export const digitalStickers: DigitalSticker[] = [
     hudText: "实习驾驶员，请善待",
     category: "路上礼貌",
     symbol: "rookie",
+  },
+  {
+    text: "新手在线，请多关照",
+    hudText: "新手在线，请多关照",
+    category: "路上礼貌",
+    symbol: "rookie",
+  },
+  {
+    text: "请把远光用在投资上",
+    hudText: "请把远光用在投资上",
+    category: "有点好笑",
+    symbol: "light",
+  },
+  {
+    text: "前途很亮，不用远光",
+    hudText: "前途很亮，不用远光",
+    category: "有点好笑",
+    symbol: "light",
+  },
+  {
+    text: "军人自述，愿普通协助",
+    hudText: "军人自述，愿普通协助",
+    category: "身份自述",
+    symbol: "help",
+  },
+  {
+    text: "邻里自述，愿普通协助",
+    hudText: "邻里自述，愿普通协助",
+    category: "身份自述",
+    symbol: "help",
   },
   {
     text: "车还小，不太懂事",
@@ -105,6 +141,7 @@ export const stickerCategories: StickerCategory[] = [
   "有点好笑",
   "兴趣文化",
   "此刻节奏",
+  "身份自述",
 ];
 export const equipmentOptions = [
   "AED",

@@ -15,6 +15,7 @@ import {
   MoveHorizontal,
   Lightbulb,
   CircleAlert,
+  HandHelping,
 } from "lucide-react";
 import {
   AR_DURATION,
@@ -26,6 +27,7 @@ import {
   type ARMarker,
 } from "./ar";
 import type { DemoState } from "./model";
+import { digitalStickers } from "./stickers";
 import "./ar.css";
 
 export type ARSceneProps = {
@@ -34,6 +36,7 @@ export type ARSceneProps = {
   restricted: boolean;
   warning: string | null;
   onActiveCard: (id: string | null) => void;
+  stickerOverrides?: Record<string, string>;
 };
 
 type Size = { width: number; height: number };
@@ -73,6 +76,25 @@ function shortText(text: string, width: number, fontSize: number) {
   return result;
 }
 
+const stickerFontSize = 12;
+const textAdvance = (text: string, fontSize: number) =>
+  Array.from(text).reduce(
+    (width, character) =>
+      width + (/[^\u0020-\u007e]/.test(character) ? fontSize : fontSize * 0.62),
+    0
+  );
+
+export function markerMeaning(marker: ARMarker): string {
+  if (marker.symbol === "help") return "身份自述 · 未核验";
+  if (marker.symbol === "rookie") return "新手 / 实习";
+  if (marker.symbol === "light" || marker.symbol === "distance")
+    return "礼貌提醒";
+  return (
+    digitalStickers.find(sticker => sticker.hudText === marker.sticker)
+      ?.category ?? "个性表达"
+  );
+}
+
 export function layoutMarker(
   marker: ARMarker,
   size: Size
@@ -96,9 +118,20 @@ export function layoutMarker(
     width: marker.w * rect.width,
     height: marker.h * rect.height,
   };
-  const labelWidth = Math.min(140, rect.width - 16);
-  const labelHeight = 39;
+  const labelWidth = Math.min(
+    196,
+    Math.max(140, textAdvance(marker.sticker, stickerFontSize) + 44),
+    rect.width - 16
+  );
+  const labelHeight = 43;
   if (labelWidth < 64 || box.width < 2 || box.height < 2) return null;
+  // Never truncate the identity/meaning into an apparent verified service claim.
+  // Keep the font readable; if the full short sticker cannot fit, withdraw it.
+  if (
+    shortText(marker.sticker, labelWidth - 30, stickerFontSize) !==
+    marker.sticker
+  )
+    return null;
   // Reserve the upper 35% for road signs / native data, and keep source corners free.
   const safeTop = rect.y + rect.height * 0.35;
   const safeBottom = rect.y + rect.height * 0.9 - labelHeight;
@@ -148,6 +181,7 @@ export default function ARScene({
   restricted,
   warning,
   onActiveCard,
+  stickerOverrides,
 }: ARSceneProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
@@ -227,7 +261,8 @@ export default function ARScene({
 
   const candidate =
     !restricted && mediaReady && !mediaError && !seeking
-      ? (getARMarkers(state, layer, time, bindings)[0] ?? null)
+      ? (getARMarkers(state, layer, time, bindings, stickerOverrides)[0] ??
+        null)
       : null;
   const layout = candidate ? layoutMarker(candidate, size) : null;
   const marker = layout ? candidate : null;
@@ -323,11 +358,10 @@ export default function ARScene({
         distance: MoveHorizontal,
         light: Lightbulb,
         rookie: CircleAlert,
+        help: HandHelping,
       }[marker.symbol]
     : Smile;
-  const secondLine = marker
-    ? `${marker.presence}${layer === 3 && marker.topic ? ` · ${marker.topic}` : ""}`
-    : "";
+  const secondLine = marker ? markerMeaning(marker) : "";
   const unavailable = !mediaReady || mediaError;
   const status = mediaError
     ? "实景视频不可用：可能是媒体地址、网络或格式问题。身份标注与车卡接续已清除；没有模拟跟踪替代画面。"
@@ -458,13 +492,13 @@ export default function ARScene({
                 />
                 <text
                   className="ar-marker-alias"
-                  style={{ fontSize: 11 }}
+                  style={{ fontSize: stickerFontSize }}
                   x="24"
-                  y="15"
+                  y="16"
                 >
-                  {shortText(marker.sticker, layout.label.width - 30, 11)}
+                  {marker.sticker}
                 </text>
-                <text className="ar-marker-presence" x="8" y="30">
+                <text className="ar-marker-presence" x="8" y="33">
                   {shortText(secondLine, layout.label.width - 16, 11)}
                 </text>
               </g>
@@ -582,7 +616,7 @@ export default function ARScene({
               : restricted
                 ? "状态受限 · 身份标注与车卡接续已收起"
                 : marker
-                  ? `演练目标：${marker.alias} · ${secondLine}`
+                  ? `虚构车贴：${marker.sticker} · ${secondLine}`
                   : "当前无有效且获许可的演练目标"}
           </span>
         </div>

@@ -1,0 +1,56 @@
+.screen-roles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 22px;
+}
+.screen-roles article {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid #dce2e9;
+  border-radius: 12px;
+  background: #ffffff80;
+  color: #6c7483;
+}
+.screen-roles article > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #315acb;
+}
+.screen-roles article.is-active {
+  border-color: #315acb60;
+  background: #eff3ff;
+}
+.screen-roles h2 {
+  margin: 0 0 5px;
+  color: #253653;
+  font-size: 13px;
+  font-weight: 650;
+}
+.screen-roles p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.7;
+}
+@media (max-width: 720px) {
+  .screen-roles {
+    grid-template-columns: 1fr;
+    gap: 7px;
+    margin-bottom: 15px;
+  }
+  .screen-roles article {
+    padding: 10px 12px;
+  }
+}
+
+.stage-story button.story-secondary {
+  font-size: 12px;
+  margin-top: 10px;
+  padding-top: 9px;
+  padding-bottom: 9px;
+  background: transparent;
+  color: #647187;
+  border-color: #dce2e9;
+}

@@ -23,7 +23,8 @@ export type Page =
   | "help"
   | "culture"
   | "scan"
-  | "create";
+  | "create"
+  | "encounter";
 export type Mode = "看看就好" | "安静参加" | "愿意聊聊";
 export type Activity = {
   id: string;
@@ -295,6 +296,7 @@ export type DemoState = {
   selected: string;
   createdActivities: Activity[];
   registrations: string[];
+  plannedStops: string[];
   partySizes: Record<string, number>;
   prepared: string[];
   ended: string[];
@@ -361,6 +363,7 @@ export function initialState(): DemoState {
     selected: "music",
     createdActivities: [],
     registrations: [],
+    plannedStops: [],
     partySizes: {},
     prepared: [],
     ended: [],
@@ -429,6 +432,7 @@ export type Action =
   | { type: "resume" }
   | { type: "join"; id: string; party?: number }
   | { type: "create-activity"; activity: Activity }
+  | { type: "plan-stop"; id: string }
   | { type: "leave"; id: string }
   | { type: "prepare"; key: string }
   | { type: "redeem" }
@@ -516,6 +520,15 @@ export function reducer(s: DemoState, a: Action): DemoState {
     };
   if (a.type === "resume")
     return s.vehicle === "parked" ? { ...s, resumeNeeded: false } : s;
+  if (a.type === "plan-stop") {
+    if (locked(s, "cockpit") || !getActivity(s, a.id)) return s;
+    return {
+      ...s,
+      plannedStops: s.plannedStops.includes(a.id)
+        ? s.plannedStops.filter(id => id !== a.id)
+        : [...s.plannedStops, a.id],
+    };
+  }
   if (a.type === "create-activity") {
     const activity = a.activity;
     if (

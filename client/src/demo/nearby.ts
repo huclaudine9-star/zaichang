@@ -256,9 +256,11 @@ export const requestStatus: Record<NearRequest["status"], string> = {
   resolved: "请求者已核实解决",
 };
 export function requestStatusLabel(request: NearRequest): string {
-  return request.kind === "resource" && request.status === "resolved"
-    ? "请求者已确认收到资源"
-    : requestStatus[request.status];
+  if (request.status === "resolved") {
+    if (request.kind === "resource") return "请求者已确认收到资源";
+    if (request.kind === "chat") return "本次话题已关闭";
+  }
+  return requestStatus[request.status];
 }
 const phoneLocked = (s: DemoState) =>
   s.bound && (s.vehicle !== "parked" || s.resumeNeeded);

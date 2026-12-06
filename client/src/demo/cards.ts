@@ -23,7 +23,23 @@ export type CardIdentity = {
   activityIds: string[];
   resourceOnly?: boolean;
 };
-export const skins = [
+export const wrapCategories = [
+  "萌趣角色",
+  "动漫彩绘",
+  "赛道机能",
+  "生活图案",
+  "游戏像素",
+] as const;
+export type WrapCategory = (typeof wrapCategories)[number];
+export type SkinOption = {
+  id: string;
+  label: string;
+  image: string | null;
+  description: string;
+  color: string;
+  category: WrapCategory;
+};
+export const skins: SkinOption[] = [
   {
     id: "Chiikawa软萌出走",
     label: "Chiikawa软萌出走",
@@ -31,6 +47,7 @@ export const skins = [
       "/manus-storage/public/async-images/2HMeHQ0HiSnhxkVQVTacfW/image-1.webp",
     description: "吉伊卡哇 × 天蓝奶油",
     color: "#BBDDF3",
+    category: "萌趣角色",
   },
   {
     id: "Hello Kitty蝴蝶结",
@@ -39,6 +56,7 @@ export const skins = [
       "/manus-storage/public/async-images/2HMeHQ0HiSnhxkVQVTacfW/image-2.webp",
     description: "凯蒂猫 × 珍珠紫粉",
     color: "#DBCEF0",
+    category: "萌趣角色",
   },
   {
     id: "海岸线",
@@ -46,6 +64,7 @@ export const skins = [
     image: null,
     description: "蓝色条带",
     color: "#315ACB",
+    category: "生活图案",
   },
   {
     id: "落日信号",
@@ -53,6 +72,7 @@ export const skins = [
     image: null,
     description: "暖色图形",
     color: "#D98A65",
+    category: "生活图案",
   },
   {
     id: "青草地",
@@ -60,6 +80,79 @@ export const skins = [
     image: null,
     description: "绿色小旅程",
     color: "#829C66",
+    category: "生活图案",
+  },
+  {
+    id: "漫樱霓光",
+    label: "漫樱霓光",
+    category: "动漫彩绘",
+    image:
+      "/manus-storage/public/async-images/uGEB93QyQRZbll3n0WFoYi/image-1.webp",
+    description: "珍珠白 × 樱花粉 · 大幅动漫彩绘",
+    color: "#EE9CBF",
+  },
+  {
+    id: "紫电星使",
+    label: "紫电星使",
+    category: "动漫彩绘",
+    image:
+      "/manus-storage/public/async-images/uGEB93QyQRZbll3n0WFoYi/image-2.webp",
+    description: "紫晶 × 青蓝 · 星轨角色",
+    color: "#9274D3",
+  },
+  {
+    id: "蓝焰竞速",
+    label: "蓝焰竞速",
+    category: "赛道机能",
+    image:
+      "/manus-storage/public/async-images/uGEB93QyQRZbll3n0WFoYi/image-3.webp",
+    description: "电光蓝 × 玫红 · 竞速条带",
+    color: "#4168D9",
+  },
+  {
+    id: "黄萌怪兽",
+    label: "黄萌怪兽",
+    category: "萌趣角色",
+    image:
+      "/manus-storage/public/async-images/uGEB93QyQRZbll3n0WFoYi/image-4.webp",
+    description: "明亮黄 × 涂鸦黑 · 小怪兽表情",
+    color: "#F2D15A",
+  },
+  {
+    id: "莓莓熊派对",
+    label: "莓莓熊派对",
+    category: "萌趣角色",
+    image:
+      "/manus-storage/public/async-images/uGEB93QyQRZbll3n0WFoYi/image-5.webp",
+    description: "莓果粉 × 奶油白 · 软萌野餐",
+    color: "#E985B0",
+  },
+  {
+    id: "薄荷海游",
+    label: "薄荷海游",
+    category: "生活图案",
+    image:
+      "/manus-storage/public/async-images/DXxLmOYnW7Gvhr9oSXCZOr/image-1.webp",
+    description: "薄荷青 × 珊瑚橙 · 海洋涂鸦",
+    color: "#62C8C3",
+  },
+  {
+    id: "黑白漫画",
+    label: "黑白漫画",
+    category: "动漫彩绘",
+    image:
+      "/manus-storage/public/async-images/DXxLmOYnW7Gvhr9oSXCZOr/image-2.webp",
+    description: "珍珠白 × 墨黑 · 漫画分镜",
+    color: "#9FA4B2",
+  },
+  {
+    id: "像素玩家",
+    label: "像素玩家",
+    category: "游戏像素",
+    image:
+      "/manus-storage/public/async-images/DXxLmOYnW7Gvhr9oSXCZOr/image-3.webp",
+    description: "午夜蓝 × 荧光紫 · 像素冒险",
+    color: "#6457B8",
   },
 ];
 export type PersonaPreset = Omit<

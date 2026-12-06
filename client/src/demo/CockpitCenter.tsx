@@ -29,7 +29,7 @@ import {
   getResourceAvailability,
   receiverFor,
   receiverOptions,
-  requestStatus,
+  requestStatusLabel,
   type NearRequest,
   type Presence,
   type ResourceState,
@@ -675,11 +675,7 @@ export default function CockpitCenter({
               <article className="ctr-request" key={r.id}>
                 <div className="ctr-label">
                   <b>{kindLabels[r.kind]}</b>
-                  <span>
-                    {r.kind === "resource" && r.status === "resolved"
-                      ? "请求者已确认收到资源"
-                      : requestStatus[r.status]}
-                  </span>
+                  <span>{requestStatusLabel(r)}</span>
                 </div>
                 <h3>{r.topic}</h3>
                 <p>

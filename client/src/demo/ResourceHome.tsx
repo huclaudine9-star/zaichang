@@ -395,6 +395,14 @@ export default function ResourceHome({
           数量按登记汇总，不代表现场可取。
         </p>
       </section>
+      <button
+        type="button"
+        className="rh-more-button"
+        onClick={() => setPhonePage("encounter")}
+      >
+        演一次完整相遇
+        <ArrowRight size={13} aria-hidden="true" />
+      </button>
 
       <section
         className="rh-resources"

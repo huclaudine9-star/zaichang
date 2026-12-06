@@ -10,6 +10,7 @@ import {
   isOwnDiscoverable,
   presets,
   skins,
+  wrapCategories,
 } from "./cards";
 
 describe("独立卡片内容与隐私", () => {
@@ -112,10 +113,22 @@ describe("独立卡片内容与隐私", () => {
       expect(data).not.toContain(word);
   });
   it("两种角色主题引用各自独立的已提交生成视觉", () => {
-    const generated = skins.filter(s => s.image);
+    const generated = skins.filter(s => /Chiikawa|Hello Kitty/.test(s.id));
     expect(generated).toHaveLength(2);
     expect(generated[0].image).not.toBe(generated[1].image);
     expect(generated[0].image).toContain("/manus-storage/public/");
+  });
+  it("车衣有十三款、五类，新八款各有独立托管效果图", () => {
+    expect(skins).toHaveLength(13);
+    expect(new Set(skins.map(theme => theme.id)).size).toBe(13);
+    expect(new Set(skins.map(theme => theme.category))).toEqual(
+      new Set(wrapCategories)
+    );
+    const added = skins.slice(5);
+    expect(added).toHaveLength(8);
+    expect(new Set(added.map(theme => theme.image)).size).toBe(8);
+    for (const theme of added)
+      expect(theme.image).toMatch(/^\/manus-storage\/public\/async-images\//);
   });
   it("收藏和话题申请不把用户变成联系人", () => {
     const state = reducer(initialState(), {

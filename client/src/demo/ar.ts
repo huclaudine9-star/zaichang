@@ -93,7 +93,8 @@ export function getARMarkers(
   state: DemoState,
   layer: DemoState["hudLayer"],
   time: number,
-  bindings = true
+  bindings = true,
+  stickerOverrides?: Record<string, string>
 ): ARMarker[] {
   if (
     !bindings ||
@@ -116,6 +117,10 @@ export function getARMarkers(
       !canSee(spot.card.carVisibility, "nearby", false)
     )
       continue;
+    // Overrides are fictional display copy only, never a new identity or permission.
+    // Require the original public sticker AND a currently valid track first.
+    const override = stickerOverrides?.[spot.card.id]?.trim();
+    const sticker = getDigitalSticker(override || spot.card.drivingSticker);
     return [
       {
         trackId: track.id,
@@ -123,8 +128,8 @@ export function getARMarkers(
         title: track.title,
         alias: spot.card.carAlias,
         presence: presenceText[spot.presence],
-        sticker: getDigitalSticker(spot.card.drivingSticker).hudText,
-        symbol: getDigitalSticker(spot.card.drivingSticker).symbol,
+        sticker: sticker.hudText,
+        symbol: sticker.symbol,
         ...(layer === 3 && state.vehicle === "parked"
           ? { topic: spot.card.carHooks[0] }
           : {}),

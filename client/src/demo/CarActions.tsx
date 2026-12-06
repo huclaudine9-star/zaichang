@@ -20,7 +20,7 @@ import {
   getSpot,
   receiverFor,
   requestAllowed,
-  requestStatus,
+  requestStatusLabel,
   type Assistance,
   type NearRequest,
 } from "./nearby";
@@ -564,11 +564,7 @@ export default function CarActions({
           <article key={request.id} className="nbr-transaction">
             <div className="nbr-section-heading">
               <b>{kindLabel[request.kind]}</b>
-              <span className="nbr-status">
-                {request.kind === "resource" && request.status === "resolved"
-                  ? "请求者已确认收到资源"
-                  : requestStatus[request.status]}
-              </span>
+              <span className="nbr-status">{requestStatusLabel(request)}</span>
             </div>
             <p className="nbr-small">{request.topic}</p>
             {request.resourceId && (
@@ -712,7 +708,9 @@ export default function CarActions({
               <p className="nbr-note">
                 {request.kind === "resource"
                   ? "已确认资源交付，不代表车辆或需求已解决。"
-                  : "请求者已核实通路恢复。"}
+                  : request.kind === "chat"
+                    ? "本次临时话题已关闭，不代表加好友。"
+                    : "请求者已核实通路恢复。"}
               </p>
             )}
             {request.resourceId && request.status === "resolved" && (

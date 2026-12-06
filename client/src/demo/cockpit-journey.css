@@ -1,0 +1,248 @@
+.cj {
+  min-width: 0;
+}
+.cj-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.cj-heading > .cockpit-text-button {
+  flex-shrink: 0;
+}
+.cj-scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 9px;
+  color: #b3c6d8;
+  font-size: 11px;
+}
+.cj .cj-scope button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #425772;
+  border-radius: 8px;
+}
+.cj-scope button.active {
+  color: #f5e6a6;
+  background: #315acb35;
+  border-color: #6c8ade;
+}
+.cj-scope > span {
+  margin-left: auto;
+  font-size: 10px;
+}
+.cj-boundary {
+  padding: 10px 12px;
+  border: 1px solid #e1d39325;
+  border-radius: 9px;
+  background: #f5e6a609;
+  color: #bbcad8;
+  font-size: 11px;
+  line-height: 1.8;
+  margin-bottom: 13px !important;
+}
+.cj-private-note {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+}
+.cj-private-note > svg {
+  margin-top: 3px;
+  color: #f5e6a6;
+}
+.cj-private-note strong {
+  color: #f5e6a6;
+  font-weight: 500;
+}
+.cj-list {
+  display: grid;
+  gap: 11px;
+  align-content: start;
+  min-width: 0;
+}
+.cj-stop {
+  min-width: 0;
+  background: #223449;
+  border: 1px solid #ffffff0c;
+  border-radius: 11px;
+}
+.cj .cockpit-ticket {
+  min-height: 90px;
+  height: auto;
+  border-radius: 10px 10px 0 0;
+  box-shadow: none;
+}
+.cj .cockpit-ticket-photo {
+  width: 87px;
+  flex-basis: 87px;
+}
+.cj .cockpit-ticket-info {
+  padding: 9px 12px;
+}
+.cj .cockpit-ticket h3 {
+  font-size: 16px;
+  line-height: 1.5;
+  margin-top: 1px;
+  letter-spacing: 0;
+}
+.cj .cockpit-ticket-meta {
+  flex-wrap: wrap;
+  gap: 2px 9px;
+  font-size: 10px;
+}
+.cj .cockpit-ticket-eyebrow {
+  font-size: 9px;
+  letter-spacing: 0;
+}
+.cj .cockpit-ticket-action {
+  flex-basis: 44px;
+  width: 44px;
+}
+.cj .cockpit-ticket-action small {
+  font-size: 9px;
+}
+.cj-stop-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+  padding: 5px 10px;
+}
+.cj-stop-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  color: #9db4cc;
+  margin-right: auto;
+}
+.cj-plan-button,
+.cj-target-button {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 8px;
+  font-size: 11px !important;
+  border-radius: 6px;
+}
+.cj .cj-plan-button {
+  background: #315acb;
+  color: #fff9e9;
+}
+.cj .cj-plan-button.is-planned {
+  background: #ffffff08;
+  color: #b3c6d8;
+}
+.cj .cj-target-button {
+  color: #f5e6a6;
+  border: 1px solid #f5e6a62c;
+}
+.cj .cj-target-button[aria-pressed="true"] {
+  background: #f5e6a61a;
+}
+.cj-journey-grid.has-target {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: 13px;
+}
+.cj-journey-grid > aside {
+  min-width: 0;
+}
+.cj-empty {
+  padding: 20px;
+  border: 1px dashed #4c637c;
+  border-radius: 12px;
+  color: #b7c7d7;
+  font-size: 12px;
+}
+.cj-empty h2 {
+  font-size: 19px;
+  color: #faf6e9;
+  font-weight: 500;
+  margin-bottom: 5px;
+}
+.cj-empty .cockpit-button {
+  margin-top: 14px;
+}
+.cj-registrations {
+  border-top: 1px solid #ffffff15;
+  margin-top: 17px;
+  padding-top: 12px;
+}
+.cj-registrations h2 {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 7px;
+}
+.cj-registrations h2 span {
+  color: #91abc6;
+  font-size: 11px;
+  margin-left: 7px;
+}
+.cj-registration {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid #ffffff09;
+}
+.cj-registration > div {
+  min-width: 0;
+}
+.cj-registration strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+.cj-registration p {
+  color: #a3b9ce;
+  font-size: 10px;
+  margin-top: 3px;
+}
+.cj-registration > button {
+  flex-shrink: 0;
+  font-size: 11px !important;
+  min-height: 38px;
+  padding: 6px 10px;
+  gap: 5px;
+}
+@container cockpit-frame (max-width: 750px) {
+  .cj-journey-grid.has-target {
+    grid-template-columns: 1fr;
+  }
+  .cj-heading {
+    gap: 7px;
+  }
+  .cj-scope > span {
+    margin-left: 0;
+  }
+}
+@container cockpit-frame (max-width: 500px) {
+  .cj .cockpit-ticket-photo {
+    width: 55px;
+    flex-basis: 55px;
+  }
+  .cj .cockpit-ticket h3 {
+    font-size: 14px;
+  }
+  .cj .cockpit-ticket-info {
+    padding: 8px;
+  }
+  .cj-stop-state {
+    flex-basis: 100%;
+  }
+  .cj-heading {
+    flex-wrap: wrap;
+  }
+  .cj-registration {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}

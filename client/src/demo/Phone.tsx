@@ -58,6 +58,7 @@ import TogetherExplore from "./TogetherExplore";
 import CultureExplore from "./CultureExplore";
 import MoveScanner from "./MoveScanner";
 import GroupComposer from "./GroupComposer";
+import EncounterDemo from "./EncounterDemo";
 import { getSpot } from "./nearby";
 import CardLinks from "./CardLinks";
 import { type Audience, type CardKind } from "./cards";
@@ -235,6 +236,18 @@ export default function Phone({
           setPhonePage={go}
           onView={openCard}
         />
+      );
+    if (page === "encounter")
+      return (
+        <>
+          {header("演一次完整相遇")}
+          <EncounterDemo
+            state={s}
+            dispatch={d}
+            notify={notify}
+            setPhonePage={go}
+          />
+        </>
       );
     if (page === "culture")
       return (

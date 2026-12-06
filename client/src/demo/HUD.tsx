@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { getActivity, type DemoProps, type DemoState } from "./model";
 import { canSee } from "./cards";
-import { getSpot, type Presence } from "./nearby";
+import { getSpot } from "./nearby";
 import ARScene from "./ARScene";
 import { getDigitalSticker } from "./stickers";
 import "./hud.css";
@@ -27,12 +27,49 @@ const densities = [
     Icon: ParkingCircle,
   },
 ] as const;
-const shortPresence: Record<Presence, string> = {
-  愿意聊车: "愿意聊车",
-  安静在场: "安静在场",
-  "行程紧张，暂不互动": "暂不互动",
-  需要普通帮助: "普通帮助",
-};
+
+export const hudStickerPresets: {
+  id: string;
+  label: string;
+  example: string;
+  meaning: string;
+  overrides: Record<string, string>;
+}[] = [
+  {
+    id: "high-beam",
+    label: "趣味远光",
+    example: "请把远光用在投资上",
+    meaning: "幽默的礼貌提醒",
+    overrides: {
+      "camp-host": "请把远光用在投资上",
+      "family-host": "前途很亮，不用远光",
+      "snow-host": "关闭远光，人人有责",
+    },
+  },
+  {
+    id: "rookie",
+    label: "新手礼让",
+    example: "新手在线，请多关照",
+    meaning: "新手 / 实习与车距",
+    overrides: {
+      "camp-host": "新手在线，请多关照",
+      "family-host": "实习驾驶员，路上请善待我",
+      "snow-host": "请保持车距，给彼此一点空间",
+    },
+  },
+  {
+    id: "help",
+    label: "互助自述",
+    example: "军人自述，愿普通协助",
+    meaning: "仅自述，非资质或服务承诺",
+    overrides: {
+      "camp-host": "军人自述，愿普通协助",
+      "family-host": "邻里自述，愿普通协助",
+      "snow-host": "军人自述，愿普通协助",
+    },
+  },
+];
+
 export function displayLayer(state: DemoState): DemoState["hudLayer"] {
   if (
     state.vehicle === "unknown" ||
@@ -51,6 +88,8 @@ export default function HUD({
   setPhonePage,
 }: DemoProps) {
   const [activeARCard, setActiveARCard] = useState<string | null>(null);
+  const [stickerPresetIndex, setStickerPresetIndex] = useState(0);
+  const stickerPreset = hudStickerPresets[stickerPresetIndex];
   const layer = displayLayer(state);
   const safelyParked = state.vehicle === "parked" && !state.resumeNeeded;
   const waitingToResume = state.vehicle === "parked" && state.resumeNeeded;
@@ -111,6 +150,7 @@ export default function HUD({
         restricted={restricted}
         warning={warning}
         onActiveCard={setActiveARCard}
+        stickerOverrides={stickerPreset.overrides}
       />
       <div className="ar-context" aria-label="演示状态摘要，不是道路实测数据">
         <div>
@@ -145,6 +185,45 @@ export default function HUD({
             <h2>一句车贴，就能让路过有点不一样。</h2>
           </div>
           <span className="hud-control-tag">视频域跟踪 · 非实车光学标定</span>
+        </div>
+        <div
+          className="hud-sticker-presets"
+          aria-label="道路外的虚构车贴演练控制"
+        >
+          <div className="hud-control-label">
+            <span>虚构车贴演练 / PERSONALITY</span>
+            <span>非视频真实身份</span>
+          </div>
+          <p className="hud-sticker-preset-boundary">
+            这里切换的是虚构文案，不是实车行驶操作；不发送提醒、不控制远光，也不修改本车车贴、公开许可或资源能力。
+          </p>
+          <div
+            className="hud-sticker-preset-options"
+            role="group"
+            aria-label="三种虚构车贴预设"
+          >
+            {hudStickerPresets.map((preset, index) => (
+              <button
+                key={preset.id}
+                type="button"
+                className="hud-sticker-preset-button"
+                aria-pressed={stickerPresetIndex === index}
+                onClick={() => setStickerPresetIndex(index)}
+              >
+                <span>{preset.label}</span>
+                <strong>{preset.example}</strong>
+                <small>{preset.meaning}</small>
+              </button>
+            ))}
+          </div>
+          <p
+            className="hud-sticker-preset-status"
+            role="status"
+            aria-live="polite"
+          >
+            当前演练：{stickerPreset.label}
+            。只在有效且获公开许可的锚点旁显示一句车贴；自述不核验身份，不代表医疗或救援资质，也不承诺服务。
+          </p>
         </div>
         <div className="hud-control-grid">
           <div className="hud-density-control">
@@ -212,8 +291,17 @@ export default function HUD({
             </div>
             {showNearby && selectedSpot ? (
               <div className="ar-selected-card">
-                <strong>{selectedSpot.card.drivingSticker}</strong>
-                <span>{selectedSpot.card.carAlias} · 车与主人</span>
+                <strong>
+                  {
+                    getDigitalSticker(
+                      stickerPreset.overrides[selectedSpot.card.id] ??
+                        selectedSpot.card.drivingSticker
+                    ).hudText
+                  }
+                </strong>
+                <span>
+                  虚构演练车贴 · 手机接续查看原演示车卡，不保存预设身份
+                </span>
               </div>
             ) : (
               <p className="hud-continuation-empty">
@@ -246,7 +334,7 @@ export default function HUD({
           <summary>AR内容与技术边界</summary>
           <p>
             借鉴BMW
-            Dee的真实世界叠加方式。专注档无身份标注；附近档只留一个对象的数字车贴和短状态；驻车增强才显示结伴话题。车贴是自愿表达，不向真实后车广播，也不赋予路权；驾驶中没有点赞或发送提醒操作。
+            Dee的真实世界叠加方式。专注档无身份标注；附近档只留一个对象的一句数字车贴与意义分类，礼貌提醒、新手和身份自述不以聊天为主体；长句无法安全排布则撤下，停稳后再接续手机。车贴是自愿表达，不向真实后车广播，也不赋予路权；驾驶中没有点赞或发送提醒操作。
           </p>
           <p>
             当前实现是录制视频内的对象轨迹与锚点显示，不是实时摄像、OEM接入、光学标定或真实匿名身份映射。原生车速、ADAS提示与来源水印保留，不属于在场功能。BMW五级事实与本产品三档密度分别记录，不宣称L3已经安全开放。

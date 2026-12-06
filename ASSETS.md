@@ -34,3 +34,9 @@ BMW Dee微博视频与BMW官方公开视频只用于分析参考，未复制到�
 用户本轮上传的4D36AF9D-4F16-4B8E-B617-FC1EB6D02B4E.mp4作为AR-HUD底片，替换上一版生成停车背景。网页版本保留完整90.366667秒和原画幅，以H.264编码1920×848、默认静音，托管地址 `/manus-storage/public/road-ar-source_1894c343.mp4`；原始162MB视频不进入仓库。封面为原视频2秒处直接提取的等比例帧。原有NIO/录影系统标识与ADAS信息均为底片内容，不表示合作、硬件接入或在场安全能力。
 
 AR屏幕轨迹由人工指定初始对象，再用OpenCV CSRT离线提取；来源 https://github.com/opencv/opencv_contrib 。仅跟踪视频外观，不进行车牌识别或身份分析。跟踪无效/越界/样本断裂不外推。虚构授权车卡与片中实际车辆没有身份对应，视频版权与公开传播范围仍须核实；本轮只保存Demo，不发布。
+
+## 多款车衣图库（2026-12-06）
+
+用户两张淘宝车衣拼图仅在消息中作为车身彩绘风格参考，不再次读取、裁切、上传或复制进仓库。新增8款无品牌概念车衣效果图由Manus图像工具生成，使用原创角色/图案，不是商品照片、真实施工案例或汽车型号证明，不含淘宝二维码或商品链接。原有Chiikawa、Hello Kitty仍是未获联名授权的概念演示；对外使用和商业印制需另行核对权利，不称官方授权。
+
+漫樱霓光、紫电星使、蓝焰竞速、黄萌怪兽、莓莓熊派对分别使用 `/manus-storage/public/async-images/uGEB93QyQRZbll3n0WFoYi/image-1.webp` 至 `image-5.webp`；薄荷海游、黑白漫画、像素玩家分别使用 `/manus-storage/public/async-images/DXxLmOYnW7Gvhr9oSXCZOr/image-1.webp` 至 `image-3.webp`。图源均按工具返回路径原样接入，工具只提供Managed Storage URL，不创建请求的PNG本地文件。生成占位由平台在后台替换，未轮询、重复生成或提前宣称所有成图已完成。车衣应用仅改本次演示skin，不表示真实购买或实车变色。

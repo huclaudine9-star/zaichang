@@ -32,20 +32,29 @@ import {
   type DemoProps,
   type Mode,
 } from "./model";
-import { scopeContains } from "./geo";
 import { Mark, TopicIcon } from "./Visuals";
 import { CarArtwork } from "./CardStudio";
 import { canSee } from "./cards";
 import CockpitCenter from "./CockpitCenter";
+import CockpitJourney from "./CockpitJourney";
 import "./cockpit.css";
 
-type CockpitSection = "nearby" | "intent" | "mine" | "tools" | "help";
+type CockpitSection =
+  | "car"
+  | "journey"
+  | "nearby"
+  | "intent"
+  | "mine"
+  | "tools"
+  | "help";
 const sections = [
-  { id: "nearby", label: "我的车", icon: Radio },
+  { id: "car", label: "我的车", icon: Radio },
+  { id: "journey", label: "我的行程", icon: Navigation },
+  { id: "nearby", label: "附近活动", icon: Compass },
   { id: "intent", label: "本次意图", icon: Sparkles },
-  { id: "mine", label: "我的活动", icon: Ticket },
+  { id: "mine", label: "报名准备", icon: Ticket },
   { id: "tools", label: "车卡工具", icon: Radio },
-  { id: "help", label: "互助", icon: HandHeart },
+  { id: "help", label: "互助帮助", icon: HandHeart },
 ] as const;
 
 export function createCockpitReply(activityId: string, text: string) {
@@ -58,10 +67,12 @@ export default function Cockpit({
   notify,
   setPhonePage,
 }: DemoProps) {
-  const [section, setSection] = useState<CockpitSection>("nearby");
+  const [section, setSection] = useState<CockpitSection>("car");
   const [detail, setDetail] = useState(false);
   const [agreed, setAgreed] = useState(false);
-  const [batch, setBatch] = useState(0);
+  const [journeyTarget, setJourneyTarget] = useState<string | null>(null);
+  const [preparationReturn, setPreparationReturn] =
+    useState<CockpitSection | null>(null);
   const [reply, setReply] = useState("");
   const isLocked = locked(state, "cockpit");
   const catalog = allActivities(state);
@@ -75,20 +86,12 @@ export default function Cockpit({
     state.registrations.includes(activity.id)
   );
   const mine = currentRegistration(state);
-  const nearby = catalog.filter(activity =>
-    scopeContains(activity.area ?? activity.place, state.place)
-  );
-  const shown = nearby.length
-    ? [
-        nearby[batch % nearby.length],
-        ...(nearby.length > 1 ? [nearby[(batch + 1) % nearby.length]] : []),
-      ]
-    : [];
 
   useEffect(() => {
     if (isLocked) {
       setDetail(false);
       setAgreed(false);
+      setJourneyTarget(null);
       setReply("");
     }
   }, [isLocked]);
@@ -124,7 +127,10 @@ export default function Cockpit({
     setDetail(true);
   }
 
-  function handoff(page: "cards" | "tools" | "help", label: string) {
+  function handoff(
+    page: "cards" | "tools" | "help" | "together" | "create",
+    label: string
+  ) {
     if (isLocked) return;
     dispatch({
       type: "patch",
@@ -248,6 +254,10 @@ export default function Cockpit({
             </span>
             <span>{activity.duration}</span>
           </div>
+          <p className="cockpit-ticket-place">
+            <MapPin size={13} />
+            {activity.place}
+          </p>
         </div>
         <span className="cockpit-ticket-action">
           {activity.complex ? (
@@ -261,13 +271,45 @@ export default function Cockpit({
     );
   }
 
-  function renderNearby() {
+  function renderCar() {
     return (
       <CockpitCenter
         state={state}
         dispatch={dispatch}
         notify={notify}
         setPhonePage={setPhonePage}
+      />
+    );
+  }
+
+  function renderJourney(view: "journey" | "nearby") {
+    return (
+      <CockpitJourney
+        state={state}
+        dispatch={dispatch}
+        notify={notify}
+        view={view}
+        targetId={journeyTarget}
+        onSelectTarget={activity => {
+          if (isLocked) return;
+          dispatch({ type: "patch", data: { selected: activity.id } });
+          setJourneyTarget(activity.id);
+        }}
+        onShowNearby={() => {
+          if (!isLocked) setSection("nearby");
+        }}
+        onPreparation={activity => {
+          if (isLocked || !state.registrations.includes(activity.id)) return;
+          dispatch({ type: "patch", data: { selected: activity.id } });
+          setPreparationReturn(section);
+          setSection("mine");
+          setDetail(false);
+        }}
+        onPhoneActivities={page =>
+          handoff(page, page === "create" ? "我要组局" : "附近活动与报名")
+        }
+        renderActivityTicket={renderActivityTicket}
+        renderNavigationSummary={renderNavigationSummary}
       />
     );
   }
@@ -376,7 +418,7 @@ export default function Cockpit({
           }}
         >
           <ArrowLeft size={17} />
-          返回{section === "mine" ? "我的活动" : "附近"}
+          返回{sections.find(item => item.id === section)?.label}
         </button>
         <div className="cockpit-detail-grid">
           <div className="cockpit-detail-primary">
@@ -406,6 +448,23 @@ export default function Cockpit({
                 {memberCount(state, selected)}/{selected.capacity} 人
               </span>
             </div>
+            <button
+              className="cockpit-text-button"
+              aria-pressed={state.plannedStops.includes(selected.id)}
+              onClick={() => {
+                if (isLocked) return;
+                dispatch({ type: "plan-stop", id: selected.id });
+                notify(
+                  state.plannedStops.includes(selected.id)
+                    ? "已移出私人行程草稿，报名未改变。"
+                    : "已加入私人行程草稿，不等于报名或实际导航。"
+                );
+              }}
+            >
+              {state.plannedStops.includes(selected.id)
+                ? "移出行程草稿"
+                : "加入行程草稿 · 不等于报名"}
+            </button>
             <div className="cockpit-condition">
               <ShieldCheck size={18} />
               <div>
@@ -441,6 +500,9 @@ export default function Cockpit({
                 <button
                   className="cockpit-button cockpit-button-yellow"
                   onClick={() => {
+                    setPreparationReturn(
+                      section === "mine" ? preparationReturn : section
+                    );
                     setSection("mine");
                     setDetail(false);
                   }}
@@ -461,6 +523,18 @@ export default function Cockpit({
     if (!mine)
       return (
         <div className="cockpit-empty">
+          {preparationReturn && (
+            <button
+              className="cockpit-back"
+              onClick={() => {
+                setSection(preparationReturn);
+                setPreparationReturn(null);
+              }}
+            >
+              <ArrowLeft size={17} />
+              返回{sections.find(item => item.id === preparationReturn)?.label}
+            </button>
+          )}
           <span className="cockpit-empty-icon">
             <Ticket size={42} />
           </span>
@@ -479,6 +553,18 @@ export default function Cockpit({
     const ended = state.ended.includes(mine.id);
     return (
       <div className="cockpit-mine-page">
+        {preparationReturn && (
+          <button
+            className="cockpit-back"
+            onClick={() => {
+              setSection(preparationReturn);
+              setPreparationReturn(null);
+            }}
+          >
+            <ArrowLeft size={17} />
+            返回{sections.find(item => item.id === preparationReturn)?.label}
+          </button>
+        )}
         <div className="cockpit-page-heading cockpit-heading-compact">
           <span className="cockpit-eyebrow">READY WHEN YOU ARE</span>
           <h1>
@@ -857,15 +943,16 @@ export default function Cockpit({
       ) : (
         <div className="cockpit-body">
           <nav className="cockpit-nav" aria-label="中控页面">
-            {sections.map(({ id, label, icon: Icon }) => (
+            {sections.map(({ id, label, icon: Icon }, index) => (
               <button
                 key={id}
-                className={`cockpit-nav-item ${section === id ? "cockpit-nav-active" : ""}`}
+                className={`cockpit-nav-item ${index < 3 ? "cockpit-nav-primary" : "cockpit-nav-secondary"} ${section === id ? "cockpit-nav-active" : ""}`}
                 aria-current={section === id ? "page" : undefined}
                 onClick={() => {
                   if (id === "mine" && mine)
                     dispatch({ type: "patch", data: { selected: mine.id } });
                   setSection(id);
+                  setPreparationReturn(null);
                   setDetail(false);
                   setAgreed(false);
                 }}
@@ -874,13 +961,11 @@ export default function Cockpit({
                 <span>{label}</span>
               </button>
             ))}
-            <span className="cockpit-nav-tail" aria-hidden="true">
-              在此
-              <br />
-              相遇
-            </span>
           </nav>
           <main className="cockpit-main">
+            <p className="cockpit-role-note">
+              驻车管理我的车与此行 · 完整发现、报名、组局在手机
+            </p>
             {pendingActivity && (
               <aside
                 className="cockpit-handoff"
@@ -920,15 +1005,17 @@ export default function Cockpit({
             )}
             {detail && !selected.complex
               ? renderDetail()
-              : section === "nearby"
-                ? renderNearby()
-                : section === "intent"
-                  ? renderIntent()
-                  : section === "mine"
-                    ? renderMine()
-                    : section === "tools"
-                      ? renderTools()
-                      : renderHelp()}
+              : section === "car"
+                ? renderCar()
+                : section === "journey" || section === "nearby"
+                  ? renderJourney(section)
+                  : section === "intent"
+                    ? renderIntent()
+                    : section === "mine"
+                      ? renderMine()
+                      : section === "tools"
+                        ? renderTools()
+                        : renderHelp()}
           </main>
         </div>
       )}

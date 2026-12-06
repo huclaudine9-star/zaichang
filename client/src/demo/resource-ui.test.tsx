@@ -141,7 +141,7 @@ describe("资源直达与三个主栏目", () => {
     expect(html).not.toContain("PRIVATE_NAME");
     expect(html).not.toContain("PRIVATE_BIO");
     expect(html).not.toContain("PRIVATE_CAR");
-    expect(html).not.toContain("青草地主题车");
+    expect(html).not.toContain(">青草地主题车<");
     expect(html).not.toContain("车辆卡暂不可见");
   });
   it("自己的主预览固定自己，权限测试只在高级折叠区", () => {

@@ -23,7 +23,6 @@ import {
   hasCardMembership,
   isOwnDiscoverable,
   sampleCards,
-  skins,
   type Audience,
   type CardKind,
 } from "./cards";
@@ -35,6 +34,7 @@ import {
   type StickerCategory,
 } from "./stickers";
 import CarActions from "./CarActions";
+import WrapGallery from "./WrapGallery";
 import UnifiedCard, {
   CarArtwork,
   getUnifiedCardVisibility,
@@ -155,7 +155,7 @@ function ChipEditor({
 }
 
 /** Content editing never changes public, discovery, chat, tool or resource permissions. */
-export function CardEditor({ state, dispatch }: CardEditorProps) {
+export function CardEditor({ state, dispatch, notify }: CardEditorProps) {
   const patch = (data: Partial<DemoState>) => dispatch({ type: "patch", data });
   const [stickerCategory, setStickerCategory] = useState<StickerCategory>(
     stickerCategories[0]
@@ -171,26 +171,7 @@ export function CardEditor({ state, dispatch }: CardEditorProps) {
           </h3>
           <span>车辆主题</span>
         </div>
-        <div className="cds-theme-rail" aria-label="车辆主题库，可横向滚动">
-          {skins.map(theme => (
-            <button
-              key={theme.id}
-              type="button"
-              className={`cds-theme-button ${state.skin === theme.id ? "cds-selected" : ""}`}
-              aria-pressed={state.skin === theme.id}
-              aria-label={`选择${theme.label}主题`}
-              onClick={() => patch({ skin: theme.id })}
-            >
-              <CarArtwork skin={theme.id} compact />
-              <div className="cds-theme-label">
-                <b>{theme.label}</b>
-                {state.skin === theme.id && (
-                  <Check size={13} aria-hidden="true" />
-                )}
-              </div>
-            </button>
-          ))}
-        </div>
+        <WrapGallery state={state} dispatch={dispatch} notify={notify} />
         <Field
           label="车型 / 出行类别"
           note="写短一点就好，例如 SUV、MPV、小车；属于自述。"

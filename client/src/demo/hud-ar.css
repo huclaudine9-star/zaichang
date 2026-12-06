@@ -44,10 +44,77 @@
   color: #96aac2;
   font-size: 11px;
 }
+.hud-ar .hud-sticker-presets {
+  margin: 0 0 24px;
+  padding: 16px;
+  border: 1px solid #43566c;
+  border-radius: 10px;
+  background: #182a3b;
+}
+.hud-ar .hud-sticker-preset-boundary,
+.hud-ar .hud-sticker-preset-status {
+  margin: 10px 0 0;
+  color: #b6c9da;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.hud-ar .hud-sticker-preset-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.hud-ar .hud-sticker-preset-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 8px;
+  padding: 13px;
+  border: 1px solid #496176;
+  border-radius: 7px;
+  color: #d6e9f4;
+  background: #102030;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hud-ar .hud-sticker-preset-button > span {
+  color: #b0ccdf;
+  font-size: 11px;
+}
+.hud-ar .hud-sticker-preset-button strong {
+  font-size: 14px;
+  line-height: 1.6;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.hud-ar .hud-sticker-preset-button small {
+  color: #a8bbce;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.hud-ar .hud-sticker-preset-button[aria-pressed="true"] {
+  border-color: #b7d8ed;
+  background: #29465d;
+}
+.hud-ar .hud-sticker-preset-button:hover {
+  border-color: #b7d8ed;
+}
+.hud-ar .hud-sticker-preset-button:focus-visible {
+  outline: 2px solid #f5ca88;
+  outline-offset: 3px;
+}
 @container hud (max-width: 520px) {
   .hud-ar .ar-context {
     grid-template-columns: 1fr;
     padding: 15px;
     gap: 13px;
+  }
+  .hud-ar .hud-sticker-presets {
+    padding: 13px;
+  }
+  .hud-ar .hud-sticker-preset-options {
+    grid-template-columns: 1fr;
   }
 }
