@@ -387,7 +387,7 @@ export default function CardStudio({
       </header>
       <section className="cds-preview" aria-label="合卡实际权限预览">
         <div className="cds-section-heading">
-          <h3>我的车，我的表达</h3>
+          <h3>我的爱车，今天这样。</h3>
         </div>
         <UnifiedCard card={own} audience="self" hasMembership={member} />
       </section>

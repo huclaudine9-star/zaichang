@@ -876,3 +876,50 @@
   color: #354861;
   border-color: #a4adc0;
 }
+
+.cockpit .ctr-dress-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+.cockpit .ctr-wrap-panel {
+  margin-top: 18px;
+  background: #fafbff;
+  border: 1px solid #dce3f1;
+  border-radius: 15px;
+  padding: 15px;
+}
+.cockpit .ctr-wrap-panel .wrap-gallery {
+  color: #253858;
+}
+.cockpit .ctr-wrap-panel .wrap-gallery button {
+  color: inherit;
+  border: 1px solid #dce3f1;
+}
+.cockpit .ctr-wrap-panel .wrap-gallery .wrap-gallery-apply {
+  color: #fff;
+  border-color: #315acb;
+}
+.cockpit .ctr-wrap-panel .wrap-gallery .wrap-gallery-theme-selected {
+  border-color: #315acb;
+}
+.cockpit .ctr-wrap-panel .wrap-gallery .cds-artwork-caption {
+  color: #6a7890;
+}
+.cockpit .ctr-tabs {
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.cockpit .ctr-tabs > button {
+  padding: 6px 10px;
+  font-size: 11px;
+}
+@container (max-width: 400px) {
+  .cockpit .ctr-wrap-panel {
+    padding: 10px;
+  }
+  .cockpit .ctr-dress-actions .ctr-button {
+    width: 100%;
+  }
+}

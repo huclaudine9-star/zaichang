@@ -56,9 +56,9 @@ export default function Home() {
   };
   const props = { state, dispatch, notify, phonePage, setPhonePage };
   const scenarios: [string, Page, string][] = [
-    ["01", "nearby", "实际帮助 · 附近资源"],
+    ["01", "nearby", "寻求帮助 · 附近资源"],
     ["02", "together", "一起出去玩 · 一起出发"],
-    ["03", "culture", "文化表达 · 车贴与兴趣"],
+    ["03", "culture", "装扮爱车 · 来看看我的车"],
   ];
   const states: [VehicleState, string][] = [
     ["parked", "安全驻车"],
@@ -105,7 +105,9 @@ export default function Home() {
           <div>
             <span className="eyebrow">LESS PRESSURE. MORE NEARBY.</span>
             <h1>回到附近，让相遇有个开始。</h1>
-            <p>路上表达，驻车管理，离车连接。不是把手机页面搬上车。</p>
+            <p>
+              同一辆爱车，同一份行程，同一次求助。手机与中控接续，HUD轻量表达。
+            </p>
           </div>
           <div className="view-switch" aria-label="显示模式">
             {(
@@ -135,7 +137,7 @@ export default function Home() {
             <div>
               <h2>HUD · 路上的表达</h2>
               <p>
-                把小车贴变成可感知的个性：新手、礼貌、幽默与身份自述。只看一句，不在路上聊天。
+                车衣化成轻量主题小签，车贴表达今天的节奏。只留短句，不在路上聊天。
               </p>
             </div>
           </article>
@@ -144,9 +146,9 @@ export default function Home() {
           >
             <Monitor size={18} />
             <div>
-              <h2>中控 · 此行的管理</h2>
+              <h2>中控 · 我的爱车与此行</h2>
               <p>
-                我的车、公共集合点与附近活动放在一起。驻车时安排此行，不替代完整交流。
+                我的爱车、一起出去玩、寻求帮助。驻车换车衣、接手机行程、按车辆问题找帮助。
               </p>
             </div>
           </article>
@@ -155,9 +157,9 @@ export default function Home() {
           >
             <Smartphone size={18} />
             <div>
-              <h2>手机 · 离车后的连接</h2>
+              <h2>手机 · 附近与离车后的连接</h2>
               <p>
-                找资源、报名组局、借还与完整沟通。离开车后，关系仍可自愿继续。
+                寻求帮助、一起出去玩、装扮爱车。发现附近的人与活动，完成报名、借还和交流。
               </p>
             </div>
           </article>
@@ -194,7 +196,7 @@ export default function Home() {
             <div className="rail-foot">
               附近互助 / HELP FIRST
               <br />
-              帮助 · 结伴 · 表达
+              求助 · 出去玩 · 装扮爱车
             </div>
           </aside>
           <section className="preview-stage">
@@ -207,9 +209,9 @@ export default function Home() {
                 {view === "phone"
                   ? "手机 · 附近首页与实际互助"
                   : view === "cockpit"
-                    ? "中控 · 我的车、行程与附近活动"
+                    ? "中控 · 爱车装扮、出去玩与求助"
                     : view === "hud"
-                      ? "AR-HUD · 路上的个性与礼貌"
+                      ? "AR-HUD · 爱车主题与路上状态"
                       : "同一附近 · 三种不同职责"}
               </span>
             </div>
@@ -243,13 +245,13 @@ export default function Home() {
                 <div className="cockpit-column">
                   <div className="phone-caption">
                     <span>02 / IN THE CAR</span>
-                    <b>安排此行，管理我的车。</b>
+                    <b>装扮爱车，安排此行，需要时找帮助。</b>
                   </div>
                   <Cockpit key={sessionKey} {...props} />
                   <div className="cockpit-notes">
                     <span>
                       <ShieldCheck size={15} />
-                      本车表达、集合点与附近活动
+                      与手机共用车衣、行程与求助记录
                     </span>
                     <span>
                       <Smartphone size={15} />
@@ -365,7 +367,10 @@ export default function Home() {
           </button>
           <h3>这个 Demo 怎么看？</h3>
           <p>
-            手机底部有实际帮助、一起出去玩、文化表达三个主入口。帮助首页直接看资源并联系提供者或挪车，车卡只做来源；结伴和文化页默认就有丰富样例，不需要先报名或公开自己的卡。
+            手机底部是寻求帮助、一起出去玩、装扮爱车。帮助首页直接联系提供者或扫码挪车；装扮页先看我的当前车衣，再试穿主题或欣赏大家的车，不需要先报名或公开自己的卡。
+          </p>
+          <p>
+            中控默认我的爱车，驻车可换车衣和车贴；一起出去玩接手机里的报名与行程草稿；寻求帮助按电瓶、轮胎、工具等问题找同一批公开提供者。不是三份互不相干的数据。
           </p>
           <p>
             手机提交挪车或物资请求后，中控请求处理选择对应演练接收人回应。已登记、接收请求和实际交付是不同状态；提供物资不表示具有医疗执行资格。
@@ -374,7 +379,7 @@ export default function Home() {
             所有人物、车型类别、资源与区位都是展示样例；角色痛车为未授权概念素材，不证明真实车型或身份。HUD是人工初始化后离线CSRT视频域跟踪，不是实车配准、身份识别或向后车广播。原片车速、ADAS与来源保留，暂停不代表驻车。
           </p>
           <p>
-            HUD中的军人、互助等身份标签仅为自述演练，不是认证、医疗或救援资质，也不赋予路权；不采用急刹等威胁互动。中控行程草稿不等于报名或实际导航。
+            HUD车衣是轻量主题提示，不把我的装扮套给视频中的其他车。通勤赶时间不要求别人让路，辅助驾驶车贴不是实时车况识别；军人、互助等身份也只作自述，不认证资质或赋予路权。中控行程草稿不等于报名或实际导航。
           </p>
           <p>
             二维码不发送真实通知，资源兼容与真实耗材库存未接入。AED展示不用于急救，紧急情况立即拨打120/119，不等待App；刷新或重置清除演示。

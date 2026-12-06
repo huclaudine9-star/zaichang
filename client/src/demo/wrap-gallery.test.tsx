@@ -147,7 +147,7 @@ describe("多分类车衣图库", () => {
     expect(editor).not.toContain("cds-theme-rail");
     expect(editor).toContain("帮助装备登记");
     expect(editor).toContain("数字车贴编辑");
-    expect(culture).toContain("看看大家的表达");
+    expect(culture).toContain("也来看看大家的车");
     expect(culture).toContain("选一句数字车贴");
     expect(culture).toContain("车还小，不太懂事");
     for (const privateText of [state.nickname, state.bio, state.carAlias])

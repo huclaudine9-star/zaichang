@@ -12,7 +12,7 @@ import {
   type Activity,
   type DemoState,
 } from "./model";
-import Cockpit from "./Cockpit";
+import Cockpit, { cockpitPrimarySection } from "./Cockpit";
 import CockpitJourney from "./CockpitJourney";
 
 // SSR-only view selection: no DOM, browser or extra test-renderer dependency.
@@ -150,22 +150,41 @@ describe("中控私人行程草稿的最小共享状态", () => {
 });
 
 describe("中控三入口与公共目录SSR", () => {
-  it("默认仍是我的车，三大入口显著且旧意图、报名准备、工具与帮助可访问", () => {
+  it("默认爱车装扮，主导航恰好三栏目；行程、准备与意图只在出去玩栏目内", () => {
     const html = cockpit(initialState());
     for (const text of [
-      "我的车",
-      "我的行程",
-      "附近活动",
-      "本次意图",
-      "报名准备",
+      "我的爱车",
+      "一起出去玩",
+      "寻求帮助",
+      "本车装扮",
       "车卡工具",
-      "互助帮助",
+      "展开车衣图库 · 预览与应用",
+      "编辑数字车贴",
     ])
       expect(html).toContain(text);
     expect(html.match(/cockpit-nav-primary/g)?.length).toBe(3);
     expect(html).toContain("我的车与数字车贴");
     expect(html).not.toContain("公共活动列表");
     expect(html).not.toContain("附近资源首页");
+    expect(html).not.toContain("报名准备");
+    const journey = cockpit(initialState(), "journey");
+    for (const text of ["我的行程", "附近活动", "报名准备", "本次意图"])
+      expect(journey).toContain(text);
+  });
+  it("详情、准备与意图归属一起出去玩，旧工具归爱车，求助有自己的主导航当前态", () => {
+    for (const section of ["journey", "nearby", "intent", "mine"] as const) {
+      expect(cockpitPrimarySection(section)).toBe("journey");
+      const html = cockpit(initialState(), section);
+      const nav =
+        html.match(/<nav class="cockpit-nav"[\s\S]*?<\/nav>/)?.[0] ?? "";
+      expect(nav.match(/aria-current="page"/g)?.length).toBe(1);
+      expect(nav).toMatch(
+        /cockpit-nav-active[^>]*aria-current="page"[\s\S]*?一起出去玩/
+      );
+    }
+    expect(cockpitPrimarySection("tools")).toBe("car");
+    expect(cockpitPrimarySection("help")).toBe("help");
+    expect(cockpit(initialState(), "help")).toContain("中控具体问题求助");
   });
   it("未报名仍有紧凑公共活动、时间、人数与集合点，公园/全上海包含关系正确", () => {
     const state = {

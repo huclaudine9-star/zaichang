@@ -34,10 +34,17 @@ import {
   type Presence,
   type ResourceState,
 } from "./nearby";
+import WrapGallery from "./WrapGallery";
 import "./center.css";
 
-type Props = Pick<DemoProps, "state" | "dispatch" | "notify" | "setPhonePage">;
-type CenterTab = "car" | "status" | "inbox" | "help";
+type Props = Pick<
+  DemoProps,
+  "state" | "dispatch" | "notify" | "setPhonePage"
+> & {
+  initialTab?: CenterTab;
+  hideTabs?: boolean;
+};
+export type CenterTab = "car" | "status" | "inbox" | "help";
 const presences: Presence[] = [
   "愿意聊车",
   "安静在场",
@@ -68,8 +75,11 @@ export default function CockpitCenter({
   dispatch: d,
   notify,
   setPhonePage,
+  initialTab = "car",
+  hideTabs = false,
 }: Props) {
-  const [tab, setTab] = useState<CenterTab>("car");
+  const [tab, setTab] = useState<CenterTab>(initialTab);
+  const [galleryOpen, setGalleryOpen] = useState(false);
   const [editor, setEditor] = useState<"sticker" | "equipment" | null>(null);
   const [stickerDraft, setStickerDraft] = useState(s.drivingSticker);
   const [category, setCategory] = useState<StickerCategory>(
@@ -86,7 +96,10 @@ export default function CockpitCenter({
   useEffect(() => setStickerDraft(s.drivingSticker), [s.drivingSticker]);
   useEffect(() => setEquipmentDraft(s.equipment.join("，")), [s.equipment]);
   useEffect(() => {
-    if (isLocked) setEditor(null);
+    if (isLocked) {
+      setEditor(null);
+      setGalleryOpen(false);
+    }
   }, [isLocked]);
   useEffect(() => {
     if (editor)
@@ -147,35 +160,47 @@ export default function CockpitCenter({
       <div className="ctr-heading">
         <div>
           <span className="cockpit-eyebrow">MY LITTLE MOVING ROOM</span>
-          <h1>我的车，我的出行性格。</h1>
+          <h1>
+            {tab === "car"
+              ? "来装扮一下我的爱车"
+              : tab === "inbox"
+                ? "请求处理 · 接收端演练"
+                : tab === "status"
+                  ? "本车状态与独立权限"
+                  : "权限与演练说明"}
+          </h1>
         </div>
         <span className="ctr-parked">
           <ShieldCheck size={14} /> 驻车中
         </span>
       </div>
-      <nav className="ctr-tabs" aria-label="本车中心内容">
-        {(
-          [
-            ["car", "我的车"],
-            ["status", "状态与权限"],
-            ["inbox", "请求处理"],
-            ["help", "帮助"],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            className={tab === id ? "active" : ""}
-            aria-current={tab === id ? "page" : undefined}
-            onClick={() => {
-              setTab(id);
-              setEditor(null);
-            }}
-          >
-            {label}
-            {id === "inbox" && pendingCount > 0 && <span>{pendingCount}</span>}
-          </button>
-        ))}
-      </nav>
+      {!hideTabs && (
+        <nav className="ctr-tabs" aria-label="本车中心内容">
+          {(
+            [
+              ["car", "本车装扮"],
+              ["status", "状态与权限"],
+              ["inbox", "请求处理"],
+              ["help", "演练说明"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              className={tab === id ? "active" : ""}
+              aria-current={tab === id ? "page" : undefined}
+              onClick={() => {
+                setTab(id);
+                setEditor(null);
+              }}
+            >
+              {label}
+              {id === "inbox" && pendingCount > 0 && (
+                <span>{pendingCount}</span>
+              )}
+            </button>
+          ))}
+        </nav>
+      )}
 
       {tab === "car" && (
         <>
@@ -205,16 +230,36 @@ export default function CockpitCenter({
                 </button>
               </div>
               <div className="ctr-car-personality">
+                <div className="ctr-dress-actions">
+                  <button
+                    className="ctr-button ctr-primary"
+                    aria-expanded={galleryOpen}
+                    onClick={() => {
+                      if (isLocked) return;
+                      setGalleryOpen(!galleryOpen);
+                      setEditor(null);
+                    }}
+                  >
+                    {galleryOpen ? "收起车衣图库" : "展开车衣图库 · 预览与应用"}{" "}
+                    <Sparkles size={14} />
+                  </button>
+                  <button
+                    className="ctr-button"
+                    onClick={() => openEditor("sticker")}
+                  >
+                    编辑数字车贴 <Pencil size={14} />
+                  </button>
+                </div>
                 <div className="ctr-chips">
-                  {s.carFeatures.slice(0, 3).map(x => (
-                    <span key={x}>{x}</span>
+                  {s.carFeatures.slice(0, 3).map(feature => (
+                    <span key={feature}>{feature}</span>
                   ))}
                 </div>
                 <button
                   className="ctr-text-button"
-                  onClick={() => handoff("cards", "我的卡 · 车主题与出行性格")}
+                  onClick={() => handoff("cards", "我的爱车 · 完整资料与授权")}
                 >
-                  手机编辑我的卡 <Smartphone size={14} />
+                  手机管理完整资料与授权 <Smartphone size={14} />
                 </button>
               </div>
             </section>
@@ -292,6 +337,17 @@ export default function CockpitCenter({
               </section>
             </aside>
           </div>
+          {galleryOpen && (
+            <section className="ctr-wrap-panel" aria-label="驻车车衣预览与应用">
+              <WrapGallery
+                state={s}
+                dispatch={action => {
+                  if (!isLocked) d(action);
+                }}
+                notify={notify}
+              />
+            </section>
+          )}
           <div className="ctr-quick-row">
             <button onClick={() => setTab("status")}>
               <span className="ctr-presence-dot" />
@@ -661,7 +717,7 @@ export default function CockpitCenter({
               <Radio size={30} />
               <h2>没有等待处理的事项</h2>
               <p>
-                手机向“不赶路号”提交请求后，选择“阿岚”演练接收与处理。不生成虚假的本人来信。
+                手机或中控提交请求后，明确选择对应提供者演练接收与处理。不自动切换身份，不生成虚假的本人来信。
               </p>
               <button
                 className="ctr-button"
@@ -736,7 +792,7 @@ export default function CockpitCenter({
                 )}
                 {r.status === "handling" && (
                   <p className="ctr-foot">
-                    正在处理仅为接收人声明，需手机请求者核实通路恢复；不代表车已移动。
+                    正在处理仅为接收人声明，需请求者核实通路恢复；不代表车已移动。
                   </p>
                 )}
                 {r.status === "accepted" && r.kind === "resource" && (
@@ -882,7 +938,7 @@ export default function CockpitCenter({
             <p>
               随车装备清单不是急救可取承诺。资源联系入口、AED
               演练状态和持有人单独设置；没有真实设备核验、120
-              联动或配送。真实紧急情况请联系当地紧急救助服务。
+              联动或配送。真实紧急情况立即拨打120 / 119，不等待App。
             </p>
           </div>
           <div>

@@ -115,7 +115,7 @@ export default function CultureExplore({
     }
     // Content only: do not alter stickerPublic, carVisibility or discoverability.
     dispatch({ type: "patch", data: { drivingSticker: sticker.text } });
-    notify("已更新我的车贴内容，公开权限未改变；可在「我的表达」核对。");
+    notify("已更新我的车贴内容，公开权限未改变；可在「看看我的车」核对。");
   };
 
   return (
@@ -123,8 +123,8 @@ export default function CultureExplore({
       <header className="sexplore-header">
         <div>
           <span className="sexplore-eyebrow">A LITTLE BIT OF YOU</span>
-          <h2>文化表达</h2>
-          <p>让车有点自己，也让喜欢被看见。</p>
+          <h2>装扮爱车</h2>
+          <p>换一身车衣，贴一句今天的心情。</p>
         </div>
         <button
           type="button"
@@ -134,7 +134,7 @@ export default function CultureExplore({
         >
           <PencilLine size={15} aria-hidden="true" />
           <span>
-            我的表达<small>编辑我的车贴</small>
+            看看我的车<small>车衣、车贴与我的卡</small>
           </span>
         </button>
       </header>
@@ -144,9 +144,10 @@ export default function CultureExplore({
         aria-label="主题车与数字车贴"
       >
         <span className="sexplore-mini-label">主题车 × 数字车贴</span>
-        <h1>一句话，就有你的味道。</h1>
+        <h1>来装扮一下我的车。</h1>
         <p>
-          软萌角色、下一站的风景，或者一句把人逗笑的车贴。先欣赏，不必先认识。
+          Chiikawa、Hello
+          Kitty，或你喜欢的彩绘。先试穿车衣，再决定今天贴哪一句。
         </p>
         <div className="sexplore-tags">
           <span>
@@ -160,13 +161,32 @@ export default function CultureExplore({
         </div>
       </section>
 
+      <section className="sexplore-own-theme" aria-label="本车当前装扮">
+        <div className="sexplore-own-theme-art">
+          <CarArtwork skin={state.skin} compact />
+        </div>
+        <div className="sexplore-own-theme-info">
+          <span className="sexplore-mini-label">我的爱车 · 当前装扮</span>
+          <h3>{state.skin}</h3>
+          <p>手机与中控用同一身车衣，预览不等于公开。</p>
+          <button
+            type="button"
+            className="sexplore-edit-link"
+            disabled={disabled}
+            onClick={() => setPhonePage("cards")}
+          >
+            看看我的车 <ArrowRight size={14} aria-hidden="true" />
+          </button>
+        </div>
+      </section>
+
       <section className="sexplore-section" aria-label="为我的车预览与应用车衣">
         <WrapGallery state={state} dispatch={dispatch} notify={notify} />
       </section>
 
       <section className="sexplore-section" aria-labelledby={`${id}-gallery`}>
         <div className="sexplore-heading">
-          <h3 id={`${id}-gallery`}>看看大家的表达</h3>
+          <h3 id={`${id}-gallery`}>也来看看大家的车</h3>
           <span>公开主题车 · 示例</span>
         </div>
         <div className="sexplore-filters" aria-label="筛选公开主题车">
@@ -378,12 +398,12 @@ export default function CultureExplore({
         <div className="sexplore-permission-note">
           <ShieldCheck size={16} aria-hidden="true" />
           <p>
-            选择模板不会自动公开，也不会改变车卡、位置或联系权限。要调整展示范围，请到「我的表达」。
+            选择模板不会自动公开，也不会改变车卡、位置或联系权限。要调整展示范围，请到「看看我的车」。
           </p>
         </div>
       </section>
 
-      <div className="sexplore-secondary-links" aria-label="文化表达的次级入口">
+      <div className="sexplore-secondary-links" aria-label="装扮爱车的次级入口">
         <button
           type="button"
           disabled={disabled}

@@ -1574,3 +1574,42 @@
     font-size: 9px;
   }
 }
+
+/* Three actual main sections, with legacy pages grouped inside them. */
+.cockpit-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding-bottom: 12px;
+}
+.cockpit .cockpit-subnav button {
+  padding: 7px 10px;
+  min-height: 34px;
+  border: 1px solid #405975;
+  border-radius: 8px;
+  color: #abc1dc;
+  font-size: 11px;
+  white-space: normal;
+}
+.cockpit .cockpit-subnav button[aria-current="page"] {
+  background: #315acb35;
+  color: #e5eeff;
+  border-color: #6b8ddb;
+}
+.cockpit .cockpit-nav-primary > span {
+  white-space: normal;
+  line-height: 1.7;
+}
+.cockpit-main {
+  overflow-x: hidden;
+}
+@container cockpit-frame (max-width: 600px) {
+  .cockpit .cockpit-nav-primary {
+    font-size: 9px !important;
+    padding: 7px 1px;
+  }
+  .cockpit .cockpit-subnav button {
+    font-size: 10px;
+    padding: 6px 8px;
+  }
+}

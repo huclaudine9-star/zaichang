@@ -1,6 +1,6 @@
 import rawTracks from "./ar-tracks.json";
 import { getSpot, type Presence } from "./nearby";
-import { canSee } from "./cards";
+import { canSee, skins } from "./cards";
 import type { DemoState } from "./model";
 import { getDigitalSticker, type DigitalSticker } from "./stickers";
 
@@ -89,6 +89,57 @@ export function sampleARTrack(track: ARTrack, time: number): ARFrame | null {
   return result;
 }
 
+// Private local preview stays outside the recording, never on a video vehicle.
+// Public theme and public sticker are independent; neither grants the other.
+export function getOwnHUDExpression(
+  state: DemoState,
+  layer: DemoState["hudLayer"]
+) {
+  const hiddenReason =
+    state.vehicle === "takeover"
+      ? "接管模拟 · 本车主题与车贴已撤下"
+      : state.vehicle === "unknown"
+        ? "车辆状态未知 · 本车主题与车贴已撤下"
+        : state.vehicle === "parked" && state.resumeNeeded
+          ? "待手动恢复 · 本车主题与车贴已撤下"
+          : state.driverId !== "self"
+            ? "另一驾驶者 · 本车主题与车贴已撤下"
+            : layer < 2
+              ? "专注档 · 本车主题与车贴已撤下"
+              : null;
+  const themePublic = canSee(state.carVisibility, "nearby", false);
+  const stickerPublic = state.stickerPublic;
+  const theme =
+    !hiddenReason
+      ? (skins.find(skin => skin.id === state.skin) ?? null)
+      : null;
+  const sticker =
+    !hiddenReason && state.drivingSticker.trim()
+      ? getDigitalSticker(state.drivingSticker)
+      : null;
+  return {
+    theme,
+    sticker,
+    publicTheme: themePublic ? theme : null,
+    publicSticker: stickerPublic ? sticker : null,
+    hiddenReason,
+    themeStatus: !themePublic
+      ? "主题未对外公开"
+      : hiddenReason
+        ? "主题已授权 · 当前撤下"
+        : theme
+          ? "主题已对外公开"
+          : "未选择有效主题",
+    stickerStatus: !stickerPublic
+      ? "车贴未对外公开"
+      : hiddenReason
+        ? "车贴已授权 · 当前撤下"
+        : sticker
+          ? "车贴已对外公开 · 用户自述"
+          : "车贴为空 · 当前不显示",
+  };
+}
+
 export function getARMarkers(
   state: DemoState,
   layer: DemoState["hudLayer"],
@@ -101,6 +152,7 @@ export function getARMarkers(
     layer < 2 ||
     state.vehicle === "unknown" ||
     state.vehicle === "takeover" ||
+    state.driverId !== "self" ||
     (state.vehicle === "parked" && state.resumeNeeded)
   )
     return [];

@@ -13,6 +13,7 @@ import { getActivity, type DemoProps, type DemoState } from "./model";
 import { canSee } from "./cards";
 import { getSpot } from "./nearby";
 import ARScene from "./ARScene";
+import { getOwnHUDExpression } from "./ar";
 import { getDigitalSticker } from "./stickers";
 import "./hud.css";
 import "./hud-ar.css";
@@ -68,12 +69,35 @@ export const hudStickerPresets: {
       "snow-host": "军人自述，愿普通协助",
     },
   },
+  {
+    id: "commute",
+    label: "今天上班很急",
+    example: "通勤赶时间，请多包涵",
+    meaning: "通勤自述，不要求让路或赋予道路优先",
+    overrides: {
+      "camp-host": "通勤赶时间，请多包涵",
+      "family-host": "通勤赶时间，请多包涵",
+      "snow-host": "通勤赶时间，请多包涵",
+    },
+  },
+  {
+    id: "assisted",
+    label: "辅助驾驶自述",
+    example: "辅助驾驶中，请勿打扰",
+    meaning: "用户自述 / 演练，非真实ADAS状态；驾驶者仍须注意道路",
+    overrides: {
+      "camp-host": "辅助驾驶中，请勿打扰",
+      "family-host": "辅助驾驶中，请勿打扰",
+      "snow-host": "辅助驾驶中，请勿打扰",
+    },
+  },
 ];
 
 export function displayLayer(state: DemoState): DemoState["hudLayer"] {
   if (
     state.vehicle === "unknown" ||
     state.vehicle === "takeover" ||
+    state.driverId !== "self" ||
     (state.vehicle === "parked" && state.resumeNeeded)
   )
     return 1;
@@ -96,17 +120,20 @@ export default function HUD({
   const restricted =
     state.vehicle === "unknown" ||
     state.vehicle === "takeover" ||
+    state.driverId !== "self" ||
     waitingToResume;
   const showNearby = layer >= 2 && !restricted;
   const candidate = activeARCard ? getSpot(state, activeARCard) : undefined;
   const selectedSpot =
     candidate &&
     canSee(candidate.card.carVisibility, "nearby", false) &&
+    candidate.presencePublic &&
+    candidate.card.stickerPublic &&
+    candidate.card.drivingSticker.trim() &&
     candidate.card.id !== "self"
       ? candidate
       : undefined;
-  const ownPresenceVisible =
-    showNearby && state.stickerPublic && state.driverId === "self";
+  const ownExpression = getOwnHUDExpression(state, layer);
   const destination =
     state.navigation === "accepted"
       ? getActivity(state, state.selected)
@@ -119,7 +146,9 @@ export default function HUD({
         ? "车辆状态未知 · 附近线索已收起"
         : waitingToResume
           ? "待手动恢复 · 附近线索已收起"
-          : null;
+          : state.driverId !== "self"
+            ? "另一驾驶者 · 本车表达与附近线索已收起"
+            : null;
 
   function changeDensity(value: DemoState["hudLayer"]) {
     if (restricted && value !== 1) return;
@@ -166,14 +195,12 @@ export default function HUD({
         </div>
         <div>
           <span>
-            <Waves size={14} /> 本车数字车贴
+            <Waves size={14} /> 本车表达许可 · 分别控制
           </span>
           <strong>
-            {ownPresenceVisible
-              ? getDigitalSticker(state.drivingSticker).hudText
-              : "本车车贴尚未公开"}
+            {ownExpression.hiddenReason ?? "本机预览不等于对外公开"}
           </strong>
-          <small>录制车速与原生提示不等于当前演示车辆状态</small>
+          <small>{ownExpression.themeStatus}；{ownExpression.stickerStatus}</small>
         </div>
       </div>
       <div className="hud-controls" aria-label="原型演示控制面，不是车辆硬件">
@@ -182,7 +209,7 @@ export default function HUD({
             <span className="hud-control-eyebrow">
               <Layers3 size={14} /> AR-HUD / PROTOTYPE CONTROLS
             </span>
-            <h2>一句车贴，就能让路过有点不一样。</h2>
+            <h2>我的主题在边缘，路过的表达留一句。</h2>
           </div>
           <span className="hud-control-tag">视频域跟踪 · 非实车光学标定</span>
         </div>
@@ -196,11 +223,12 @@ export default function HUD({
           </div>
           <p className="hud-sticker-preset-boundary">
             这里切换的是虚构文案，不是实车行驶操作；不发送提醒、不控制远光，也不修改本车车贴、公开许可或资源能力。
+            本车主题与车贴来自手机 / 中控的同一份设置，不因选择演练预设自动改变。
           </p>
           <div
             className="hud-sticker-preset-options"
             role="group"
-            aria-label="三种虚构车贴预设"
+            aria-label="五种虚构车贴预设"
           >
             {hudStickerPresets.map((preset, index) => (
               <button
@@ -223,6 +251,7 @@ export default function HUD({
           >
             当前演练：{stickerPreset.label}
             。只在有效且获公开许可的锚点旁显示一句车贴；自述不核验身份，不代表医疗或救援资质，也不承诺服务。
+            {stickerPreset.meaning}。通勤不要求让路、不赋予路权；辅助驾驶仅为用户自述 / 演练，不获取真实ADAS状态，也不表示驾驶者可脱离注意。
           </p>
         </div>
         <div className="hud-control-grid">
@@ -334,7 +363,7 @@ export default function HUD({
           <summary>AR内容与技术边界</summary>
           <p>
             借鉴BMW
-            Dee的真实世界叠加方式。专注档无身份标注；附近档只留一个对象的一句数字车贴与意义分类，礼貌提醒、新手和身份自述不以聊天为主体；长句无法安全排布则撤下，停稳后再接续手机。车贴是自愿表达，不向真实后车广播，也不赋予路权；驾驶中没有点赞或发送提醒操作。
+            Dee的真实世界叠加方式。专注档无主题与身份标注；附近档只留一个对象的一句数字车贴与意义分类，礼貌提醒、新手和身份自述不以聊天为主体；长句无法安全排布则撤下，停稳后再接续手机。本车主题只在原片外的安全边缘小签作本机预览，私有时也可看自己，但不代表对外公开；不给道路换皮、不套给视频车辆。对外主题按车衣公开范围、车贴按独立车贴许可。车贴是自愿表达，不向真实后车广播，也不赋予路权；驾驶中没有点赞或发送提醒操作。
           </p>
           <p>
             当前实现是录制视频内的对象轨迹与锚点显示，不是实时摄像、OEM接入、光学标定或真实匿名身份映射。原生车速、ADAS提示与来源水印保留，不属于在场功能。BMW五级事实与本产品三档密度分别记录，不宣称L3已经安全开放。

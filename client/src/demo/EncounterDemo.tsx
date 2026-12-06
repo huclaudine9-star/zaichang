@@ -930,7 +930,7 @@ export default function EncounterDemo({
         </>
       )}
       <p className="ed-privacy">
-        这是可关闭的次级演示，不要求公开本人车卡。实际帮助、资源与独立挪车仍从底部原入口使用。
+        这是可关闭的次级演示，不要求公开本人车卡。寻求帮助、资源与独立挪车仍从底部原入口使用。
       </p>
     </section>
   );

@@ -23,6 +23,7 @@ import {
   AR_VIDEO_URL,
   arTracks,
   getARMarkers,
+  getOwnHUDExpression,
   videoRect,
   type ARMarker,
 } from "./ar";
@@ -89,6 +90,10 @@ export function markerMeaning(marker: ARMarker): string {
   if (marker.symbol === "rookie") return "新手 / 实习";
   if (marker.symbol === "light" || marker.symbol === "distance")
     return "礼貌提醒";
+  if (marker.sticker === "辅助驾驶中，请勿打扰")
+    return "用户自述 · 非ADAS车况";
+  if (marker.sticker === "通勤赶时间，请多包涵")
+    return "通勤自述 · 不赋路权";
   return (
     digitalStickers.find(sticker => sticker.hudText === marker.sticker)
       ?.category ?? "个性表达"
@@ -363,6 +368,7 @@ export default function ARScene({
     : Smile;
   const secondLine = marker ? markerMeaning(marker) : "";
   const unavailable = !mediaReady || mediaError;
+  const ownExpression = getOwnHUDExpression(state, layer);
   const status = mediaError
     ? "实景视频不可用：可能是媒体地址、网络或格式问题。身份标注与车卡接续已清除；没有模拟跟踪替代画面。"
     : seeking
@@ -506,6 +512,50 @@ export default function ARScene({
           </svg>
         )}
       </div>
+
+      <aside
+        className="ar-own-edge"
+        aria-label="本车边缘安全信息区，不覆盖原片、不绑定视频车辆"
+      >
+        <div className="ar-own-edge-heading">
+          <strong>本车边缘安全信息区</strong>
+          <span>我的当前装扮 · 仅本机预览 · 不绑定视频车辆</span>
+        </div>
+        {ownExpression.hiddenReason ? (
+          <p className="ar-own-withdrawn" role="status">
+            {ownExpression.hiddenReason}
+          </p>
+        ) : (
+          <div className="ar-own-expression">
+            <div className="ar-own-theme" data-own-theme={ownExpression.theme?.id}>
+              {ownExpression.theme?.image && (
+                <img
+                  key={ownExpression.theme.id}
+                  src={ownExpression.theme.image}
+                  alt={`本车当前车衣：${ownExpression.theme.label}`}
+                  onError={event => {
+                    event.currentTarget.hidden = true;
+                  }}
+                />
+              )}
+              <span>
+                <small>我的主题</small>
+                <strong>{ownExpression.theme?.label ?? "主题未显示"}</strong>
+              </span>
+            </div>
+            <div className="ar-own-sticker">
+              <Clock3 size={13} aria-hidden="true" />
+              <span>
+                <small>我的数字车贴 · 用户自述</small>
+                <strong>{ownExpression.sticker?.hudText ?? "车贴未显示"}</strong>
+              </span>
+            </div>
+          </div>
+        )}
+        <p className="ar-own-permissions" role="status">
+          {ownExpression.themeStatus}；{ownExpression.stickerStatus}。
+        </p>
+      </aside>
 
       <div
         className="ar-control-panel"

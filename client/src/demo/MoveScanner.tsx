@@ -96,7 +96,7 @@ export default function MoveScanner({
         <button
           type="button"
           className="ms-icon-button"
-          aria-label="返回实际帮助"
+          aria-label="返回寻求帮助"
           onClick={() => setPhonePage("nearby")}
         >
           <ArrowLeft size={20} aria-hidden="true" />
@@ -295,7 +295,7 @@ export default function MoveScanner({
           className="ms-button ms-secondary"
           onClick={() => setPhonePage("nearby")}
         >
-          返回实际帮助 <ArrowRight size={15} aria-hidden="true" />
+          返回寻求帮助 <ArrowRight size={15} aria-hidden="true" />
         </button>
       </div>
       <p className="ms-footnote">

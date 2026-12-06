@@ -65,9 +65,9 @@ import { type Audience, type CardKind } from "./cards";
 import "./card-links.css";
 
 const tabs: { page: Page; label: string; icon: typeof Compass }[] = [
-  { page: "nearby", label: "实际帮助", icon: HandHeart },
+  { page: "nearby", label: "寻求帮助", icon: HandHeart },
   { page: "together", label: "一起出去玩", icon: Users },
-  { page: "culture", label: "文化表达", icon: Sparkles },
+  { page: "culture", label: "装扮爱车", icon: Sparkles },
 ];
 function Badge({ children }: { children: ReactNode }) {
   return <span className="tag">{children}</span>;
@@ -163,9 +163,9 @@ export default function Phone({
   const header = (title: string, extra?: ReactNode) => {
     const back = secondaryBackPage(page, s, returnSources.current[page]);
     const label = {
-      nearby: "实际帮助",
+      nearby: "寻求帮助",
       together: "一起出去玩",
-      culture: "文化表达",
+      culture: "装扮爱车",
     }[primaryPage(back, s)];
     return (
       <div className="phone-page-header">
@@ -790,7 +790,7 @@ export default function Phone({
       return (
         <>
           {header(
-            "我与我的车",
+            "看看我的车",
             <button
               className="icon-btn"
               aria-label="切换简洁大字模式"

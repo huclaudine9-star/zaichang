@@ -29,15 +29,16 @@ const renderPhone = (page: Page, state = initialState()) =>
   renderToStaticMarkup(<Phone state={state} phonePage={page} {...callbacks} />);
 
 describe("资源直达与三个主栏目", () => {
-  it("三个底部按钮分别是实际帮助、一起出去玩与文化表达", () => {
+  it("三个底部按钮分别是寻求帮助、一起出去玩与装扮爱车", () => {
     for (const page of ["nearby", "together", "culture"] as const) {
       const html = renderPhone(page);
       const nav =
         html.match(/<nav class="phone-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
       expect(nav.match(/<button/g)).toHaveLength(3);
-      for (const label of ["实际帮助", "一起出去玩", "文化表达"])
+      for (const label of ["寻求帮助", "一起出去玩", "装扮爱车"])
         expect(nav).toContain(label);
       expect(nav).toContain('aria-current="page"');
+      expect(nav).not.toContain("文化表达");
     }
   });
   it("资源首页覆盖指定的八类物资，自己无需先公开或报名", () => {
@@ -118,6 +119,21 @@ describe("资源直达与三个主栏目", () => {
     expect(state.registrations).toEqual([]);
     expect(state.contact).toBe("none");
   });
+  it("装扮页直接展示共享本车主题，看看我的车与公开灵感各有入口", () => {
+    const state = { ...initialState(), skin: "Hello Kitty" };
+    const html = renderPhone("culture", state);
+    const own =
+      html.match(/aria-label="本车当前装扮">([\s\S]*?)<\/section>/)?.[1] ?? "";
+    expect(own).toContain("Hello Kitty");
+    expect(own).toContain("看看我的车");
+    expect(own).toContain("预览不等于公开");
+    expect(html).toContain("来装扮一下我的车");
+    expect(html).toContain("也来看看大家的车");
+    expect(html).toContain("为我的车预览与应用车衣");
+    expect(renderPhone("cards", state)).toContain('aria-label="返回装扮爱车"');
+    expect(state.carVisibility).toBe("仅自己");
+    expect(state.stickerPublic).toBe(false);
+  });
   it("已有报名仍可浏览更多邀请，而个人事项有次级入口", () => {
     const state = { ...initialState(), registrations: ["music"] };
     const html = renderPhone("together", state);
@@ -148,7 +164,7 @@ describe("资源直达与三个主栏目", () => {
     const html = renderToStaticMarkup(
       <CardStudio state={initialState()} {...callbacks} />
     );
-    expect(html.indexOf("我的车，我的表达")).toBeLessThan(
+    expect(html.indexOf("我的爱车，今天这样。")).toBeLessThan(
       html.indexOf("高级 · 查看者与权限测试")
     );
     expect(html).toMatch(/<details[^>]*aria-label="高级查看者权限测试"/);

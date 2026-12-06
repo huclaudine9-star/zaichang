@@ -124,6 +124,18 @@ export const digitalStickers: DigitalSticker[] = [
     symbol: "clock",
   },
   {
+    text: "通勤赶时间，请多包涵",
+    hudText: "通勤赶时间，请多包涵",
+    category: "此刻节奏",
+    symbol: "clock",
+  },
+  {
+    text: "辅助驾驶中，请勿打扰",
+    hudText: "辅助驾驶中，请勿打扰",
+    category: "此刻节奏",
+    symbol: "clock",
+  },
+  {
     text: "不催我，我也不催你",
     hudText: "不催我，我也不催你",
     category: "此刻节奏",

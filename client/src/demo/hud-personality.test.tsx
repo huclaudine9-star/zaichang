@@ -50,7 +50,7 @@ describe("HUD：有意义的虚构车贴演练", () => {
     );
   });
 
-  it("三种预设只替换原有有效对象的车贴，不改变轨迹、身份或资源状态", () => {
+  it("五种预设只替换原有有效对象的车贴，不改变轨迹、身份或资源状态", () => {
     const state = initialState();
     const before = JSON.stringify(state);
     const original = getARMarkers(state, 2, 2)[0];
@@ -183,6 +183,8 @@ describe("HUD：有意义的虚构车贴演练", () => {
       "趣味远光",
       "新手礼让",
       "互助自述",
+      "今天上班很急",
+      "辅助驾驶自述",
     ]);
     expect(html).toMatch(
       /hud-sticker-preset-button" aria-pressed="true"><span>趣味远光/

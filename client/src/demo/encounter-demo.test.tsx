@@ -78,11 +78,11 @@ describe("完整相遇 · 仅定向SSR与纯流程", () => {
     const phone = renderToStaticMarkup(
       <Phone state={initialState()} phonePage="encounter" {...callbacks} />
     );
-    expect(phone).toContain('aria-label="返回实际帮助"');
+    expect(phone).toContain('aria-label="返回寻求帮助"');
     const nav =
       phone.match(/<nav class="phone-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
     expect(nav.match(/<button/g)).toHaveLength(3);
-    for (const text of ["实际帮助", "一起出去玩", "文化表达"])
+    for (const text of ["寻求帮助", "一起出去玩", "装扮爱车"])
       expect(nav).toContain(text);
   });
 

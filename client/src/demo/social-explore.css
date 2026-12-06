@@ -1603,3 +1603,57 @@
     gap: 4px;
   }
 }
+
+/* Owner-only preview stays distinct from public inspiration cards. */
+.sexplore-own-theme {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 20px 0 0;
+  padding: 14px;
+  border: 1px solid #dce4f4;
+  border-radius: 12px;
+  background: #f6f8ff;
+}
+.sexplore-own-theme-art {
+  flex: 0 0 112px;
+  width: 112px;
+  min-width: 0;
+}
+.sexplore-own-theme-art .cds-artwork,
+.sexplore-own-theme-art img,
+.sexplore-own-theme-art svg {
+  width: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+.sexplore-own-theme-info {
+  flex: 1;
+  min-width: 0;
+}
+.sexplore-own-theme-info h3 {
+  margin: 5px 0;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.sexplore-own-theme-info p {
+  margin: 0 0 8px;
+  color: #6b7d98;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.sexplore-own-theme-info button {
+  min-height: 34px;
+  gap: 6px;
+}
+@media (max-width: 360px) {
+  .sexplore-own-theme {
+    gap: 10px;
+    padding: 12px;
+  }
+  .sexplore-own-theme-art {
+    flex-basis: 90px;
+    width: 90px;
+  }
+}

@@ -37,6 +37,7 @@ import { CarArtwork } from "./CardStudio";
 import { canSee } from "./cards";
 import CockpitCenter from "./CockpitCenter";
 import CockpitJourney from "./CockpitJourney";
+import CockpitHelp from "./CockpitHelp";
 import "./cockpit.css";
 
 type CockpitSection =
@@ -48,14 +49,24 @@ type CockpitSection =
   | "tools"
   | "help";
 const sections = [
-  { id: "car", label: "我的车", icon: Radio },
+  { id: "car", label: "我的爱车", icon: Radio },
   { id: "journey", label: "我的行程", icon: Navigation },
   { id: "nearby", label: "附近活动", icon: Compass },
   { id: "intent", label: "本次意图", icon: Sparkles },
   { id: "mine", label: "报名准备", icon: Ticket },
   { id: "tools", label: "车卡工具", icon: Radio },
-  { id: "help", label: "互助帮助", icon: HandHeart },
+  { id: "help", label: "寻求帮助", icon: HandHeart },
 ] as const;
+const primarySections = [
+  { id: "car", label: "我的爱车", icon: Radio },
+  { id: "journey", label: "一起出去玩", icon: Compass },
+  { id: "help", label: "寻求帮助", icon: HandHeart },
+] as const;
+
+export function cockpitPrimarySection(section: CockpitSection) {
+  if (section === "help") return "help";
+  return section === "car" || section === "tools" ? "car" : "journey";
+}
 
 export function createCockpitReply(activityId: string, text: string) {
   return { activityId, author: "我 · 预设回复", text };
@@ -75,6 +86,7 @@ export default function Cockpit({
     useState<CockpitSection | null>(null);
   const [reply, setReply] = useState("");
   const isLocked = locked(state, "cockpit");
+  const primary = cockpitPrimarySection(section);
   const catalog = allActivities(state);
   const selected =
     catalog.find(activity => activity.id === state.selected) ?? activities[0];
@@ -105,6 +117,7 @@ export default function Cockpit({
 
   function openActivity(activity: Activity) {
     if (isLocked) return;
+    if (cockpitPrimarySection(section) !== "journey") setSection("nearby");
     dispatch({ type: "patch", data: { selected: activity.id } });
     setAgreed(false);
     if (activity.complex) {
@@ -832,56 +845,12 @@ export default function Cockpit({
 
   function renderHelp() {
     return (
-      <div className="cockpit-help-page">
-        <div className="cockpit-page-heading">
-          <span className="cockpit-eyebrow">CARE, IN THE PUBLIC SPACE</span>
-          <h1>需要时，知道去哪里。</h1>
-          <p>公共资源摘要 · 全部为演练数据，不用于真实急救。</p>
-        </div>
-        <div className="cockpit-resource-banner">
-          <ShieldCheck size={27} />
-          <div>
-            <h2>这是资源信息演练</h2>
-            <p>没有实时定位、设备状态核验或呼叫功能。</p>
-          </div>
-          <span>演练</span>
-        </div>
-        <div className="cockpit-resource-grid">
-          <div className="cockpit-resource">
-            <span className="cockpit-resource-icon">AED</span>
-            <div>
-              <h3>公共 AED 信息样式</h3>
-              <p>
-                示例：公园服务站
-                <br />
-                点位与可用性均未核验
-              </p>
-            </div>
-            <span className="cockpit-demo-tag">演练数据</span>
-          </div>
-          <div className="cockpit-resource">
-            <span className="cockpit-resource-icon">
-              <HandHeart size={25} />
-            </span>
-            <div>
-              <h3>公共服务站摘要</h3>
-              <p>
-                示例：饮水与问询信息
-                <br />
-                不是实时服务承诺
-              </p>
-            </div>
-            <span className="cockpit-demo-tag">演练数据</span>
-          </div>
-        </div>
-        <button
-          className="cockpit-button cockpit-button-yellow cockpit-help-action"
-          onClick={() => handoff("help", "公共资源演练")}
-        >
-          在手机查看演练信息
-          <Smartphone size={18} />
-        </button>
-      </div>
+      <CockpitHelp
+        state={state}
+        dispatch={dispatch}
+        notify={notify}
+        setPhonePage={setPhonePage}
+      />
     );
   }
 
@@ -943,14 +912,13 @@ export default function Cockpit({
       ) : (
         <div className="cockpit-body">
           <nav className="cockpit-nav" aria-label="中控页面">
-            {sections.map(({ id, label, icon: Icon }, index) => (
+            {primarySections.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
-                className={`cockpit-nav-item ${index < 3 ? "cockpit-nav-primary" : "cockpit-nav-secondary"} ${section === id ? "cockpit-nav-active" : ""}`}
-                aria-current={section === id ? "page" : undefined}
+                className={`cockpit-nav-item cockpit-nav-primary ${primary === id ? "cockpit-nav-active" : ""}`}
+                aria-current={primary === id ? "page" : undefined}
                 onClick={() => {
-                  if (id === "mine" && mine)
-                    dispatch({ type: "patch", data: { selected: mine.id } });
+                  if (isLocked) return;
                   setSection(id);
                   setPreparationReturn(null);
                   setDetail(false);
@@ -964,8 +932,47 @@ export default function Cockpit({
           </nav>
           <main className="cockpit-main">
             <p className="cockpit-role-note">
-              驻车管理我的车与此行 · 完整发现、报名、组局在手机
+              中控驻车装扮爱车、安排此行、提交求助；手机完成离车联系与完整组局，HUD简短展示自愿车贴。全部为本地演练。
             </p>
+            {primary !== "help" && (
+              <nav
+                className="cockpit-subnav"
+                aria-label={
+                  primary === "car" ? "爱车次级内容" : "一起出去玩次级内容"
+                }
+              >
+                {sections
+                  .filter(item =>
+                    primary === "car"
+                      ? ["car", "tools"].includes(item.id)
+                      : ["journey", "nearby", "mine", "intent"].includes(
+                          item.id
+                        )
+                  )
+                  .map(({ id, label }) => (
+                    <button
+                      key={id}
+                      aria-current={
+                        section === id && !detail ? "page" : undefined
+                      }
+                      onClick={() => {
+                        if (isLocked) return;
+                        if (id === "mine" && mine)
+                          dispatch({
+                            type: "patch",
+                            data: { selected: mine.id },
+                          });
+                        setSection(id);
+                        setDetail(false);
+                        setAgreed(false);
+                        setPreparationReturn(null);
+                      }}
+                    >
+                      {id === "car" ? "本车装扮" : label}
+                    </button>
+                  ))}
+              </nav>
+            )}
             {pendingActivity && (
               <aside
                 className="cockpit-handoff"

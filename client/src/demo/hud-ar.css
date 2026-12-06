@@ -118,3 +118,100 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* This safety edge is in document flow, never over the recording or native ADAS. */
+.hud-ar .ar-own-edge {
+  padding: 10px 18px;
+  border-top: 1px solid #314259;
+  border-bottom: 1px solid #314259;
+  background: #142334;
+  pointer-events: none;
+}
+.hud-ar .ar-own-edge-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  color: #b2cee2;
+  font-size: 10px;
+}
+.hud-ar .ar-own-edge-heading strong {
+  font-size: 11px;
+  font-weight: 500;
+}
+.hud-ar .ar-own-edge-heading > span {
+  color: #93aabd;
+}
+.hud-ar .ar-own-expression {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 8px;
+}
+.hud-ar .ar-own-theme,
+.hud-ar .ar-own-sticker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  max-width: 100%;
+}
+.hud-ar .ar-own-theme img {
+  width: 64px;
+  height: 30px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border: 1px solid #405b70;
+  border-radius: 4px;
+  background: #eaf2f7;
+}
+.hud-ar .ar-own-theme img[hidden] {
+  display: none;
+}
+.hud-ar .ar-own-expression small {
+  display: block;
+  color: #93b0c5;
+  font-size: 9px;
+  line-height: 1.4;
+}
+.hud-ar .ar-own-expression strong {
+  display: block;
+  color: #d3e8f6;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+.hud-ar .ar-own-theme > span {
+  min-width: 0;
+}
+.hud-ar .ar-own-theme strong {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hud-ar .ar-own-sticker {
+  color: #a9d4f1;
+}
+.hud-ar .ar-own-sticker strong {
+  overflow-wrap: anywhere;
+}
+.hud-ar .ar-own-permissions,
+.hud-ar .ar-own-withdrawn {
+  margin-top: 6px;
+  color: #96aec1;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.hud-ar .hud-sticker-preset-options {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+@container hud (max-width: 520px) {
+  .hud-ar .ar-own-edge {
+    padding: 10px 15px;
+  }
+  .hud-ar .hud-sticker-preset-options {
+    grid-template-columns: 1fr;
+  }
+}

@@ -29,7 +29,7 @@ describe("三屏现实优先", () => {
       carNote: "PRIVATE_CAR_NOTE",
     });
     expect(html).toContain("hud-layer-2");
-    expect(html).toContain("本车数字车贴");
+    expect(html).toContain("本车表达许可");
     expect(html).not.toContain("PRIVATE_PERSON");
     expect(html).not.toContain("PRIVATE_HOBBY");
     expect(html).not.toContain("PRIVATE_CAR_NOTE");

@@ -1,0 +1,279 @@
+.cockpit .cph {
+  min-width: 0;
+  container-type: inline-size;
+  color: #e6eef8;
+}
+.cockpit .cph * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cockpit .cph .cockpit-subnav {
+  margin-top: 14px;
+}
+.cockpit .cph h2 {
+  font-size: 16px;
+  font-weight: 500;
+}
+.cockpit .cph-emergency {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 16px;
+  padding: 10px 12px;
+  border: 1px solid #f5e6a640;
+  border-radius: 10px;
+  background: #f5e6a610;
+  color: #e8dcae;
+  font-size: 11px;
+  line-height: 1.8;
+}
+.cockpit .cph-emergency svg {
+  margin-top: 3px;
+}
+.cockpit .cph-problems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cockpit .cph-problems > button {
+  flex: 1 1 125px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px;
+  background: #223951;
+  border: 1px solid #4b6380;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.cockpit .cph-problems > button > svg:last-child {
+  margin-left: auto;
+}
+.cockpit .cph-problems > button[aria-pressed="true"] {
+  background: #315acb;
+  border-color: #6688e3;
+}
+.cockpit .cph-scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  color: #a9bfd9;
+}
+.cockpit .cph-scope button {
+  border: 1px solid #526780;
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 11px;
+}
+.cockpit .cph-scope button[aria-pressed="true"] {
+  background: #dce7fa;
+  color: #213d65;
+}
+.cockpit .cph-note {
+  color: #a9bed5;
+  font-size: 11px;
+  line-height: 1.85;
+  margin: 9px 0;
+}
+.cockpit .cph-list-heading,
+.cockpit .cph-resource-heading,
+.cockpit .cph-resource-actions,
+.cockpit .cph-inline-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.cockpit .cph-list-heading {
+  margin: 17px 0 10px;
+}
+.cockpit .cph-list-heading > span {
+  color: #a5bad1;
+  font-size: 10px;
+}
+.cockpit .cph-resource-list {
+  display: grid;
+  gap: 10px;
+}
+.cockpit .cph-resource {
+  border: 1px solid #455e78;
+  border-radius: 12px;
+  padding: 14px;
+  background: #22364d;
+  margin-top: 10px;
+}
+.cockpit .cph-resource-list .cph-resource {
+  margin: 0;
+}
+.cockpit .cph-resource-heading h3 {
+  font-size: 16px;
+  font-weight: 500;
+}
+.cockpit .cph-resource-heading p,
+.cockpit .cph-inline-heading p {
+  font-size: 11px;
+  color: #a9bfd8;
+  margin-top: 4px;
+  line-height: 1.7;
+}
+.cockpit .cph-resource-heading > span {
+  border: 1px solid #8b855e;
+  border-radius: 5px;
+  color: #dfd1a4;
+  padding: 3px 7px;
+  font-size: 10px;
+}
+.cockpit .cph-location {
+  display: flex;
+  gap: 5px;
+  align-items: flex-start;
+  font-size: 10px;
+  color: #a4bad1;
+  margin-top: 9px;
+}
+.cockpit .cph-location svg {
+  margin-top: 2px;
+}
+.cockpit .cph-resource-actions > span {
+  color: #a7bbd2;
+  font-size: 10px;
+}
+.cockpit .cph-resource-actions .cockpit-button {
+  min-height: 38px;
+  padding: 8px 12px;
+  font-size: 11px !important;
+  gap: 7px;
+}
+.cockpit .cph-inline {
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px solid #536981;
+}
+.cockpit .cph-inline-heading {
+  align-items: flex-start;
+}
+.cockpit .cph-inline-heading b {
+  font-size: 13px;
+}
+.cockpit .cph-inline-heading button {
+  padding: 6px;
+  border: 1px solid #61768e;
+  border-radius: 7px;
+}
+.cockpit .cph-request-open {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.cockpit .cph-request-open > span {
+  flex: 1;
+}
+.cockpit .cph-request-open small {
+  display: block;
+  color: #aec5dd;
+  font-size: 10px;
+}
+.cockpit .cph-request-open b {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.8;
+}
+.cockpit .cph-footer {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid #3f536b;
+  color: #98afc8;
+  font-size: 10px;
+  line-height: 1.8;
+}
+/* The shared phone form keeps its own protocol; only adapt contrast and width. */
+.cockpit .cph .nbr {
+  width: 100%;
+  color: #dce8f7;
+}
+.cockpit .cph .nbr-form,
+.cockpit .cph .nbr-transaction,
+.cockpit .cph .nbr-ledger {
+  background: #f7f8fc;
+  color: #243858;
+  border-radius: 10px;
+  padding: 13px;
+}
+.cockpit .cph .nbr-btn {
+  color: #315acb;
+  border: 1px solid #cbd8ee;
+  background: #eaf0ff;
+}
+.cockpit .cph .nbr-btn-blue {
+  background: #315acb;
+  color: #fff;
+  border-color: #315acb;
+}
+.cockpit .cph .nbr-chip {
+  color: #315acb;
+  border: 1px solid #becbe4;
+  background: #fff;
+}
+.cockpit .cph .nbr-chosen {
+  color: #fff;
+  background: #315acb;
+}
+.cockpit .cph .nbr-icon-btn {
+  color: #315acb;
+}
+.cockpit .cph .nbr-form input,
+.cockpit .cph .nbr-form textarea,
+.cockpit .cph .nbr-ledger select {
+  width: 100%;
+  color: #243858;
+  background: #fff;
+  border: 1px solid #bdcce4;
+  padding: 8px;
+  border-radius: 7px;
+  font: inherit;
+}
+.cockpit .cph .nbr-check input {
+  width: 17px;
+  flex: 0 0 17px;
+  accent-color: #315acb;
+}
+.cockpit .cph .nbr-section-heading {
+  flex-wrap: wrap;
+}
+.cockpit .cph .nbr-chips,
+.cockpit .cph .nbr-action-row {
+  flex-wrap: wrap;
+}
+.cockpit .cph .nbr-form .nbr-small,
+.cockpit .cph .nbr-form .nbr-note,
+.cockpit .cph .nbr-transaction .nbr-small,
+.cockpit .cph .nbr-transaction .nbr-note {
+  color: #62728b;
+}
+.cockpit .cph .nbr-ledger .nbr-field {
+  width: 100%;
+}
+.cockpit .cph-history-only .nbr-form,
+.cockpit .cph-history-only .nbr-action-row {
+  display: none;
+}
+@container (max-width: 400px) {
+  .cockpit .cph-resource {
+    padding: 12px;
+  }
+  .cockpit .cph-resource-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .cockpit .cph-problems > button {
+    flex-basis: 100%;
+    padding: 11px;
+  }
+}
