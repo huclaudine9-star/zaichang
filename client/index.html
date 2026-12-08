@@ -8,6 +8,22 @@
       content="在场的手机、中控与 HUD 三屏交互 Demo。从当前停车场的授权车卡出发，让附近的人自愿理解、欣赏和帮助彼此。仅本地演示，不接真实车端或急救服务。"
     />
     <meta name="theme-color" content="#315ACB" />
+    <script>
+      (() => {
+        let theme = "light";
+        try {
+          const stored = localStorage.getItem("theme");
+          if (stored === "light" || stored === "dark") theme = stored;
+        } catch {}
+        const root = document.documentElement;
+        root.classList.toggle("dark", theme === "dark");
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        document.querySelector('meta[name="theme-color"]').setAttribute(
+          "content", theme === "dark" ? "#0e1523" : "#315acb"
+        );
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <title>在场｜回到附近 · 三屏显示 Demo</title>
   </head>

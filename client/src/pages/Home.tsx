@@ -21,6 +21,7 @@ import {
   currentRegistration,
   primaryPage,
   activities,
+  locked,
   type Page,
   type VehicleState,
 } from "../demo/model";
@@ -31,6 +32,7 @@ import "../demo/three-screen.css";
 import { Mark } from "../demo/Visuals";
 import "../demo/cockpit.css";
 import "../demo/screen-roles.css";
+import ThemeToggle from "../demo/ThemeToggle";
 
 export default function Home() {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
@@ -79,6 +81,7 @@ export default function Home() {
             <i />
             显示 DEMO
           </span>
+          <ThemeToggle disabled={locked(state, "phone")} />
           <button
             aria-label="查看演示说明"
             className="icon-btn"

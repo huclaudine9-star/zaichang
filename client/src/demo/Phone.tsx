@@ -62,6 +62,7 @@ import EncounterDemo from "./EncounterDemo";
 import WrapShop, { ActivityServicePanel } from "./WrapShop";
 import GratitudeDemo from "./GratitudeDemo";
 import ContributionSummary from "./ContributionSummary";
+import ThemeToggle from "./ThemeToggle";
 import { getSpot } from "./nearby";
 import CardLinks from "./CardLinks";
 import { type Audience, type CardKind } from "./cards";
@@ -1066,6 +1067,11 @@ export default function Phone({
           ▮▮▮ <span>▰</span>
         </span>
       </div>
+      {!locked(s, "phone") && (
+        <div className="phone-appearance-bar" aria-label="手机外观设置">
+          <ThemeToggle variant="phone" />
+        </div>
+      )}
       <div className="phone-scroll">{body()}</div>
       {!locked(s, "phone") && (
         <nav className="phone-nav" aria-label="手机主要导航">

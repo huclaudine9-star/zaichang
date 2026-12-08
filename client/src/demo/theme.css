@@ -1,0 +1,671 @@
+/* Theme layer; imported last by App. Light mode deliberately retains the
+   existing palette. No image/video/SVG recolouring, filters or HUD/AR rules. */
+:root {
+  --zc-bg: #f6f7f9;
+  --zc-panel: #fff;
+  --zc-panel-raised: #f0f4fc;
+  --zc-text: #18243b;
+  --zc-muted: #697487;
+  --zc-line: #dfe5ef;
+  --zc-accent: #315acb;
+  --zc-button: #315acb;
+  --zc-button-hover: #264caf;
+  --zc-selected: #edf2ff;
+  --zc-selected-line: #91aae6;
+}
+html.dark {
+  color-scheme: dark;
+  --zc-bg: #0e1523;
+  --zc-panel: #172338;
+  --zc-panel-raised: #1d2c43;
+  --zc-input: #111d2e;
+  --zc-text: #e5edf8;
+  --zc-muted: #a4b4c9;
+  --zc-line: #34465f;
+  --zc-accent: #9ab8ff;
+  --zc-button: #315acb;
+  --zc-button-hover: #3d67d9;
+  --zc-selected: #22385b;
+  --zc-selected-line: #789be5;
+  --zc-success: #a0dbc0;
+  --zc-success-bg: #19372f;
+  --zc-success-line: #426959;
+  --zc-warning: #ebc58d;
+  --zc-warning-bg: #362e24;
+  --zc-warning-line: #746044;
+  --zc-danger: #f0b0a6;
+  --zc-danger-bg: #3a262d;
+  --zc-danger-line: #84515a;
+  --zc-disabled: #9aa9bd;
+  --zc-disabled-bg: #253044;
+  --background: var(--zc-bg);
+  --foreground: var(--zc-text);
+  --ink: var(--zc-text);
+  --muted: var(--zc-muted);
+  --paper: var(--zc-bg);
+  --border: var(--zc-line);
+  --ring: var(--zc-accent);
+  /* --blue/--primary remain a deep blue: existing white-on-blue CTAs stay safe. */
+  --blue: var(--zc-button);
+  --primary: var(--zc-button);
+  --primary-foreground: #fff;
+  --card: var(--zc-panel);
+  --card-foreground: var(--zc-text);
+  --popover: var(--zc-panel);
+  --popover-foreground: var(--zc-text);
+  --color-card: var(--zc-panel);
+  --color-card-foreground: var(--zc-text);
+  --color-popover: var(--zc-panel);
+  --color-popover-foreground: var(--zc-text);
+  --muted-foreground: var(--zc-muted);
+  --secondary: var(--zc-panel-raised);
+  --secondary-foreground: var(--zc-text);
+  --accent: var(--zc-selected);
+  --accent-foreground: var(--zc-accent);
+}
+
+/* New controls only: 44px hit targets and a dedicated row inside the phone. */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 auto;
+  padding: 9px 11px;
+  border: 1px solid var(--zc-line);
+  border-radius: 10px;
+  background: var(--zc-panel);
+  color: var(--zc-accent);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.theme-toggle-label { white-space: nowrap; }
+.theme-toggle-state {
+  margin-left: auto;
+  color: var(--zc-muted);
+  font-size: 9px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.theme-toggle svg { flex-shrink: 0; }
+.theme-toggle:hover:not(:disabled) { background: var(--zc-selected); }
+.theme-toggle:focus-visible {
+  outline: 3px solid var(--zc-accent);
+  outline-offset: 2px;
+}
+.phone-appearance-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 5px 14px 6px;
+  border-bottom: 1px solid var(--zc-line);
+  background: var(--paper);
+  color: var(--zc-muted);
+  font-size: 10px;
+}
+.phone-appearance-bar > :not(.theme-toggle) { min-width: 0; }
+.phone-appearance-bar .theme-toggle--phone {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 9px 12px;
+}
+.theme-toggle--phone .theme-toggle-label { margin-left: 0; }
+.theme-toggle--phone { column-gap: 7px; }
+.dark .theme-toggle:disabled {
+  opacity: 1;
+  background: var(--zc-disabled-bg);
+  color: var(--zc-disabled);
+  border-color: var(--zc-line);
+}
+@media (max-width: 570px) {
+  /* Only accommodate the newly added control, never remove it at 320px. */
+  .studio-header:has(.theme-toggle) {
+    height: auto;
+    min-height: 66px;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    padding: 10px 14px;
+  }
+  .studio-header:has(.theme-toggle) .studio-header-right {
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .studio-header:has(.theme-toggle) .demo-badge { display: none; }
+  .studio-header .theme-toggle { padding-inline: 9px; }
+}
+@media (max-width: 380px) {
+  .studio-header:has(.theme-toggle) .reset-button > span { display: none; }
+  .studio-header:has(.theme-toggle) .studio-header-right {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+    margin-left: 0;
+  }
+  .studio-header:has(.theme-toggle) .theme-toggle { margin-right: auto; }
+}
+
+/* Private module tokens. Accent blue is for text/rings, not white-text fills. */
+.dark .rh {
+  --rh-blue: var(--zc-accent);
+  --rh-ink: var(--zc-text);
+  --rh-muted: var(--zc-muted);
+  --rh-line: var(--zc-line);
+}
+.dark .sexplore {
+  --sexplore-blue: var(--zc-accent);
+  --sexplore-ink: var(--zc-text);
+  --sexplore-muted: var(--zc-muted);
+  --sexplore-line: var(--zc-line);
+  --sexplore-soft: var(--zc-panel-raised);
+}
+.dark .cds {
+  --cds-blue: var(--zc-accent);
+  --cds-ink: var(--zc-text);
+  --cds-muted: var(--zc-muted);
+  --cds-line: var(--zc-line);
+  --cds-yellow: var(--zc-warning-bg);
+}
+.dark .wrap-gallery {
+  --wg-blue: var(--zc-accent);
+  --wg-ink: var(--zc-text);
+  --wg-muted: var(--zc-muted);
+  --wg-line: var(--zc-line);
+  --wg-cream: var(--zc-warning-bg);
+}
+.dark :is(.commerce-shop, .commerce-theme, .commerce-offline, .commerce-activity) {
+  --commerce-blue: var(--zc-accent);
+  --commerce-ink: var(--zc-text);
+  --commerce-muted: var(--zc-muted);
+  --commerce-line: var(--zc-line);
+}
+.dark :is(.community-demo, .community-summary) {
+  --community-blue: var(--zc-accent);
+  --community-ink: var(--zc-text);
+  --community-line: var(--zc-line);
+}
+.dark .ed {
+  --ed-blue: var(--zc-accent);
+  --ed-ink: var(--zc-text);
+  --ed-muted: var(--zc-muted);
+}
+.dark .ms {
+  --ms-blue: var(--zc-accent);
+  --ms-ink: var(--zc-text);
+  --ms-muted: var(--zc-muted);
+  --ms-line: var(--zc-line);
+}
+.dark .nbr {
+  --nbr-blue: var(--zc-accent);
+  --nbr-ink: var(--zc-text);
+  --nbr-yellow: var(--zc-warning-bg);
+  --nbr-paper: var(--zc-panel);
+  --nbr-line: var(--zc-line);
+  --nbr-muted: var(--zc-muted);
+}
+
+/* Workbench chrome, intentionally not the native cockpit/HUD/AR content. */
+.dark body, .dark .demo-shell { background: var(--zc-bg); color: var(--zc-text); }
+.dark :is(.studio-header, .simulation-bar, .about-popover) {
+  background: var(--zc-panel);
+  color: var(--zc-text);
+  border-color: var(--zc-line);
+}
+.dark :is(.studio-divider, .view-switch, .binding-toggle > span) { background: var(--zc-panel-raised); }
+.dark :is(.demo-badge, .preview-stage) { background: #121e30; border-color: var(--zc-line); }
+.dark .preview-stage::before { background-image: radial-gradient(#57708f 1px, transparent 1px); opacity: .16; }
+.dark :is(.stage-topline, .rail-note) { border-color: var(--zc-line); }
+.dark :is(.studio-project > span, .demo-badge, .reset-button, .studio-heading p,
+  .view-switch button, .rail-title span, .scenario-rail > button,
+  .scenario-rail > button > span, .rail-foot, .stage-topline, .phone-caption span,
+  .phone-caption b, .device-footnote, .story-index, .stage-story > p,
+  .stage-story button.story-secondary, .cockpit-notes,
+  .simulation-title > div span, .state-buttons button, .binding-toggle,
+  .simulation-bar > small, .studio-footer, .about-popover p) { color: var(--zc-muted); }
+.dark :is(.studio-heading .eyebrow, .mark-symbol, .rail-note,
+  .stage-story h2 > span, .stage-story > button, .screen-roles article > svg) { color: var(--zc-accent); }
+.dark .view-switch .active,
+.dark .scenario-rail > button.active,
+.dark .state-buttons button.active,
+.dark .screen-roles article.is-active {
+  background: var(--zc-selected);
+  color: var(--zc-accent);
+  border-color: var(--zc-selected-line);
+  box-shadow: none;
+}
+.dark .scenario-rail > button.active > span { color: var(--zc-accent); }
+.dark .state-buttons button.active.driving,
+.dark .state-buttons button.active.takeover { background: var(--zc-warning-bg); color: var(--zc-warning); }
+.dark .state-buttons button.active.driving i,
+.dark .state-buttons button.active.takeover i { background: var(--zc-warning); }
+.dark .screen-roles article { background: var(--zc-panel); border-color: var(--zc-line); color: var(--zc-muted); }
+.dark .screen-roles h2 { color: var(--zc-text); }
+.dark .story-ticket { background: var(--zc-warning-bg); border-color: var(--zc-warning-line); color: var(--zc-text); }
+.dark .story-ticket > span { color: var(--zc-warning); }
+.dark .ticket-star { color: var(--zc-accent); }
+.dark .about-popover { box-shadow: 0 14px 50px #0005; }
+
+/* Phone shell and legacy pages: keep all measurements and imagery intact. */
+.dark .phone-device { background: var(--zc-bg); color: var(--zc-text); box-shadow: 0 24px 45px #0004, 0 0 0 1px #52657f; }
+.dark :is(.phone-status, .phone-nav) { background: var(--zc-bg); color: var(--zc-text); border-color: var(--zc-line); }
+.dark .phone-home-indicator { background: var(--zc-muted); }
+.dark .phone-nav button { color: var(--zc-muted); }
+.dark .phone-nav button.active { color: var(--zc-accent); }
+.dark .phone-nav button > i { background: var(--zc-accent); }
+.dark .phone-device .icon-btn:hover { background: var(--zc-panel-raised); }
+.dark .phone-device :is(.secondary, .activity-ticket, .mode-list button,
+  .skin-choices button, .resource-card, .place-option, .phone-sheet) {
+  background: var(--zc-panel);
+  border-color: var(--zc-line);
+  color: var(--zc-text);
+}
+.dark .phone-device :is(.tag, .filters button, .topic-grid button, .choice-row button,
+  .my-activity-switch button, .connection-art, .car-pass, .qr-demo,
+  .proposal-card, .intent-banner, .utility-strip button, .connection-choice,
+  .connection-choice.blue, .image-topic) {
+  background: var(--zc-panel-raised);
+  border-color: var(--zc-line);
+  color: var(--zc-text);
+}
+.dark .phone-device :is(.intent-banner, .qr-demo, .text-button, .text-btn,
+  .sun-mark, .reward-sun, .card-tab .active, .together-mine-link) { color: var(--zc-accent); }
+.dark .phone-device .intent-orb { background: var(--zc-selected); }
+.dark .phone-device :is(.host-row, .ticket-bottom, .task-row, .card-tab,
+  .settings-links, .settings-links button, .ledger-row, .car-pass > div) { border-color: var(--zc-line); }
+.dark .phone-device :is(.place-selector, .place-selector > small, .home-intro .eyebrow,
+  .intent-banner small, .section-title h2 > span, .section-title > span,
+  .activity-meta, .ticket-bottom, .privacy-note, .page-intro .eyebrow,
+  .page-intro p, .mode-list small, .proposal-card .eyebrow, .proposal-card p,
+  .detail-title > p, .host-row b small, .host-row p, .info-row > span,
+  .info-row p, .task-row small, .chat-message small, .connection-art > i,
+  .connection-choice p, .connection-choice.blue p, .car-pass > .eyebrow,
+  .car-pass > div, .settings-links > button > svg, .ledger-row small,
+  .ledger-row > svg, .qr-demo span, .tool-status, .qr-steps > div,
+  .resource-card > svg, .resource-card p, .resource-card small,
+  .empty-state, .empty-state p, .phone-lock, .phone-lock p, .phone-lock small,
+  .phone-sheet .eyebrow, .phone-sheet > p, .consent-check, .place-option p) { color: var(--zc-muted); }
+.dark .phone-device :is(.empty-state h3, .phone-lock h2) { color: var(--zc-text); }
+.dark .phone-device :is(.utility-strip svg, .connection-choice > svg,
+  .connection-choice.blue > svg, .activity-meta svg, .place-option > svg) { color: var(--zc-accent); }
+.dark .phone-device :is(.avatar, .avatar-stack i) { border-color: var(--zc-panel); background: #2c413d; color: var(--zc-success); }
+.dark .phone-device .soft-tag { background: var(--zc-success-bg); color: var(--zc-success); }
+.dark .phone-device :is(.topic-grid button.selected, .choice-row .selected,
+  .mode-list button.selected, .skin-choices .active) {
+  background: var(--zc-selected); border-color: var(--zc-selected-line); color: var(--zc-accent);
+}
+.dark .phone-device :is(.primary, .filters button.active, .my-activity-switch .active,
+  .chat-form button, .paper-circle, .checkbox.checked, .qr-steps > div.done > span) {
+  background: var(--zc-button); color: #fff; border-color: var(--zc-button);
+}
+.dark .phone-device .primary:hover:not(:disabled) { background: var(--zc-button-hover); }
+.dark .phone-device .secondary:hover:not(:disabled) { background: var(--zc-panel-raised); }
+.dark .phone-device :is(.together-ticket, .credits-hero) { background: #23438f; color: #fff; }
+.dark .phone-device :is(.together-ticket p, .together-ticket .eyebrow,
+  .credits-hero p, .credits-hero .eyebrow) { color: #cfddfb; }
+.dark .phone-device .together-ticket .tag { background: #ffffff20; color: #fff; }
+.dark .phone-device :is(.yellow-note, .song-card, .person-pass, .reward-card,
+  .detail-stamp, .paper-circle.yellow) {
+  background: var(--zc-warning-bg); color: var(--zc-text); border-color: var(--zc-warning-line);
+}
+.dark .phone-device .detail-stamp { border-color: var(--zc-bg); color: var(--zc-warning); }
+.dark .phone-device :is(.song-card p, .person-pass p, .person-pass .eyebrow,
+  .reward-card p, .paper-circle.yellow) { color: var(--zc-warning); }
+.dark .phone-device .song-card button { background: #57492e; color: var(--zc-warning); }
+.dark .phone-device .person-pass .tag { background: #4b3f2c; color: var(--zc-warning); }
+.dark .phone-device .help-intro { background: var(--zc-success-bg); color: var(--zc-success); }
+.dark .phone-device .help-intro p { color: var(--zc-muted); }
+.dark .phone-device .person-pass .giant { background: #2c413d; color: var(--zc-success); }
+.dark .phone-device .resource-cross { color: var(--zc-success); }
+.dark .phone-device .resource-warning { background: var(--zc-warning-bg); color: var(--zc-warning); border-color: var(--zc-warning-line); }
+/* Legacy stylesheet explicitly marks this text important. */
+.dark .phone-device .warning { color: var(--zc-warning) !important; }
+.dark .phone-device .chat-message p { background: var(--zc-panel-raised); color: var(--zc-text); }
+.dark .phone-device .chat-message.mine p { background: var(--zc-selected); color: var(--zc-accent); }
+.dark .phone-device .checkbox { border-color: var(--zc-line); }
+.dark .phone-device .qr-steps > div.done { color: var(--zc-success); }
+.dark .phone-device .mini-toggle { background: #485970; }
+.dark .phone-device .mini-toggle.on { background: var(--zc-button); }
+.dark .phone-device .sheet-overlay { background: #050a14b3; }
+/* Only the generated activity cover has an inline fill; photography is excluded. */
+.dark .phone-device .community-detail-cover { background: var(--zc-panel-raised) !important; color: var(--zc-accent); }
+
+/* Inputs: scoped to phone and actual shared form wrappers, not native HUD/AR. */
+.dark .phone-device :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select),
+.dark .nbr .nbr-field :is(input, textarea),
+.dark .rh .rh-resource-select select {
+  background: var(--zc-input);
+  color: var(--zc-text);
+  border-color: var(--zc-line);
+  caret-color: var(--zc-accent);
+}
+.dark .phone-device :is(input, textarea)::placeholder,
+.dark .nbr .nbr-field :is(input, textarea)::placeholder { color: #97a9c1; opacity: 1; }
+.dark .phone-device :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--zc-button); }
+.dark .phone-device option { background: var(--zc-input); color: var(--zc-text); }
+.dark .phone-device :is(button, a, input, textarea, select, summary):focus-visible { outline-color: var(--zc-accent); }
+
+/* Resource home: supply, verification, explicit request and unavailable states. */
+.dark .rh :is(.rh-demo, .rh-places, .rh-move, .rh-problems button,
+  .rh-picker, .rh-resource-icon, .rh-verification, .rh-availability > span,
+  .rh-facts, .rh-more-button, .rh-empty, .rh-request, .rh-close-loop) {
+  background: var(--zc-panel-raised); border-color: var(--zc-line); color: var(--zc-accent);
+}
+.dark .rh :is(.rh-category-grid button, .rh-provider-list > button,
+  .rh-resource, .rh-card-actions button) {
+  background: var(--zc-panel); border-color: var(--zc-line); color: var(--zc-accent); box-shadow: none;
+}
+.dark .rh :is(.rh-resource, .rh-provider-list > button) { color: var(--zc-text); }
+.dark .rh .rh-empty { color: var(--zc-muted); }
+.dark .rh :is(.rh-places button[aria-pressed="true"], .rh-problems button[aria-pressed="true"],
+  .rh-category-grid button[aria-pressed="true"], .rh-provider-list > button[aria-pressed="true"], .rh-selected) {
+  background: var(--zc-selected); border-color: var(--zc-selected-line); box-shadow: inset 0 0 0 1px var(--zc-selected-line);
+}
+.dark .rh .rh-primary-actions button[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--zc-selected-line); }
+.dark .rh :is(.rh-contact, .rh-card-actions .rh-contact-button) { background: var(--zc-button); border-color: var(--zc-button); color: #fff; }
+.dark .rh :is(.rh-demo, .rh-move small, .rh-problem-heading b,
+  .rh-category-grid small, .rh-provider-list em, .rh-location, .rh-availability,
+  .rh-facts dt, .rh-details summary, .rh-card-link, .rh-icon-button,
+  .rh-resource-select, .rh-request small, .rh-footer > small) { color: var(--zc-muted); }
+.dark .rh :is(.rh-category-count, .rh-amount, .rh-facts dd, .rh-facts b,
+  .rh-empty b, .rh-request b) { color: var(--zc-text); }
+.dark .rh :is(.rh-emergency, .rh-emergency a, .rh-unavailable, .rh-safety, .rh-inline-note) { color: var(--zc-warning); }
+.dark .rh :is(.rh-verify-only, .rh-request em) { background: var(--zc-warning-bg); color: var(--zc-warning); }
+.dark .rh .rh-card-actions .rh-contact-button:disabled { opacity: 1; background: var(--zc-disabled-bg); color: var(--zc-disabled); border-color: var(--zc-line); }
+.dark .rh .rh-inline { border-color: var(--zc-line); }
+.dark .rh .rh-icon-button:hover { background: var(--zc-selected); }
+
+/* Activity discovery / culture / group composer. CSS covers are UI, not media. */
+.dark .sexplore :is(.sexplore-header-symbol, .sexplore-intro, .sexplore-culture-intro,
+  .sexplore-outing-intro, .sexplore-featured, .sexplore-my-together,
+  .sexplore-host-invite, .sexplore-expression-heading, .sexplore-expression-art,
+  .sexplore-permission-note, .sexplore-empty, .sexplore-group-consent,
+  .sexplore-refinements > label, .sexplore-own-theme) {
+  background: var(--zc-panel-raised); border-color: var(--zc-line);
+}
+.dark .sexplore :is(.sexplore-invitation, .sexplore-host-card,
+  .sexplore-expression-card, .sexplore-sticker-template, .sexplore-theme-choice,
+  .sexplore-filters > button, .sexplore-button, .sexplore-edit-link,
+  .sexplore-shortcut-list > button, .sexplore-group-form fieldset,
+  .sexplore-composer-templates > button) {
+  background: var(--zc-panel); border-color: var(--zc-line); color: var(--zc-text); box-shadow: none;
+}
+.dark .sexplore :is(.sexplore-tags > span, .sexplore-intro .sexplore-tags > span,
+  .sexplore-photo-topic, .sexplore-status, .sexplore-avatar, .sexplore-sticker-symbol,
+  .sexplore-use-sticker, .sexplore-expression-art > span, .sexplore-joined-symbol) {
+  background: var(--zc-selected); border-color: var(--zc-line); color: var(--zc-accent);
+}
+.dark .sexplore :is(.sexplore-shared-task, .sexplore-owner-link,
+  .sexplore-host-copy > span, .sexplore-host-invite, .sexplore-secondary-links > button,
+  .sexplore-button, .sexplore-edit-link) { color: var(--zc-accent); }
+.dark .sexplore :is(.sexplore-intro p, .sexplore-heading > span, .sexplore-caption,
+  .sexplore-mini-label, .sexplore-status-muted, .sexplore-activity-meta dt,
+  .sexplore-activity-meta dd > span, .sexplore-shared-task small, .sexplore-condition,
+  .sexplore-host-link, .sexplore-my-together summary small,
+  .sexplore-joined-row small, .sexplore-joined-row em, .sexplore-section-note,
+  .sexplore-host-copy b small, .sexplore-host-copy p, .sexplore-host-overview > svg,
+  .sexplore-footer, .sexplore-edit-link small, .sexplore-theme-choice > span,
+  .sexplore-expression-heading p, .sexplore-car-note, .sexplore-owner-link small,
+  .sexplore-expression-owner > p, .sexplore-category-note,
+  .sexplore-template-bottom > span, .sexplore-permission-note,
+  .sexplore-permission-note > svg, .sexplore-range > span, .sexplore-shortcut-list small,
+  .sexplore-venue-note, .sexplore-composer-intro, .sexplore-form-hint,
+  .sexplore-entry-pair small, .sexplore-registration-line,
+  .sexplore-featured-caption, .sexplore-own-theme-info p) { color: var(--zc-muted); }
+.dark .sexplore .sexplore-activity-meta dd { color: var(--zc-text); }
+.dark .sexplore :is(.sexplore-group-form label:not(.sexplore-group-consent),
+  .sexplore-refinements select, .sexplore-refinements > label) { color: var(--zc-muted); }
+.dark .sexplore :is(.sexplore-status-muted) { background: var(--zc-disabled-bg); }
+.dark .sexplore :is(.sexplore-theme-choice.sexplore-theme-selected,
+  .sexplore-sticker-template.sexplore-template-used,
+  .sexplore-composer-templates > button.sexplore-template-active) {
+  background: var(--zc-selected); color: var(--zc-accent); border-color: var(--zc-selected-line); box-shadow: inset 0 0 0 1px var(--zc-selected-line);
+}
+.dark .sexplore :is(.sexplore-button-primary, .sexplore-filters > button.sexplore-active) {
+  background: var(--zc-button); border-color: var(--zc-button); color: #fff;
+}
+.dark .sexplore .sexplore-button-primary:hover:not(:disabled) { background: var(--zc-button-hover); }
+.dark .sexplore .sexplore-button-primary small { color: #dce6ff; }
+.dark .sexplore .sexplore-create-button { box-shadow: none; }
+.dark .sexplore :is(.sexplore-joined-row, .sexplore-host-invite,
+  .sexplore-expression-owner, .sexplore-secondary-links > button) { border-color: var(--zc-line); }
+.dark .sexplore .sexplore-invitation > .sexplore-action-pair { background: var(--zc-panel-raised); border-color: var(--zc-line); }
+.dark .sexplore .sexplore-expression-card > .nbr-actions { background: var(--zc-panel-raised); border-color: var(--zc-line); }
+.dark .sexplore :is(.sexplore-public-sticker, .sexplore-warning) { background: var(--zc-warning-bg); border-color: var(--zc-warning-line); color: var(--zc-warning); }
+.dark .sexplore :is(.sexplore-public-sticker .sexplore-mini-label, .sexplore-public-sticker blockquote) { color: var(--zc-warning); }
+.dark .sexplore .sexplore-form-error { background: var(--zc-danger-bg); color: var(--zc-danger); border-color: var(--zc-danger-line); }
+.dark .sexplore .sexplore-theme-cover { --cover-ink: var(--zc-accent); --cover-background: var(--zc-selected); }
+.dark .sexplore .sexplore-cover-holiday { --cover-ink: var(--zc-warning); --cover-background: var(--zc-warning-bg); }
+.dark .sexplore .sexplore-cover-sport { --cover-ink: var(--zc-success); --cover-background: var(--zc-success-bg); }
+.dark .sexplore .sexplore-cover-game { --cover-ink: #c4b7ed; --cover-background: #302d46; }
+.dark .sexplore .sexplore-cover-symbol { background: #ffffff0d; border-color: #ffffff24; }
+.dark .sexplore .sexplore-shortcut-list > button:nth-child(-n + 2) { background: var(--zc-warning-bg); color: var(--zc-warning); border-color: var(--zc-warning-line); }
+.dark .sexplore .sexplore-shortcut-list > button:nth-child(n + 3):nth-child(-n + 5) { background: var(--zc-success-bg); color: var(--zc-success); border-color: var(--zc-success-line); }
+
+/* Unified card, editor, permissions and viewer. Artwork stays as authored. */
+.dark :is(.cds-ticket, .cds-glass, .cds-gallery-card) {
+  background: var(--zc-panel); border-color: var(--zc-line); color: var(--zc-text); box-shadow: none;
+}
+.dark :is(.cds-ticket, .cds) :is(.cds-owner-profile, .cds-owner-private,
+  .cds-equipment-summary, .cds-locked, .cds-discovery-status,
+  .cds-self-note, .cds-lenses, .cds-digital-sticker) {
+  background: var(--zc-panel-raised); border-color: var(--zc-line);
+}
+.dark :is(.cds-ticket, .cds) :is(.cds-avatar, .cds-header-symbol,
+  .cds-tag, .cds-equipment-summary .cds-tag, .cds-help-heading > span,
+  .cds-gallery-card-meta > span:first-child, .cds-lock-symbol) {
+  background: var(--zc-selected); border-color: var(--zc-line); color: var(--zc-accent);
+}
+.dark .cds :is(.cds-theme-button, .cds-chip-button) { background: var(--zc-panel); border-color: var(--zc-line); color: var(--zc-text); }
+.dark .cds :is(.cds-theme-button.cds-selected, .cds-chip-button.cds-selected,
+  .cds-lenses .cds-active) { background: var(--zc-selected); color: var(--zc-accent); border-color: var(--zc-selected-line); box-shadow: none; }
+.dark :is(.cds-ticket, .cds) :is(.cds-section-heading > span, .cds-provenance,
+  .cds-footer-note, .cds-vehicle-line, .cds-vehicle-line > span:first-child,
+  .cds-unified-car-note, .cds-equipment-summary > p, .cds-mini-label,
+  .cds-person-bio, .cds-owner-private, .cds-field-note,
+  .cds-sticker-categories button, .cds-settings-hint, .cds-setting-check small,
+  .cds-help > p, .cds-lens-note, .cds-locked p,
+  .cds-gallery-card-meta, .cds-gallery-card-bottom > span, .cds-save,
+  .cds-gallery-help, .cds-viewer-help, .cds-viewer-context, .cds-self-note) { color: var(--zc-muted); }
+.dark :is(.cds-ticket, .cds) :is(.cds-help-heading, .cds-digital-sticker,
+  .cds-discovery-status, .cds-person-heading > svg) { color: var(--zc-accent); }
+.dark .cds .cds-locked h3 { color: var(--zc-text); }
+.dark :is(.cds-ticket, .cds) :is(.cds-owner-profile, .cds-owner-private,
+  .cds-editor-section, .cds-setting-check, .cds-sticker-categories,
+  .cds-gallery-card-bottom, .cds-gallery-help, .cds-viewer-help,
+  .cds-vehicle-line > span + span) { border-color: var(--zc-line); }
+.dark :is(.cds-ticket, .cds) :is(.cds-pace, .cds-gallery-explanation,
+  .cds-owner-profile .cds-tag) { background: var(--zc-warning-bg); color: var(--zc-warning); border-color: var(--zc-warning-line); }
+.dark :is(.cds-ticket, .cds) :is(.cds-pace > svg, .cds-pace span,
+  .cds-pace b, .cds-intent-note) { color: var(--zc-warning); }
+.dark .cds .cds-header > .cds-header-symbol { background: var(--zc-warning-bg); color: var(--zc-warning); }
+.dark .cds .cds-sticker-categories button.cds-selected { color: var(--zc-accent); border-bottom-color: var(--zc-accent); }
+/* Existing saved-button colour/border declarations are important. */
+.dark .cds .cds-saved-button { color: var(--zc-accent) !important; border-color: var(--zc-selected-line) !important; }
+
+/* Wrap gallery surfaces; deliberately no .cds-artwork*, img or .car-visual rules. */
+.dark .wrap-gallery :is(.wrap-gallery-preview, .wrap-gallery-category,
+  .wrap-gallery-theme, .wrap-gallery-browse-controls button) { background: var(--zc-panel); border-color: var(--zc-line); }
+.dark .wrap-gallery :is(.wrap-gallery-current, .wrap-gallery-category-toggle,
+  .wrap-gallery-shop, .wrap-gallery-rights-badge) { background: var(--zc-panel-raised); border-color: var(--zc-line); color: var(--zc-accent); }
+.dark .wrap-gallery .wrap-gallery-theme-selected { background: var(--zc-selected); border-color: var(--zc-selected-line); box-shadow: inset 0 0 0 1px var(--zc-selected-line); }
+.dark .wrap-gallery .wrap-gallery-apply { background: var(--zc-button); border-color: var(--zc-button); color: #fff; }
+.dark .wrap-gallery .wrap-gallery-apply:hover:not(:disabled) { background: var(--zc-button-hover); }
+.dark .wrap-gallery :is(.wrap-gallery-count, .wrap-gallery-warning, .wrap-gallery-draft-badge) { background: var(--zc-warning-bg); border-color: var(--zc-warning-line); color: var(--zc-warning); }
+.dark .wrap-gallery .wrap-gallery-applied-badge { background: var(--zc-success-bg); color: var(--zc-success); }
+.dark .wrap-gallery .wrap-gallery-commerce-note { color: var(--zc-accent); }
+/* The desktop gallery lives in a previously pale inset, not native HUD/AR. */
+.dark .cockpit .ctr-wrap-panel { background: var(--zc-panel); border-color: var(--zc-line); }
+.dark .cockpit .ctr-wrap-panel .wrap-gallery { color: var(--zc-text); }
+.dark .cockpit .ctr-wrap-panel .wrap-gallery button { border-color: var(--zc-line); }
+.dark .cockpit .ctr-wrap-panel .wrap-gallery .wrap-gallery-theme-selected { border-color: var(--zc-selected-line); }
+.dark .cockpit .ctr-wrap-panel .wrap-gallery .wrap-gallery-apply { color: #fff; border-color: var(--zc-button); }
+
+/* Commerce: pricing/options, ownership, quotes and offline-service records. */
+.dark :is(.commerce-theme, .commerce-offline, .commerce-activity, .commerce-owned,
+  .commerce-records article, .commerce-service-record, .commerce-all-orders) {
+  background: var(--zc-panel); border-color: var(--zc-line); color: var(--zc-text);
+}
+.dark :is(.commerce-theme-switch, .commerce-plan-options, .commerce-product-options) button {
+  background: var(--zc-panel-raised); border-color: var(--zc-line); color: var(--zc-text);
+}
+.dark :is(.commerce-theme-switch, .commerce-plan-options, .commerce-product-options) button[aria-pressed="true"] {
+  background: var(--zc-selected); border-color: var(--zc-selected-line); color: var(--zc-accent); box-shadow: inset 0 0 0 1px var(--zc-selected-line);
+}
+.dark .commerce-primary { background: var(--zc-button); border-color: var(--zc-button); }
+.dark .commerce-primary:hover:not(:disabled) { background: var(--zc-button-hover); }
+.dark .commerce-secondary { background: var(--zc-panel-raised); border-color: var(--zc-line); }
+.dark .commerce-warning { background: var(--zc-warning-bg); color: var(--zc-warning); border-color: var(--zc-warning-line); }
+.dark .commerce-field select { background: var(--zc-input); color: var(--zc-text); border-color: var(--zc-line); }
+
+/* Community / gratitude / contribution summary. */
+.dark :is(.community-hero, .community-panel, .community-summary,
+  .community-role, .community-invitation, .community-correction) { background: var(--zc-panel); border-color: var(--zc-line); color: var(--zc-text); }
+.dark :is(.community-demo, .community-summary) :is(.community-muted,
+  .community-kicker, .community-steps li, .community-facts dt,
+  .community-counts dt, .community-footer, .community-correction summary) { color: var(--zc-muted); }
+.dark :is(.community-demo, .community-summary) :is(.community-counts dd, .community-invitation > svg) { color: var(--zc-accent); }
+.dark .community-demo button { background: var(--zc-panel-raised); border-color: var(--zc-line); color: var(--zc-accent); }
+.dark .community-demo button[aria-pressed="true"] { background: var(--zc-selected); border-color: var(--zc-selected-line); box-shadow: inset 0 0 0 1px var(--zc-selected-line); }
+.dark .community-demo button.community-primary { background: var(--zc-button); border-color: var(--zc-button); color: #fff; }
+.dark .community-steps li[aria-current="step"] { color: var(--zc-accent); }
+.dark .community-steps li span { border-color: var(--zc-line); }
+.dark .community-steps li[aria-current="step"] span { background: var(--zc-button); border-color: var(--zc-button); color: #fff; }
+.dark :is(.community-demo, .community-summary) blockquote { background: var(--zc-selected); color: var(--zc-text); border-color: var(--zc-selected-line); }
+.dark .community-review-note { background: var(--zc-warning-bg); color: var(--zc-warning); }
+.dark :is(.community-outcome, .community-boundary) { border-color: var(--zc-line); }
+
+/* Encounter sequence, permission controls and final result. */
+.dark .ed :is(.ed-panel, .ed-role, .ed-request, .ed-result) { background: var(--zc-panel); border-color: var(--zc-line); }
+.dark .ed :is(.ed-code, .ed-intent, .ed-secondary, .ed-steps li span) { background: var(--zc-panel-raised); color: var(--zc-text); border-color: var(--zc-line); }
+.dark .ed .ed-code { color: var(--zc-accent); }
+.dark .ed .ed-intent { background: var(--zc-selected); color: var(--zc-accent); }
+.dark .ed .ed-intent-off { background: var(--zc-disabled-bg); color: var(--zc-muted); }
+.dark .ed .ed-button[aria-pressed="true"] { background: var(--zc-selected); color: var(--zc-accent); border-color: var(--zc-selected-line); }
+.dark .ed :is(.ed-primary, .ed-steps li[aria-current="step"] span) { background: var(--zc-button); color: #fff; border-color: var(--zc-button); }
+.dark .ed :is(.ed-code-form, .ed-intent-controls, .ed-facts > div, .ed-privacy) { border-color: var(--zc-line); }
+.dark .ed .ed-warning { background: var(--zc-warning-bg); color: var(--zc-warning); }
+
+/* Move scanner: scanner chrome only, without changing media or QR payloads. */
+.dark .ms :is(.ms-icon-button, .ms-sample-card, .ms-code-form, .ms-result) { background: var(--zc-panel); border-color: var(--zc-line); }
+.dark .ms :is(.ms-badge, .ms-demo-note, .ms-viewfinder, .ms-frame,
+  .ms-result-icon, .ms-secondary) { background: var(--zc-panel-raised); border-color: var(--zc-line); color: var(--zc-accent); }
+.dark .ms :is(.ms-badge, .ms-demo-note, .ms-frame > span, .ms-payload,
+  .ms-result-heading small, .ms-footnote) { color: var(--zc-muted); }
+.dark .ms .ms-details dd { color: var(--zc-text); }
+.dark .ms .ms-recipient-note { border-color: var(--zc-line); }
+.dark .ms .ms-primary { background: var(--zc-button); color: #fff; }
+.dark .ms .ms-error { background: var(--zc-danger-bg); color: var(--zc-danger); border-color: var(--zc-danger-line); }
+.dark .ms .ms-warning { background: var(--zc-warning-bg); color: var(--zc-warning); }
+
+/* Parking / CarActions / AED portal. Map SVG and vehicle art remain unchanged. */
+.dark .nbr :is(.nbr-list-card, .nbr-selected-card, .nbr-person-summary,
+  .nbr-btn, .nbr-message-list li, .nbr-activities, .nbr-aed-station) { background: var(--zc-panel); border-color: var(--zc-line); color: var(--zc-text); box-shadow: none; }
+.dark .nbr :is(.nbr-view-toggle, .nbr-chip, .nbr-stamp, .nbr-empty,
+  .nbr-my-confirm, .nbr-facts, .nbr-person-locked, .nbr-form,
+  .nbr-transaction, .nbr-aed-car, .nbr-aed-fallback) { background: var(--zc-panel-raised); border-color: var(--zc-line); color: var(--zc-muted); }
+.dark .nbr :is(.nbr-chosen, .nbr-view-toggle button.nbr-chosen) { background: var(--zc-selected); color: var(--zc-accent); border-color: var(--zc-selected-line); }
+.dark .nbr :is(.nbr-btn.nbr-btn-blue, .nbr-filter-row .nbr-chosen,
+  .nbr-map-pin.nbr-map-selected) { background: var(--zc-button); border-color: var(--zc-button); color: #fff; }
+.dark .nbr .nbr-btn:hover:not(:disabled) { background: var(--zc-panel-raised); border-color: var(--zc-selected-line); }
+.dark .nbr .nbr-btn.nbr-btn-blue:hover:not(:disabled) { background: var(--zc-button-hover); }
+.dark .nbr :is(.nbr-header-mark, .nbr-aed-quick, .nbr-btn.nbr-btn-yellow,
+  .nbr-ledger, .nbr-warning, .nbr-status, .nbr-aed-warning) { background: var(--zc-warning-bg); color: var(--zc-warning); border-color: var(--zc-warning-line); }
+.dark .nbr :is(.nbr-aed-quick small, .nbr-ledger svg, .nbr-ledger p) { color: var(--zc-warning); }
+.dark .nbr .nbr-quick-icon { background: #4a3d2a; color: var(--zc-warning); }
+.dark .nbr :is(.nbr-small, .nbr-work-note, .nbr-mini-label, .nbr-card-note,
+  .nbr-facts svg, .nbr-facts small, .nbr-person-summary p, .nbr-own-actions,
+  .nbr-check, .nbr-activity small, .nbr-footer-note,
+  .nbr-aed-facts dt, .nbr-aed-facts dd, .nbr-aed-fallback) { color: var(--zc-muted); }
+.dark .nbr :is(.nbr-actions, .nbr-car-hooks, .nbr-facts > div + div,
+  .nbr-chat, .nbr-activity, .nbr-aed-facts) { border-color: var(--zc-line); }
+.dark .nbr .nbr-map-pin { background: var(--zc-panel); border-color: var(--zc-line); }
+.dark .nbr .nbr-map-pin.nbr-map-own { background: var(--zc-warning-bg); color: var(--zc-warning); border-color: var(--zc-warning-line); }
+.dark .nbr .nbr-map-pin.nbr-map-own.nbr-map-selected { box-shadow: 0 0 0 3px var(--zc-warning-line); }
+.dark .nbr :is(.nbr-map-title, .nbr-map-foot) { background: #172338ed; color: var(--zc-text); }
+.dark .nbr .nbr-icon-btn:hover { background: var(--zc-selected); }
+.dark .nbr-modal-backdrop { background: #050a14b3; }
+.dark .nbr-modal { background: var(--zc-panel); color: var(--zc-text); box-shadow: 0 14px 50px #0006; }
+/* These structures identify actual success, not just a submitted request.
+   Other nbr-status spans contain text only, so retain amber pending semantics. */
+.dark .nbr .nbr-ledger[role="status"] {
+  background: var(--zc-success-bg);
+  color: var(--zc-success);
+  border-color: var(--zc-success-line);
+}
+.dark .nbr .nbr-ledger[role="status"] :is(svg, p),
+.dark .nbr .nbr-transaction:has(> .nbr-ledger) > .nbr-section-heading .nbr-status,
+.dark .nbr .nbr-transaction:has(> .nbr-chat) > .nbr-section-heading .nbr-status {
+  color: var(--zc-success);
+  background-color: var(--zc-success-bg);
+}
+
+/* Older help page and nearby browser, still reachable from secondary entries. */
+.dark .nh { color: var(--zc-text); }
+.dark .nh :is(.nh-resource, .nh-requests article) { background: var(--zc-panel); border-color: var(--zc-line); }
+.dark .nh :is(.nh-move, .nh-resource-top small, .nh-resource-actions button + button) { background: var(--zc-success-bg); color: var(--zc-success); }
+.dark .nh :is(.nh-resource-top, .nh-resource .nh-amount, .nh-close-loop b) { color: var(--zc-success); }
+.dark .nh :is(.nh-tabs button, .nh-intro > span, .nh-intro p,
+  .nh-heading span, .nh-resource p, .nh-resource dt, .nh-resource dd,
+  .nh-close-loop p, .nh-conditions, .nh-demo-note,
+  .nh-empty p, .nh-requests article > span, .nh-requests article p) { color: var(--zc-muted); border-color: var(--zc-line); }
+.dark .nh :is(.nh-tabs button[aria-pressed="true"], .nh-resource-actions button,
+  .nh-requests button) { background: var(--zc-button); border-color: var(--zc-button); color: #fff; }
+.dark .nh .nh-resource-actions button + button { background: var(--zc-panel-raised); color: var(--zc-accent); }
+.dark .nh .nh-emergency { background: var(--zc-danger-bg); color: var(--zc-danger); }
+.dark .nh :is(.nh-selected) { border-color: var(--zc-selected-line); }
+.dark .nh :is(.nh-resource .nh-caution, .nh-conditions) { border-color: var(--zc-line); }
+.dark .nbh :is(.nbh-place-tabs, .nbh-view-toggle, .nbh-empty,
+  .nbh-my-confirm, .nbh-help) { background: var(--zc-panel-raised); border-color: var(--zc-line); }
+.dark .nbh :is(.nbh-car-row, .nbh-empty button, .nbh-help-shortcuts > button,
+  .nbh-map-pin) { background: var(--zc-panel); border-color: var(--zc-line); }
+.dark .nbh :is(.nbh-place-tabs button.nbh-active, .nbh-view-toggle button.nbh-active) { background: var(--zc-selected); border-color: var(--zc-selected-line); color: var(--zc-accent); box-shadow: none; }
+.dark .nbh :is(.nbh-filters button.nbh-active, .nbh-help-entry) { background: var(--zc-button); color: #fff; border-color: var(--zc-button); }
+.dark .nbh :is(.nbh-distribution-title, .nbh-stat-footnote, .nbh-car-topic,
+  .nbh-car-row > svg, .nbh-owner-row > svg, .nbh-activity > svg,
+  .nbh-owner-car, .nbh-owner-row .nbh-row-copy p,
+  .nbh-my-confirm summary > svg, .nbh-confirm-body p, .nbh-confirm-body > small,
+  .nbh-help > p, .nbh-help-shortcuts small, .nbh-expression summary,
+  .nbh-expression summary > small, .nbh-sticker-row small, .nbh-sticker-row > svg) { color: var(--zc-muted); }
+.dark .nbh .nbh-sticker-row b { color: var(--zc-text); }
+.dark .nbh .nbh-owner-icon { background: var(--zc-selected); color: var(--zc-accent); }
+.dark .nbh :is(.nbh-owner-row + .nbh-owner-row, .nbh-activity + .nbh-activity, .nbh-sticker-row) { border-color: var(--zc-line); }
+.dark .nbh :is(.nbh-aed-quick, .nbh-map-pin.nbh-own-pin) { background: var(--zc-warning-bg); border-color: var(--zc-warning-line); color: var(--zc-warning); }
+.dark .nbh :is(.nbh-aed-quick > svg:first-child, .nbh-aed-quick small,
+  .nbh-own-pin b, .nbh-aed-link, .nbh-aed-link small) { color: var(--zc-warning); }
+.dark .nbh :is(.nbh-map-title, .nbh-map-hint) { background: #172338ed; color: var(--zc-text); }
+
+/* Shared card links used on detail and registered-activity pages. */
+.dark .phone-device .card-links { background: var(--zc-panel-raised); border-color: var(--zc-line); }
+.dark .phone-device .card-links-row button { background: var(--zc-panel); }
+.dark .phone-device :is(.card-links-title b, .card-links-row button > svg, .card-links-self) { color: var(--zc-accent); }
+.dark .phone-device .card-links-row button > span { color: var(--zc-text); }
+.dark .phone-device :is(.card-links-title span, .card-links-row small, .card-links > p) { color: var(--zc-muted); }
+
+/* Disabled is neutral, warning is amber, success is green, selected is blue.
+   Preserve selected/owned badges on disabled controls rather than washing them out. */
+.dark .phone-device :is(button, input, select, textarea):disabled,
+.dark .nbr .nbr-btn:disabled {
+  opacity: 1;
+  color: var(--zc-disabled);
+  background-color: var(--zc-disabled-bg);
+  border-color: var(--zc-line);
+}
+.dark .phone-device :is(.nbr-chosen, .cds-selected, .wrap-gallery-theme-selected):disabled {
+  color: var(--zc-accent);
+  background-color: var(--zc-selected);
+  border-color: var(--zc-selected-line);
+}
+.dark .phone-device :is(.wrap-gallery-applied-badge, .commerce-owned > h4) { color: var(--zc-success); }
+.dark .phone-device .commerce-owned { border-color: var(--zc-success-line); }
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle { transition: none; }
+}
